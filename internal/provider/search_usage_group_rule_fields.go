@@ -3,23 +3,14 @@ package provider
 import (
 	"context"
 
-	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// searchUsageGroupRulesWithKnownAPIValues fills the API-owned attributes of each
-// limit rule from the API response.
-//
-// Every limit type carries a fixed `description`, and some carry a fixed
-// `metric`, which the API assigns when absent and overwrites when sent. Both are
-// therefore computed, which leaves them unknown after an apply whose
-// configuration set only `limit` and `type`. Reads preserve configured inputs,
-// so `rules` comes from configuration and nothing would otherwise fill those
-// nested values, and unknown-after-apply is always rejected by Terraform.
-//
-// This mirrors routesListWithKnownAPIValues: walk the state object, replace only
-// the attributes that are still unknown, and leave configured values alone so
-// the plan stays clean.
+// searchUsageGroupRulesWithKnownAPIValues fills each rule's API-owned
+// `description` and `metric` from the API response. They are computed inside
+// `rules`, which reads keep from configuration, so nothing else resolves them
+// after apply. Mirrors routesListWithKnownAPIValues: only unknown attributes are
+// replaced, so configured values and the plan are unchanged.
 func searchUsageGroupRulesWithKnownAPIValues(apiRules types.Object, stateRules types.Object) types.Object {
 	if apiRules.IsNull() || apiRules.IsUnknown() || stateRules.IsNull() || stateRules.IsUnknown() {
 		return stateRules
@@ -57,8 +48,8 @@ func searchUsageGroupRulesWithKnownAPIValues(apiRules types.Object, stateRules t
 	return merged
 }
 
-// ruleWithKnownAPIValues copies the API's value for every attribute the state
-// still reports as unknown. It reports false when nothing changed.
+// ruleWithKnownAPIValues copies API values into unknown attributes, reporting
+// whether anything changed.
 func ruleWithKnownAPIValues(ctx context.Context, apiRule, stateRule types.Object) (types.Object, bool) {
 	attributes := stateRule.Attributes()
 	apiRuleAttributes := apiRule.Attributes()
@@ -85,5 +76,3 @@ func ruleWithKnownAPIValues(ctx context.Context, apiRule, stateRule types.Object
 	}
 	return merged, true
 }
-
-var _ = attr.Value(types.StringNull())

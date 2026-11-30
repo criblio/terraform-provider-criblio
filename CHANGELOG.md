@@ -92,6 +92,7 @@ commit history, and tag-to-tag diffs.
 - Fixed static check version.
 - Fixed monitor validation test.
 - Fixed import cli timeout and ctx cancel.
+- Fixed CI failures and a memberless import diff for Search Usage Groups.
 
 ## [1.25.55] - 2026-08-19
 

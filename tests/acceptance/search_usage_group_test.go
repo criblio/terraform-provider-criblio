@@ -18,6 +18,10 @@ import (
 
 const searchUsageGroupPath = "/m/default_search/search/usage-groups"
 
+// searchUsageGroupMembersPath lists Search members; API credentials appear as
+// <client-id>@clients.
+const searchUsageGroupMembersPath = "/products/search/users"
+
 // searchUsageGroupMember is a user that already exists in the organization.
 type searchUsageGroupMember struct {
 	ID    string
@@ -25,10 +29,6 @@ type searchUsageGroupMember struct {
 }
 
 // Usage Groups are a Cribl.Cloud-only Search feature.
-// CRIBL_TEST_USAGE_GROUP_USER_ID and CRIBL_TEST_USAGE_GROUP_USER_EMAIL name the
-// designated test member used for assignment coverage; without them the
-// lifecycle still runs, membership aside. The member's original Usage Group is
-// restored on cleanup.
 func searchUsageGroupPreCheck(t *testing.T) {
 	t.Helper()
 	if os.Getenv("DEPLOYMENT") == "onprem" {
@@ -257,26 +257,15 @@ func searchUsageGroupCheckMember(resourceName string, member *searchUsageGroupMe
 	)
 }
 
-// searchUsageGroupTestMember returns the designated test member for assignment
-// coverage, following the pattern in TestSearchDatasetACL.
-// CRIBL_TEST_USAGE_GROUP_USER_ID and CRIBL_TEST_USAGE_GROUP_USER_EMAIL name the
-// member; both must be set, and the ID must be an existing organization member
-// because the API silently drops IDs it does not know. Membership coverage is
-// skipped when they are unset, so the rest of the lifecycle still runs.
-//
-// A user belongs to one Usage Group at a time, so assigning them here moves them
-// out of whichever group holds them. The original group is captured up front and
-// restored on cleanup, so the member's assignment is the same after the test as
-// before it.
+// searchUsageGroupTestMember returns the member for assignment coverage: the one
+// named by CRIBL_TEST_USAGE_GROUP_USER_ID/_EMAIL, else the API credential the
+// test authenticates as, else nil to skip. There is no hardcoded fallback as in
+// TestSearchDatasetACL, because the API silently drops IDs it does not know.
+// A member is in one group at a time, so its original group is restored on
+// cleanup.
 func searchUsageGroupTestMember(t *testing.T) *searchUsageGroupMember {
 	t.Helper()
 	if os.Getenv("TF_ACC") == "" {
-		return nil
-	}
-	id := os.Getenv("CRIBL_TEST_USAGE_GROUP_USER_ID")
-	email := os.Getenv("CRIBL_TEST_USAGE_GROUP_USER_EMAIL")
-	if id == "" || email == "" {
-		t.Log("set CRIBL_TEST_USAGE_GROUP_USER_ID and CRIBL_TEST_USAGE_GROUP_USER_EMAIL to cover user assignment; skipping that coverage")
 		return nil
 	}
 
@@ -286,15 +275,76 @@ func searchUsageGroupTestMember(t *testing.T) *searchUsageGroupMember {
 		return nil
 	}
 
-	origin, body := searchUsageGroupMembershipOf(t, client, id)
-	if origin == "" {
-		t.Logf("member %q is in no Usage Group; it will fall back to the catch-all group after the test", email)
-	} else {
-		t.Logf("member %q is currently in Usage Group %q; it will be restored there on cleanup", email, origin)
+	member := searchUsageGroupDesignatedMember()
+	if member == nil {
+		member = searchUsageGroupCredentialMember(t, client)
 	}
-	t.Cleanup(func() { searchUsageGroupRestoreMembership(t, client, id, origin, body) })
+	if member == nil {
+		t.Logf("no usable test member: set %s and %s to cover user assignment with a specific account; skipping that coverage",
+			searchUsageGroupUserIDEnv, searchUsageGroupUserEmailEnv)
+		return nil
+	}
 
+	origin, body := searchUsageGroupMembershipOf(t, client, member.ID)
+	if origin == "" {
+		t.Logf("member %q is in no Usage Group; it will fall back to the catch-all group after the test", member.Email)
+	} else {
+		t.Logf("member %q is currently in Usage Group %q; it will be restored there on cleanup", member.Email, origin)
+	}
+	t.Cleanup(func() { searchUsageGroupRestoreMembership(t, client, member.ID, origin, body) })
+
+	return member
+}
+
+const (
+	searchUsageGroupUserIDEnv    = "CRIBL_TEST_USAGE_GROUP_USER_ID"
+	searchUsageGroupUserEmailEnv = "CRIBL_TEST_USAGE_GROUP_USER_EMAIL"
+)
+
+// searchUsageGroupDesignatedMember reports the member named by the environment.
+// Both values are required, since the test asserts the email too.
+func searchUsageGroupDesignatedMember() *searchUsageGroupMember {
+	id := os.Getenv(searchUsageGroupUserIDEnv)
+	email := os.Getenv(searchUsageGroupUserEmailEnv)
+	if id == "" || email == "" {
+		return nil
+	}
 	return &searchUsageGroupMember{ID: id, Email: email}
+}
+
+// searchUsageGroupCredentialMember resolves <CRIBL_CLIENT_ID>@clients from the
+// Search member listing, so CI covers assignment with its own credential and no
+// extra secrets. A listed principal is one the API accepts. Reports nil when it
+// cannot be resolved.
+func searchUsageGroupCredentialMember(t *testing.T, client *restclient.Client) *searchUsageGroupMember {
+	t.Helper()
+	clientID := os.Getenv("CRIBL_CLIENT_ID")
+	if clientID == "" {
+		t.Log("CRIBL_CLIENT_ID is unset, so there is no credential principal to assign")
+		return nil
+	}
+	principal := clientID + "@clients"
+
+	members, err := restclient.Get[[]map[string]any](context.Background(), client, searchUsageGroupMembersPath)
+	if err != nil || members == nil {
+		t.Logf("could not list Search members to resolve %q: %v", principal, err)
+		return nil
+	}
+	for _, entry := range *members {
+		id, _ := entry["id"].(string)
+		if id != principal {
+			continue
+		}
+		email, _ := entry["email"].(string)
+		if email == "" {
+			t.Logf("Search member %q reports no email, so assignment cannot be asserted", principal)
+			return nil
+		}
+		t.Logf("covering user assignment with the authenticated API credential %q", principal)
+		return &searchUsageGroupMember{ID: id, Email: email}
+	}
+	t.Logf("the authenticated credential %q is not a Search member in this workspace", principal)
+	return nil
 }
 
 // searchUsageGroupMembershipOf reports which Usage Group holds the user, with
