@@ -107,11 +107,18 @@ jobs:
           CRIBL_CLOUD_DOMAIN: "cribl-playground.cloud"
           CRIBL_CLIENT_ID: ${{ secrets.CRIBL_CLIENT_ID }}
           CRIBL_CLIENT_SECRET: ${{ secrets.CRIBL_CLIENT_SECRET }}
+          # Designated Search member whose Usage Group assignment TestSearchUsageGroup
+          # covers. The ID is the member ID from GET /products/search/users, not an
+          # email: the API accepts an unknown ID and silently drops the member. Unset
+          # leaves assignment coverage skipped with the reason logged.
+          CRIBL_TEST_USAGE_GROUP_USER_ID: ${{ secrets.CRIBL_TEST_USAGE_GROUP_USER_ID }}
+          CRIBL_TEST_USAGE_GROUP_USER_EMAIL: ${{ secrets.CRIBL_TEST_USAGE_GROUP_USER_EMAIL }}
           TF_ACC: true 
           DEPLOYMENT: "cloud"
         run: | 
           export CRIBL_ORGANIZATION_ID CRIBL_WORKSPACE_ID CRIBL_CLOUD_DOMAIN
           export CRIBL_CLIENT_ID CRIBL_CLIENT_SECRET TF_ACC DEPLOYMENT
+          export CRIBL_TEST_USAGE_GROUP_USER_ID CRIBL_TEST_USAGE_GROUP_USER_EMAIL
           make acceptance-test
 
   acceptance_test_onprem:
