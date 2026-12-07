@@ -24,6 +24,7 @@ permissions:
 jobs:
   goreleaser:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4.2.2
         with:
@@ -61,6 +62,6 @@ jobs:
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v6
         with:
-          args: release --config .goreleaser-goatify.yml --clean -p 1
+          args: release --config .goreleaser-goatify.yml --clean -p 1 --timeout=90m
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

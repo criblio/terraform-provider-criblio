@@ -130,10 +130,7 @@ func (r *GroupResource) Schema(_ context.Context, _ resource.SchemaRequest, resp
 				PlanModifiers: []planmodifier.String{
 					stringplanmodifier.RequiresReplaceIfConfigured(),
 				},
-				Description: `Group name. Requires replacement if changed.`,
-				Validators: []validator.String{
-					stringvalidator.RegexMatches(regexp.MustCompile(`^[a-z0-9-]+$`), "must match pattern "+regexp.MustCompile(`^[a-z0-9-]+$`).String()),
-				},
+				Description: `Group name. Hybrid worker groups and Edge fleets support underscores. For Cribl-managed cloud workers, the API uses this name in URLs and ARNs and requires 1 to 32 lowercase letters, digits, or hyphens. Changing a configured name requires replacement.`,
 			},
 			"on_prem": schema.BoolAttribute{
 				Computed:    true,
@@ -223,6 +220,7 @@ type groupAPIModel struct {
 	ID                  string         `json:"id,omitempty"`
 	Inherits            *string        `json:"inherits,omitempty"`
 	IsFleet             *bool          `json:"isFleet,omitempty"`
+	IsSearch            bool           `json:"isSearch,omitempty"`
 	MaxWorkerAge        *string        `json:"maxWorkerAge,omitempty"`
 	Name                *string        `json:"name,omitempty"`
 	OnPrem              *bool          `json:"onPrem,omitempty"`
@@ -354,26 +352,54 @@ func (r *GroupResource) ImportState(ctx context.Context, req resource.ImportStat
 }
 
 func (r *GroupResource) refreshGroupState(ctx context.Context, data *GroupResourceModel) error {
-	apiModel, err := restclient.Get[groupAPIModel](ctx, r.client, fmt.Sprintf("/master/groups/%s", url.PathEscape(data.ID.ValueString())))
+	apiModel, product, err := r.readGroup(ctx, data.ID.ValueString(), data.Product.ValueString())
 	if err != nil {
 		return err
 	}
-	if apiModel == nil {
-		return fmt.Errorf("response envelope contained no items")
-	}
-	product := data.Product
 	onPrem := data.OnPrem
 	isFleet := data.IsFleet
 	data.applyGroupAPIModel(apiModel)
-	if data.Product.IsNull() || data.Product.IsUnknown() {
-		data.Product = product
-	}
-	if data.Product.IsNull() || data.Product.IsUnknown() {
-		data.Product = productFromGroupState(data)
+	if product != "" {
+		data.Product = types.StringValue(product)
+	} else {
+		data.Product = apiModel.terraformProduct()
 	}
 	preserveLegacyEdgeOnPrem(onPrem, data)
 	preserveLegacyEdgeIsFleet(isFleet, data)
 	return nil
+}
+
+// readGroup resolves bare import IDs through the legacy and product-scoped routes.
+// Deployments can expose a group on one route and return an empty list on another.
+func (r *GroupResource) readGroup(ctx context.Context, id, product string) (*groupAPIModel, string, error) {
+	scopes := []string{"", "stream", "edge"}
+	if product != "" {
+		scopes = []string{product, ""}
+	}
+
+	var missing error
+	for _, scope := range scopes {
+		path := "/master/groups/" + url.PathEscape(id)
+		if scope != "" {
+			path = "/products/" + url.PathEscape(scope) + "/groups/" + url.PathEscape(id)
+		}
+		group, err := restclient.Get[groupAPIModel](ctx, r.client, path)
+		if restclient.IsNotFound(err) {
+			missing = err
+			continue
+		}
+		if err != nil {
+			return nil, "", err
+		}
+		if group == nil || group.ID != id {
+			return nil, "", fmt.Errorf("expected group %q in response from %s", id, path)
+		}
+		if scope != "" {
+			product = scope
+		}
+		return group, product, nil
+	}
+	return nil, "", missing
 }
 
 func validateGroupConfiguration(data *GroupResourceModel, diags interface {
@@ -474,17 +500,15 @@ func isDefaultGroupDeleteError(err error) bool {
 		strings.Contains(body, "default group")
 }
 
-func productFromGroupState(data *GroupResourceModel) types.String {
-	if data == nil {
-		return types.StringNull()
-	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() && data.Type.ValueString() == "edge" {
+func (group *groupAPIModel) terraformProduct() types.String {
+	if (group.Type != nil && *group.Type == "edge") || (group.IsFleet != nil && *group.IsFleet) {
 		return types.StringValue("edge")
 	}
-	if !data.IsFleet.IsNull() && !data.IsFleet.IsUnknown() && data.IsFleet.ValueBool() {
-		return types.StringValue("edge")
+	if group.Type != nil && *group.Type != "" {
+		return types.StringValue("stream")
 	}
-	if !data.Type.IsNull() && !data.Type.IsUnknown() && data.Type.ValueString() != "" {
+	// Older hybrid Stream groups can omit both type and isFleet.
+	if !group.IsSearch && group.OnPrem != nil && *group.OnPrem {
 		return types.StringValue("stream")
 	}
 	return types.StringNull()

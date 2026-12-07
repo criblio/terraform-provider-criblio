@@ -341,6 +341,7 @@ func (p *CriblioProvider) Resources(ctx context.Context) []func() resource.Resou
 		NewProjectPipelineResource,
 		NewRegexResource,
 		NewRoutesResource,
+		NewSampleResource,
 		NewSchemaResource,
 		NewSearchDashboardResource,
 		NewSearchDashboardCategoryResource,

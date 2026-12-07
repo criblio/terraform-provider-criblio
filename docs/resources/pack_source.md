@@ -6090,7 +6090,7 @@ Optional:
 
 Required:
 
-- `sample` (String) Data Generator File Name
+- `sample` (String) Worker-group sample ID. Reference criblio_sample.web.id for a Terraform-managed datagen template. The sample resource tracks configured content changes only.
 - `events_per_sec` (Number) Maximum number of events to generate per second per Worker Node. Defaults to 10.
 
 <a id="nestedatt--input_http_raw--auth_tokens_ext"></a>

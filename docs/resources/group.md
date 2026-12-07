@@ -61,7 +61,7 @@ resource "criblio_group" "my_group" {
 - `inherits` (String)
 - `is_fleet` (Boolean)
 - `max_worker_age` (String) This is only configurable for hybrid worker groups.
-- `name` (String)
+- `name` (String) Group name. Hybrid worker groups and Edge fleets support underscores. For Cribl-managed cloud workers, the API uses this name in URLs and ARNs and requires 1 to 32 lowercase letters, digits, or hyphens. Changing a configured name requires replacement.
 - `on_prem` (Boolean) Whether this is an on-premises group. Cannot be true when cloud is set.
 - `provisioned` (Boolean)
 - `streamtags` (List of String)
@@ -79,7 +79,7 @@ Optional:
 
 ## Import
 
-Import is supported using the following syntax:
+Import an existing group using its exact, case-sensitive group ID. Hybrid groups can be imported before any workers connect. The provider reads group configuration from the configured workspace.
 
 In Terraform v1.5.0 and later, the [`import` block](https://developer.hashicorp.com/terraform/language/import) can be used with the `id` attribute, for example:
 

@@ -34,6 +34,9 @@ collector_schemas:
     InputCollectorFilesystem: CollectorFilesystem
 
 actions:
+  - target: "$.components.schemas.InputDatagen.properties.samples.items.properties.sample"
+    update:
+      description: "Worker-group sample ID. Reference criblio_sample.web.id for a Terraform-managed datagen template. The sample resource tracks configured content changes only."
   - target: "$.components.schemas.OutputFilesystem.properties.fileNameSuffix"
     update:
       description: JavaScript expression defining the output filename suffix. Constant suffixes must be JavaScript string literals, for example `'.json.gz'` or the template literal `` `.json.gz` ``; a bare value such as `.gz` is invalid.
