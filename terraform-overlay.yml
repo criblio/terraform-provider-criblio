@@ -5980,6 +5980,10 @@ actions:
     update:
       x-terraform-list: PackRoutes
       x-terraform-list-name: PackRoutingTables
+  - target: "$.paths./m/{groupId}/system/samples.get"
+    update:
+      x-terraform-list: Sample
+      x-terraform-list-name: Samples
   - target: "$.paths./master/groups.get"
     update:
       x-terraform-list: GroupDiscovery

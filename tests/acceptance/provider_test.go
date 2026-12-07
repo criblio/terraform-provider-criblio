@@ -1,10 +1,13 @@
 package tests
 
 import (
+	"context"
 	"fmt"
 	"strconv"
 
 	"github.com/criblio/terraform-provider-criblio/internal/provider"
+	"github.com/criblio/terraform-provider-criblio/internal/restclient"
+	frameworkprovider "github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -17,6 +20,24 @@ var (
 		},
 	}
 )
+
+// fixtureProvider binds test resources to the fixture even when the acceptance
+// runner has credentials and routing configured for a live deployment.
+type fixtureProvider struct {
+	provider.CriblioProvider
+	client *restclient.Client
+}
+
+func (p *fixtureProvider) Configure(_ context.Context, _ frameworkprovider.ConfigureRequest, resp *frameworkprovider.ConfigureResponse) {
+	resp.ResourceData = &provider.ProviderClients{RC: p.client}
+}
+
+func fixtureProviderFactory(serverURL string) map[string]func() (tfprotov6.ProviderServer, error) {
+	client := restclient.New(restclient.Config{BaseURL: serverURL, BearerToken: "test"})
+	return map[string]func() (tfprotov6.ProviderServer, error){
+		"criblio": providerserver.NewProtocol6WithError(&fixtureProvider{client: client}),
+	}
+}
 
 func testCheckListDataSourceHasItems(name string) resource.TestCheckFunc {
 	return resource.TestCheckResourceAttrWith(name, "items.#", func(value string) error {

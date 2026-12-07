@@ -13,16 +13,17 @@ import (
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
 func TestSample(t *testing.T) {
-	resource.Test(t, sampleTestCase("", acctest.RandomWithPrefix("tf-sample")))
+	resource.Test(t, sampleTestCase(acctest.RandomWithPrefix("tf-sample")))
 }
 
-func sampleTestCase(providerConfig, name string) resource.TestCase {
+func sampleTestCase(name string) resource.TestCase {
 	const address = "criblio_sample.test"
 	config := func(event, description string) string {
-		return providerConfig + fmt.Sprintf(`
+		return fmt.Sprintf(`
 resource "criblio_sample" "test" {
   group_id = "default"
   sample_name = %[1]q
@@ -60,9 +61,6 @@ resource "criblio_source" "test" {
 			{ResourceName: address, ImportState: true, ImportStateVerify: true,
 				ImportStateVerifyIgnore: []string{"content"},
 				ImportStateIdFunc:       importID},
-			{ResourceName: address, ImportState: true, ImportStateIdFunc: importID,
-				ImportStateKind: resource.ImportBlockWithID, ExpectNonEmptyPlan: true,
-				ImportPlanChecks: resource.ImportPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)}}},
 			{Config: final, PlanOnly: true},
 		},
 	}
@@ -135,12 +133,9 @@ func TestSampleTerraformLifecycle(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	providerConfig := fmt.Sprintf(`provider "criblio" {
-  server_url = %q
-  bearer_auth = "test-token"
-}
-`, server.URL)
-	resource.UnitTest(t, sampleTestCase(providerConfig, name))
+	testCase := sampleTestCase(name)
+	testCase.ProtoV6ProviderFactories = fixtureProviderFactory(server.URL)
+	resource.UnitTest(t, testCase)
 	mu.Lock()
 	defer mu.Unlock()
 	events := func(raw string) any {
@@ -152,4 +147,33 @@ func TestSampleTerraformLifecycle(t *testing.T) {
 	if sample != nil || source != nil {
 		t.Error("destroy left resource behind")
 	}
+}
+
+// A plannable import includes the content update that adopts an existing sample.
+func TestSampleImportBlockPlan(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Method != http.MethodGet || req.URL.Path != "/api/v1/m/default/system/samples/s123" {
+			t.Errorf("unexpected request %s %s", req.Method, req.URL.Path)
+			http.NotFound(w, req)
+			return
+		}
+		fmt.Fprint(w, `{"items":[{"id":"s123","sampleName":"sample-test","isTemplate":true}]}`)
+	}))
+	defer server.Close()
+	const address = "criblio_sample.test"
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: fixtureProviderFactory(server.URL),
+		TerraformVersionChecks:   []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_5_0)},
+		Steps: []resource.TestStep{{
+			Config: `resource "criblio_sample" "test" {
+  group_id = "default"
+  sample_name = "sample-test"
+  is_template = true
+  content = jsonencode([{ _raw = "adopt" }])
+}`,
+			ResourceName: address, ImportState: true, ImportStateId: `{"group_id":"default","id":"s123"}`,
+			ImportStateKind: resource.ImportBlockWithID, ExpectNonEmptyPlan: true,
+			ImportPlanChecks: resource.ImportPlanChecks{PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)}},
+		}},
+	})
 }

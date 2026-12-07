@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/tfversion"
 )
 
 func TestHybridGroupImportWithoutWorkers(t *testing.T) {
@@ -30,20 +31,18 @@ func TestHybridGroupImportWithoutWorkers(t *testing.T) {
 				}
 			}))
 			defer server.Close()
-			config := fmt.Sprintf(`provider "criblio" {
-  server_url = %q
-  bearer_auth = "test"
-}
-resource "criblio_group" "hybrid" {
+			const config = `resource "criblio_group" "hybrid" {
   id = "GROUP"
   product = "stream"
   on_prem = true
-}`, server.URL)
+}`
 			first := resource.TestStep{
 				Config: config, ResourceName: address, ImportState: true,
 				ImportStateId: "GROUP", ImportStatePersist: true,
 			}
+			var versionChecks []tfversion.TerraformVersionCheck
 			if method == "block" {
+				versionChecks = []tfversion.TerraformVersionCheck{tfversion.SkipBelow(tfversion.Version1_5_0)}
 				first = resource.TestStep{Config: config + `
 import {
   to = criblio_group.hybrid
@@ -51,7 +50,8 @@ import {
 }`, Check: resource.TestCheckResourceAttr(address, "product", "stream")}
 			}
 			resource.UnitTest(t, resource.TestCase{
-				ProtoV6ProviderFactories:  providerFactory,
+				ProtoV6ProviderFactories:  fixtureProviderFactory(server.URL),
+				TerraformVersionChecks:    versionChecks,
 				PreventPostDestroyRefresh: true,
 				Steps:                     []resource.TestStep{first, {Config: config, PlanOnly: true}},
 			})

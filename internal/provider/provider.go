@@ -395,6 +395,7 @@ func (p *CriblioProvider) DataSources(ctx context.Context) []func() datasource.D
 		NewProjectsDataSource,
 		NewRegexesDataSource,
 		NewRoutingTablesDataSource,
+		NewSamplesDataSource,
 		NewSchemasDataSource,
 		NewSearchDashboardCategoriesDataSource,
 		NewSearchDatasetRulesetsDataSource,

@@ -78,6 +78,7 @@ data "criblio_pack_pipelines" "existing" {
 | `criblio_project_pipeline` | [`criblio_project_pipelines`](../data-sources/project_pipelines.md) |
 | `criblio_regex` | [`criblio_regexes`](../data-sources/regexes.md) |
 | `criblio_routes` | [`criblio_routing_tables`](../data-sources/routing_tables.md) |
+| `criblio_sample` | [`criblio_samples`](../data-sources/samples.md) |
 | `criblio_schema` | [`criblio_schemas`](../data-sources/schemas.md) |
 | `criblio_search_dashboard` | [`criblio_search_dashboards`](../data-sources/search_dashboards.md) |
 | `criblio_search_dashboard_category` | [`criblio_search_dashboard_categories`](../data-sources/search_dashboard_categories.md) |
