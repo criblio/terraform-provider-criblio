@@ -921,6 +921,24 @@ components:
               type: array
               items:
                 type: string
+            engine:
+              type: string
+              x-terraform-default-value: lake
+            cacheConnectionInfo:
+              type: object
+              properties:
+                cacheRef:
+                  type: string
+            metadata:
+              type: object
+              properties:
+                earliest:
+                  type: string
+                latestRunInfo:
+                  type: object
+                  properties:
+                    objectCount:
+                      type: integer
     GenericDatasetBase:
       type: object
       required:
@@ -965,6 +983,45 @@ components:
 	enabledEndpoints := fieldByTFName(t, variant.Fields, "enabled_endpoints")
 	if enabledEndpoints.Required || !enabledEndpoints.Optional || !enabledEndpoints.Computed {
 		t.Fatalf("variant enabled_endpoints flags = required:%v optional:%v computed:%v", enabledEndpoints.Required, enabledEndpoints.Optional, enabledEndpoints.Computed)
+	}
+
+	// Computed attributes keep their prior value in the plan instead of being
+	// rewritten to unknown whenever the plan carries any change (issue #246).
+	if !enabledEndpoints.UseStateForUnknown {
+		t.Error("variant enabled_endpoints should use state for unknown")
+	}
+	metadata := fieldByTFName(t, variant.Fields, "metadata")
+	if !metadata.UseStateForUnknown {
+		t.Error("variant metadata should use state for unknown")
+	}
+	if earliest := fieldByTFName(t, metadata.Fields, "earliest"); !earliest.UseStateForUnknown {
+		t.Error("metadata.earliest should use state for unknown")
+	}
+	// The hoisted attributes mirror block values the user can edit, so their
+	// prior value is not what the next apply returns.
+	for _, name := range []string{"id", "description", "provider_id", "type"} {
+		if field := fieldByTFName(t, searchDataset.Fields, name); field.UseStateForUnknown {
+			t.Errorf("hoisted %s should not use state for unknown", name)
+		}
+	}
+	// A rendered default already exempts the attribute from unknown marking.
+	if engine := fieldByTFName(t, variant.Fields, "engine"); engine.UseStateForUnknown {
+		t.Error("defaulted engine should not use state for unknown")
+	}
+	// Both of these can appear during the very apply that changes the Dataset.
+	cacheConnectionInfo := fieldByTFName(t, variant.Fields, "cache_connection_info")
+	if cacheConnectionInfo.UseStateForUnknown {
+		t.Error("cache_connection_info should not use state for unknown")
+	}
+	if cacheRef := fieldByTFName(t, cacheConnectionInfo.Fields, "cache_ref"); cacheRef.UseStateForUnknown {
+		t.Error("cache_connection_info.cache_ref should not use state for unknown")
+	}
+	latestRunInfo := fieldByTFName(t, metadata.Fields, "latest_run_info")
+	if latestRunInfo.UseStateForUnknown {
+		t.Error("metadata.latest_run_info should not use state for unknown")
+	}
+	if count := fieldByTFName(t, latestRunInfo.Fields, "object_count"); count.UseStateForUnknown {
+		t.Error("metadata.latest_run_info.object_count should not use state for unknown")
 	}
 }
 
@@ -1402,5 +1459,23 @@ items:
 	}
 	if !fieldByTFName(t, field.Fields, "token").Sensitive {
 		t.Error("token lost sensitivity")
+	}
+}
+
+// The Lakehouse Dataset's "earliest is required when enable_acceleration is
+// true" rule is dropped, because the resource rejects enable_acceleration = true
+// for that type with its own error. Other Dataset types keep the rule.
+func TestDropLakehouseAccelerationRequirements(t *testing.T) {
+	rule := []BooleanRequirement{{Property: "enable_acceleration", Value: true, Required: []string{"earliest"}}}
+	variants := []OneOfVariantDef{
+		{TerraformName: "cribl_search_dataset", Fields: []FieldDef{{TerraformName: "metadata", BooleanRequirements: rule}}},
+		{TerraformName: "s3_dataset", Fields: []FieldDef{{TerraformName: "metadata", BooleanRequirements: rule}}},
+	}
+	dropLakehouseAccelerationRequirements(variants)
+	if got := variants[0].Fields[0].BooleanRequirements; got != nil {
+		t.Errorf("cribl_search_dataset metadata requirements = %v, want none", got)
+	}
+	if got := variants[1].Fields[0].BooleanRequirements; len(got) != 1 {
+		t.Errorf("s3_dataset metadata requirements = %v, want the earliest rule", got)
 	}
 }

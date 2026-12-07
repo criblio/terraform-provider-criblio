@@ -467,6 +467,8 @@ func applyResourceCompatibility(resource *ResourceDef) {
 		makeSearchDatasetHoistedFieldsComputed(resource.Fields)
 		renameSearchDatasetProviderFields(resource.OneOfVariants)
 		makeFieldsOptionalComputedFromValues(resource.OneOfVariants)
+		useStateForUnknownOnSearchDatasetFields(resource)
+		dropLakehouseAccelerationRequirements(resource.OneOfVariants)
 	}
 	if resource.StructName == "SearchDatasetProvider" {
 		makeSearchDatasetProviderHoistedFieldsComputed(resource.Fields)
@@ -555,6 +557,97 @@ func makeSearchDatasetHoistedFieldsComputed(fields []FieldDef) {
 			field.Computed = true
 		}
 	}
+}
+
+// searchDatasetAPIMaterializedFields names the attributes the API can begin
+// returning during the very apply that changes the Dataset: the Lakehouse cache
+// connection appears once acceleration is enabled, and the acceleration run
+// details appear once a scan completes. Planning those from prior state would
+// promise a value the same apply then contradicts, which Terraform rejects as an
+// inconsistent result, so they keep resolving at apply time.
+var searchDatasetAPIMaterializedFields = map[string]bool{
+	"cache_connection_info": true,
+	"latest_run_info":       true,
+}
+
+// useStateForUnknownOnSearchDatasetFields keeps unconfigured computed attributes
+// at their prior value in the plan.
+//
+// Once a plan holds any change at all, the framework rewrites every computed
+// attribute whose configuration value is null to unknown, whether or not state
+// holds a value, exempting only attributes that render a schema default
+// (fwserver.MarkComputedNilsAsUnknown). For a Dataset that means a single real
+// edit reports roughly twenty unrelated attributes as "(known after apply)" on
+// every plan. The framework's own remedy is UseStateForUnknown, which copies the
+// prior value, including a null one, back into the plan.
+func useStateForUnknownOnSearchDatasetFields(resource *ResourceDef) {
+	markSearchDatasetFieldsUseStateForUnknown(resource.Fields)
+	for index := range resource.OneOfVariants {
+		markSearchDatasetFieldsUseStateForUnknown(resource.OneOfVariants[index].Fields)
+	}
+	// The hoisted attributes mirror the selected block's values, which the user
+	// can change, so their prior value is not what the next apply returns.
+	// ModifyPlan projects the planned block values into them instead.
+	for index := range resource.Fields {
+		switch resource.Fields[index].TerraformName {
+		case "id", "description", "provider_id", "type":
+			resource.Fields[index].UseStateForUnknown = false
+		}
+	}
+}
+
+func markSearchDatasetFieldsUseStateForUnknown(fields []FieldDef) {
+	for index := range fields {
+		field := &fields[index]
+		if searchDatasetAPIMaterializedFields[field.TerraformName] {
+			continue
+		}
+		// A plan modifier hook replaces the generated modifier list, so the flag
+		// would emit nothing while still pulling in an unused import.
+		if field.PlanModifierHook != "" {
+			continue
+		}
+		if field.Computed && !rendersStringDefault(*field) {
+			field.UseStateForUnknown = true
+		}
+		// Recurse into single nested objects only. Prior state inside a nested
+		// object list or map is addressed by element index, so copying it into a
+		// new or reordered element would plan a stale value. The list or map
+		// attribute itself still carries the modifier.
+		if singleNestedObjectField(*field) {
+			markSearchDatasetFieldsUseStateForUnknown(field.Fields)
+		}
+	}
+}
+
+// dropLakehouseAccelerationRequirements removes the "earliest is required when
+// enable_acceleration is true" rule from the Lakehouse (cribl_search) Dataset's
+// metadata. The API never accepts enable_acceleration = true for that type, and
+// the resource's ValidateConfig rejects it with the reason, so the rule would
+// only add a second, misleading error asking for earliest. Other Dataset types
+// keep it.
+func dropLakehouseAccelerationRequirements(variants []OneOfVariantDef) {
+	for variantIndex := range variants {
+		variant := &variants[variantIndex]
+		if variant.TerraformName != "cribl_search_dataset" {
+			continue
+		}
+		for fieldIndex := range variant.Fields {
+			if variant.Fields[fieldIndex].TerraformName == "metadata" {
+				variant.Fields[fieldIndex].BooleanRequirements = nil
+			}
+		}
+	}
+}
+
+// rendersStringDefault reports whether the schema gives the field a Default,
+// which already exempts it from unknown marking.
+func rendersStringDefault(field FieldDef) bool {
+	return field.Type == "string" && (field.FixedValue != "" || field.DefaultValue != "")
+}
+
+func singleNestedObjectField(field FieldDef) bool {
+	return field.Type == "object" && field.ElementType != "object" && len(field.Fields) > 0
 }
 
 func makeSearchDatasetProviderHoistedFieldsComputed(fields []FieldDef) {

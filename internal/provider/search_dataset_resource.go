@@ -14,6 +14,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -93,6 +97,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -145,36 +152,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -184,18 +209,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -235,6 +269,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -243,30 +280,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -288,6 +340,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `AWS inventory or API endpoints to include when querying this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.List{
 							listvalidator.SizeAtLeast(1),
 						},
@@ -298,6 +353,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `AWS regions to query for the enabled endpoints.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.List{
 							listvalidator.SizeAtLeast(1),
 						},
@@ -308,6 +366,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -360,36 +421,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -399,18 +478,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -450,6 +538,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -458,30 +549,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -503,6 +609,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Azure Dataset endpoints to include.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.List{
 							listvalidator.SizeAtLeast(1),
 						},
@@ -513,6 +622,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Azure subscription identifiers scoped to the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.List{
 							listvalidator.SizeAtLeast(1),
 						},
@@ -523,6 +635,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -575,36 +690,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -614,18 +747,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -665,6 +807,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -673,30 +818,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -718,6 +878,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Azure Data Explorer cluster hostname or name.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -727,6 +890,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Database name.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -736,6 +902,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Azure region code for the cluster.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -745,6 +914,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Table name.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -754,6 +926,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Column holding event time.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -763,12 +938,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Format or interpretation of the configured timestamp field's contents, such as a Kusto datetime.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"breaker_rulesets": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -821,36 +1002,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -860,18 +1059,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -911,6 +1119,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -919,30 +1130,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -964,6 +1190,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Index name.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -973,6 +1202,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Field that contains the event timestamp.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -982,6 +1214,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -1034,36 +1269,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -1073,18 +1326,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -1124,6 +1386,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -1132,30 +1397,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -1177,6 +1457,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Configurations for all endpoints included in the dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.List{
 							listvalidator.SizeAtLeast(1),
 						},
@@ -1202,6 +1485,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -1254,36 +1540,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -1293,18 +1597,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -1344,6 +1657,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -1352,30 +1668,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -1397,6 +1728,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Google Workspace Reports API endpoints to activate for this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -1404,6 +1738,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -1456,36 +1793,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -1495,18 +1850,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -1546,6 +1910,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -1554,30 +1921,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -1599,6 +1981,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `HTTP API endpoints to activate for this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -1606,6 +1991,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -1658,36 +2046,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -1697,18 +2103,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -1748,6 +2163,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -1756,30 +2174,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -1801,6 +2234,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Table name or KQL query to use as the data source.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -1810,6 +2246,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Column holding event time.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -1819,12 +2258,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Format or interpretation of the configured timestamp field's contents, such as a Kusto datetime.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"breaker_rulesets": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -1877,36 +2322,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -1916,18 +2379,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -1967,6 +2439,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -1975,30 +2450,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -2020,6 +2510,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Microsoft Graph endpoints to activate for this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -2027,6 +2520,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -2079,36 +2575,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -2118,18 +2632,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -2169,6 +2692,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -2177,30 +2703,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -2222,6 +2763,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `CQL query string submitted to the LogScale queryjobs API.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -2231,6 +2775,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -2283,36 +2830,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -2322,18 +2887,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -2373,6 +2947,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -2381,30 +2958,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -2426,6 +3018,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Okta API endpoints to activate for this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -2433,6 +3028,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -2485,36 +3083,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -2524,18 +3140,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -2575,6 +3200,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -2583,30 +3211,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -2628,6 +3271,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Index name.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -2637,6 +3283,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Field that contains the event timestamp.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -2646,6 +3295,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -2698,36 +3350,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -2737,18 +3407,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -2788,6 +3467,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -2796,30 +3478,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -2841,6 +3538,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Tailscale API endpoints to activate for this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -2848,6 +3548,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -2900,36 +3603,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -2939,18 +3660,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -2990,6 +3720,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -2998,30 +3731,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -3043,6 +3791,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Zoom API endpoints to activate for this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -3050,6 +3801,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -3102,36 +3856,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -3141,18 +3913,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -3192,6 +3973,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -3200,30 +3984,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -3245,6 +4044,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -3297,36 +4099,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -3336,18 +4156,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -3387,6 +4216,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -3395,30 +4227,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -3440,6 +4287,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `ClickHouse database that contains the table or view.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -3449,6 +4299,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Table name, view name, or SQL query to use as the data source for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -3458,6 +4311,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Column that contains the event timestamp.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -3467,6 +4323,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -3519,36 +4378,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -3558,18 +4435,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -3609,6 +4495,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -3617,30 +4506,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -3662,12 +4566,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"fleets": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `The Cribl Edge Fleets to query. Use <code>*</code> to query all Fleets.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"partitioning_scheme": schema.StringAttribute{
@@ -3675,18 +4585,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Partitioning scheme Cribl uses to locate objects within the bucket or path.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"path": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Root directory or URI prefix to search. Supports environment variables and templating.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"breaker_rulesets": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -3739,30 +4658,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -3772,18 +4706,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -3823,6 +4766,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -3831,30 +4777,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -3876,6 +4837,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -3928,36 +4892,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -3967,18 +4949,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -4018,6 +5009,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -4026,30 +5020,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -4071,6 +5080,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Additional path entries searched beyond the primary path.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"filter": schema.StringAttribute{
@@ -4093,18 +5105,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"path": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Root directory or URI prefix to search. Supports environment variables and templating.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"breaker_rulesets": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -4157,30 +5178,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -4190,18 +5226,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -4241,6 +5286,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -4249,30 +5297,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -4294,6 +5357,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -4346,36 +5412,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -4385,18 +5469,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -4436,6 +5529,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -4444,30 +5540,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -4489,6 +5600,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Member Datasets that make up this composite Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"breaker_rulesets": schema.ListAttribute{
@@ -4496,6 +5610,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -4548,36 +5665,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -4587,18 +5722,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -4638,6 +5782,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -4646,30 +5793,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -4691,6 +5853,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -4743,38 +5908,53 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
-						Validators: []validator.Object{
-							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
 						},
 						Attributes: map[string]schema.Attribute{
 							"earliest": schema.StringAttribute{
@@ -4782,18 +5962,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -4833,6 +6022,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -4841,60 +6033,90 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"stale_channel_flush_ms": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Time, in milliseconds, after which an inactive ingest channel is flushed.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"retention_period": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset retention period, in days.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"expected_relative_time_range": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Expected relative time range for events stored in the Dataset.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Attributes: map[string]schema.Attribute{
 							"earliest": schema.StringAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Earliest expected event time, expressed as a relative duration.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"latest": schema.StringAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Latest expected event time, expressed as a relative duration.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -4903,24 +6125,36 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Lakehouse engine linked to the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"event_storage_schema_version": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event storage schema version used by the Dataset.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"skip_event_time_filter": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether searches skip filtering events by event time.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"storage_classes": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Storage classes that apply to the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"partitioning_scheme": schema.StringAttribute{
@@ -4928,24 +6162,36 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Partitioning scheme used by the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"auto_detect_region": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether to automatically detect the storage region.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"engine_deleted": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether the linked Lakehouse engine no longer exists.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"favorites": schema.ListNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Users who marked the Dataset as a favorite, and when.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"time": schema.Int64Attribute{
@@ -4968,12 +6214,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Number of users who marked the Dataset as a favorite.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"is_favorited": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether the requesting user marked the Dataset as a favorite.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -4995,6 +6247,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Google Cloud Storage (GCS) bucket name. Supports templating.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5004,6 +6259,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Additional bucket paths included in the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"bucket": schema.StringAttribute{
@@ -5041,30 +6299,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"partitioning_scheme": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Partitioning scheme Cribl uses to locate objects within the bucket or path.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"region": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Google Cloud region where the bucket is located.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"skip_event_time_filter": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `If <code>true</code>, queries use partition boundaries instead of per-event timestamps.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"storage_classes": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Storage classes to include when listing objects.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.List{
 							listvalidator.SizeAtLeast(1),
 						},
@@ -5075,6 +6348,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -5127,30 +6403,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -5160,18 +6451,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -5211,6 +6511,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -5219,30 +6522,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -5264,6 +6582,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Target number of samples per series.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Int64{
 							int64validator.Between(1, 11000),
 						},
@@ -5273,18 +6594,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Regular expression filtering metric names.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"step_mode": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `The mode to use when calculating step.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"breaker_rulesets": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -5337,36 +6667,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -5376,18 +6724,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -5427,6 +6784,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -5435,30 +6795,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -5480,6 +6855,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -5532,36 +6910,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -5571,18 +6967,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -5622,6 +7027,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -5630,48 +7038,72 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"auto_detect_region": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether to automatically detect the region.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"bucket": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `S3 bucket name.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"extra_paths": schema.ListNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Additional bucket paths that are included in this Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"auto_detect_region": schema.BoolAttribute{
@@ -5712,12 +7144,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Templated path under which to look for data.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"paths": schema.ListNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Bucket paths and datatype filters used by search execution v2.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"auto_detect_region": schema.BoolAttribute{
@@ -5785,18 +7223,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `AWS region where the bucket is located.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"skip_event_time_filter": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether to skip event time filtering.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"storage_classes": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Storage classes to include in the search.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 				},
@@ -5819,6 +7266,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Database name in Snowflake.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5828,6 +7278,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Snowflake role assumed when executing queries for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5837,6 +7290,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Schema name in Snowflake.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5846,6 +7302,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Table, view or SQL query for Snowflake statement.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5855,6 +7314,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Column that contains the event timestamp.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5864,6 +7326,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Warehouse name in Snowflake.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.String{
 							stringvalidator.UTF8LengthAtLeast(1),
 						},
@@ -5873,6 +7338,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -5925,36 +7393,54 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unique identifier for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"managed_by": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Marker identifying the internal system that manages this Dataset, when applicable. Absent on user-created Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"metadata": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset acceleration and metadata collection configuration.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Validators: []validator.Object{
 							custom_objectvalidators.RequiredWhenBoolean("enable_acceleration", true, "earliest"),
 						},
@@ -5964,18 +7450,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Rolling time window that defines how far back acceleration scans. Required when enable_acceleration is true (for example, -30d).`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"enable_acceleration": schema.BoolAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `If <code>true</code>, the system automatically backfills and refreshes Dataset metadata. Otherwise, <code>false</code>.`,
+								PlanModifiers: []planmodifier.Bool{
+									boolplanmodifier.UseStateForUnknown(),
+								},
 							},
 							"field_list": schema.ListAttribute{
 								Required:    false,
 								Optional:    true,
 								Computed:    true,
 								Description: `Fields for which acceleration gathers statistics. Required when scan mode is <code>detailed</code>.`,
+								PlanModifiers: []planmodifier.List{
+									listplanmodifier.UseStateForUnknown(),
+								},
 								ElementType: types.StringType,
 							},
 							"latest_run_info": schema.SingleNestedAttribute{
@@ -6015,6 +7510,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 								Optional:    true,
 								Computed:    true,
 								Description: `Acceleration scan mode. <code>quick</code> collects object-level metadata; <code>detailed</code> also collects field-level statistics.`,
+								PlanModifiers: []planmodifier.String{
+									stringplanmodifier.UseStateForUnknown(),
+								},
 							},
 						},
 					},
@@ -6023,30 +7521,45 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Unix time (in milliseconds) when the Dataset was created. Absent on Datasets created before this field was introduced.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"view_name": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Lakehouse cache view name, when applicable.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 				},
 			},
@@ -6127,6 +7640,7 @@ func (r *SearchDatasetResource) ModifyPlan(ctx context.Context, req resource.Mod
 		if !id.IsUnknown() {
 			resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("id"), id)...)
 		}
+		mirrorSearchDatasetHoistedAttributes(ctx, root, resp)
 		return
 	}
 }
@@ -6207,7 +7721,13 @@ func (r *SearchDatasetResource) Update(ctx context.Context, req resource.UpdateR
 	plannedID := model.ID
 	plannedType := model.Type
 	plannedProviderID := model.ProviderID
-	apiModel, err := r.api.Update(ctx, model)
+	// Send only configured values; the plan holds prior values for the rest.
+	requestModel, requestDiags := searchDatasetUpdateRequest(ctx, req.Config, plan)
+	resp.Diagnostics.Append(requestDiags...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+	apiModel, err := r.api.Update(ctx, requestModel)
 	if err != nil {
 		resp.Diagnostics.AddError("failure to invoke API", err.Error())
 		return
