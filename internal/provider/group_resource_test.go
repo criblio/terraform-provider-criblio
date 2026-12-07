@@ -5,14 +5,43 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/attr"
+	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	frameworkresource "github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/hashicorp/terraform-plugin-framework/types/basetypes"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
+
+func TestGroupNameAllowsUnderscores(t *testing.T) {
+	ctx := context.Background()
+	server := providerserver.NewProtocol6(New("test")())()
+	var schemaResponse frameworkresource.SchemaResponse
+	NewGroupResource().Schema(ctx, frameworkresource.SchemaRequest{}, &schemaResponse)
+	groupType := schemaResponse.Schema.Type().TerraformType(ctx).(tftypes.Object)
+
+	for _, product := range []string{"stream", "edge"} {
+		t.Run(product, func(t *testing.T) {
+			config := collectorPlanTestObject(groupType, map[string]any{
+				"id": "my_fleet", "name": "my_fleet", "product": product, "is_fleet": product == "edge",
+			})
+			response, err := server.ValidateResourceConfig(ctx, &tfprotov6.ValidateResourceConfigRequest{
+				TypeName: "criblio_group", Config: collectorPlanTestDynamic(t, config),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, diagnostic := range response.Diagnostics {
+				if diagnostic.Severity == tfprotov6.DiagnosticSeverityError {
+					t.Errorf("%s: %s", diagnostic.Summary, diagnostic.Detail)
+				}
+			}
+		})
+	}
+}
 
 func TestGroupIdentityChangesRequireReplacement(t *testing.T) {
 	var schemaResponse frameworkresource.SchemaResponse

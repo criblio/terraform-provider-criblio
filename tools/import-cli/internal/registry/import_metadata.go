@@ -54,6 +54,8 @@ var (
 // importMetadataBase is the default metadata per type (from resource SDK usage).
 // Overrides and clearListMethodTypes are applied in ImportMetadata().
 var importMetadataBase = map[string]ResourceMetadata{
+	// Sample content cannot be reconstructed for HCL export from the rendered events API.
+	"criblio_sample":                       {ImportIDFormat: "json:group_id,id", RESTGetPath: "/m/{group_id}/system/samples/{id}"},
 	"criblio_search_monitor":               {ImportIDFormat: "id", RESTListPath: "/m/default_search/alert/monitors", RESTGetPath: "/m/default_search/alert/monitors/{id}"},
 	"criblio_search_dataset_acl":           {ModelTypeName: "SearchDatasetACLResourceModel", ImportIDFormat: "dataset_id", RESTListPath: "/m/default_search/search/datasets", RESTGetPath: "/m/default_search/search/datasets/{dataset_id}/acl"},
 	"criblio_appscope_config":              {SDKService: "AppscopeConfigs", ListMethod: "ListAppscopeLibEntry", GetMethod: "GetAppscopeLibEntryByID", ImportIDFormat: ""},

@@ -11689,7 +11689,7 @@ func (d *SourceDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 										Attributes: map[string]schema.Attribute{
 											"sample": schema.StringAttribute{
 												Computed:    true,
-												Description: `Data Generator File Name`,
+												Description: `Worker-group sample ID. Reference criblio_sample.web.id for a Terraform-managed datagen template. The sample resource tracks configured content changes only.`,
 											},
 											"events_per_sec": schema.Float64Attribute{
 												Computed:    true,
@@ -43376,7 +43376,7 @@ func (d *SourceDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 							Attributes: map[string]schema.Attribute{
 								"sample": schema.StringAttribute{
 									Computed:    true,
-									Description: `Data Generator File Name`,
+									Description: `Worker-group sample ID. Reference criblio_sample.web.id for a Terraform-managed datagen template. The sample resource tracks configured content changes only.`,
 								},
 								"events_per_sec": schema.Float64Attribute{
 									Computed:    true,
