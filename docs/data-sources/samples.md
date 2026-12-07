@@ -43,4 +43,5 @@ Read-Only:
 - `sample_name` (String) File name of the data sample.
 - `size` (Number) Size of the data sample file, in bytes.
 - `tags` (String) Comma-separated list of tags for the data sample.
+- `ts_template_field` (String) Event field containing the timestamp template.
 - `ttl` (Number) Time to live (TTL) for the data sample, in hours. Resets after each use. If not specified, the data sample never expires.

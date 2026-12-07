@@ -20,6 +20,29 @@ func TestSample(t *testing.T) {
 	resource.Test(t, sampleTestCase(acctest.RandomWithPrefix("tf-sample")))
 }
 
+func TestSampleDiscoveryTimestampTemplateField(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		if req.Method != http.MethodGet || req.URL.Path != "/api/v1/m/default/system/samples" {
+			http.NotFound(w, req)
+			return
+		}
+		fmt.Fprint(w, `{"totalCount":2,"items":[{"id":"template","tsTemplateField":"clock"},{"id":"plain"}]}`)
+	}))
+	defer server.Close()
+
+	const address = "data.criblio_samples.test"
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: fixtureProviderFactory(server.URL),
+		Steps: []resource.TestStep{{
+			Config: `data "criblio_samples" "test" { group_id = "default" }`,
+			Check: resource.ComposeAggregateTestCheckFunc(
+				resource.TestCheckResourceAttr(address, "items.0.ts_template_field", "clock"),
+				resource.TestCheckNoResourceAttr(address, "items.1.ts_template_field"),
+			),
+		}},
+	})
+}
+
 func sampleTestCase(name string) resource.TestCase {
 	const address = "criblio_sample.test"
 	config := func(event, description string) string {

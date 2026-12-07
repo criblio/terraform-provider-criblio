@@ -89,6 +89,10 @@ func (d *SamplesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 							Computed:    true,
 							Description: `Comma-separated list of tags for the data sample.`,
 						},
+						"ts_template_field": schema.StringAttribute{
+							Computed:    true,
+							Description: `Event field containing the timestamp template.`,
+						},
 						"ttl": schema.Float64Attribute{
 							Computed:    true,
 							Description: `Time to live (TTL) for the data sample, in hours. Resets after each use. If not specified, the data sample never expires.`,
@@ -130,7 +134,7 @@ func (d *SamplesDataSource) Read(ctx context.Context, req datasource.ReadRequest
 	if items != nil {
 		values = make([]attr.Value, 0, len(*items))
 		for _, item := range *items {
-			values = append(values, types.ObjectValueMust(SamplesItemAttrTypes(), map[string]attr.Value{"created": item.Created, "description": item.Description, "id": item.ID, "is_template": item.IsTemplate, "modified": item.Modified, "num_events": item.NumEvents, "pipeline_id": item.PipelineID, "sample_name": item.SampleName, "size": item.Size, "tags": item.Tags, "ttl": item.Ttl}))
+			values = append(values, types.ObjectValueMust(SamplesItemAttrTypes(), map[string]attr.Value{"created": item.Created, "description": item.Description, "id": item.ID, "is_template": item.IsTemplate, "modified": item.Modified, "num_events": item.NumEvents, "pipeline_id": item.PipelineID, "sample_name": item.SampleName, "size": item.Size, "tags": item.Tags, "ts_template_field": item.TsTemplateField, "ttl": item.Ttl}))
 		}
 	}
 	model.Items = types.ListValueMust(types.ObjectType{AttrTypes: SamplesItemAttrTypes()}, values)
@@ -139,16 +143,17 @@ func (d *SamplesDataSource) Read(ctx context.Context, req datasource.ReadRequest
 
 func SamplesItemAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"created":     types.Float64Type,
-		"description": types.StringType,
-		"id":          types.StringType,
-		"is_template": types.BoolType,
-		"modified":    types.Float64Type,
-		"num_events":  types.Float64Type,
-		"pipeline_id": types.StringType,
-		"sample_name": types.StringType,
-		"size":        types.Float64Type,
-		"tags":        types.StringType,
-		"ttl":         types.Float64Type,
+		"created":           types.Float64Type,
+		"description":       types.StringType,
+		"id":                types.StringType,
+		"is_template":       types.BoolType,
+		"modified":          types.Float64Type,
+		"num_events":        types.Float64Type,
+		"pipeline_id":       types.StringType,
+		"sample_name":       types.StringType,
+		"size":              types.Float64Type,
+		"tags":              types.StringType,
+		"ts_template_field": types.StringType,
+		"ttl":               types.Float64Type,
 	}
 }

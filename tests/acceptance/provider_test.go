@@ -30,6 +30,7 @@ type fixtureProvider struct {
 
 func (p *fixtureProvider) Configure(_ context.Context, _ frameworkprovider.ConfigureRequest, resp *frameworkprovider.ConfigureResponse) {
 	resp.ResourceData = &provider.ProviderClients{RC: p.client}
+	resp.DataSourceData = resp.ResourceData
 }
 
 func fixtureProviderFactory(serverURL string) map[string]func() (tfprotov6.ProviderServer, error) {

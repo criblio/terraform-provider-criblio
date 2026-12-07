@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
@@ -310,7 +311,12 @@ func (r *GroupResource) Update(ctx context.Context, req resource.UpdateRequest, 
 	// ^[a-z] pattern on PATCH. Skip the update and refresh from GET to avoid a
 	// permanent error for legacy mixed-case groups.
 	if regexp.MustCompile(`^[a-z]`).MatchString(data.ID.ValueString()) {
-		apiModel, err := restclient.Patch[groupAPIModel, groupAPIModel](ctx, r.client, fmt.Sprintf("/master/groups/%s", url.PathEscape(data.ID.ValueString())), groupAPIFromModel(data))
+		_, scope, err := r.readGroup(ctx, data.ID.ValueString(), data.Product.ValueString())
+		if err != nil {
+			resp.Diagnostics.AddError("failure to invoke API", err.Error())
+			return
+		}
+		apiModel, err := restclient.Patch[groupAPIModel, groupAPIModel](ctx, r.client, groupItemPath(data.ID.ValueString(), scope), groupAPIFromModel(data))
 		if err != nil {
 			resp.Diagnostics.AddError("failure to invoke API", err.Error())
 			return
@@ -340,7 +346,15 @@ func (r *GroupResource) Delete(ctx context.Context, req resource.DeleteRequest, 
 	if resp.Diagnostics.HasError() {
 		return
 	}
-	err := restclient.Delete(ctx, r.client, fmt.Sprintf("/master/groups/%s", url.PathEscape(data.ID.ValueString())))
+	_, scope, err := r.readGroup(ctx, data.ID.ValueString(), data.Product.ValueString())
+	if restclient.IsNotFound(err) {
+		return
+	}
+	if err != nil {
+		resp.Diagnostics.AddError("failure to invoke API", err.Error())
+		return
+	}
+	err = restclient.Delete(ctx, r.client, groupItemPath(data.ID.ValueString(), scope))
 	if err == nil || restclient.IsNotFound(err) || isDefaultGroupDeleteError(err) {
 		return
 	}
@@ -361,7 +375,7 @@ func (r *GroupResource) refreshGroupState(ctx context.Context, data *GroupResour
 	data.applyGroupAPIModel(apiModel)
 	if product != "" {
 		data.Product = types.StringValue(product)
-	} else {
+	} else if data.Product.IsNull() || data.Product.IsUnknown() {
 		data.Product = apiModel.terraformProduct()
 	}
 	preserveLegacyEdgeOnPrem(onPrem, data)
@@ -369,23 +383,32 @@ func (r *GroupResource) refreshGroupState(ctx context.Context, data *GroupResour
 	return nil
 }
 
+func groupItemPath(id, product string) string {
+	if product == "" {
+		return "/master/groups/" + url.PathEscape(id)
+	}
+	return "/products/" + url.PathEscape(product) + "/groups/" + url.PathEscape(id)
+}
+
 // readGroup resolves bare import IDs through the legacy and product-scoped routes.
-// Deployments can expose a group on one route and return an empty list on another.
+// It returns the scope of the successful route so mutations address the same group.
 func (r *GroupResource) readGroup(ctx context.Context, id, product string) (*groupAPIModel, string, error) {
 	scopes := []string{"", "stream", "edge"}
 	if product != "" {
 		scopes = []string{product, ""}
 	}
 
-	var missing error
+	var missing, forbidden error
 	for _, scope := range scopes {
-		path := "/master/groups/" + url.PathEscape(id)
-		if scope != "" {
-			path = "/products/" + url.PathEscape(scope) + "/groups/" + url.PathEscape(id)
-		}
+		path := groupItemPath(id, scope)
 		group, err := restclient.Get[groupAPIModel](ctx, r.client, path)
 		if restclient.IsNotFound(err) {
 			missing = err
+			continue
+		}
+		var httpErr *restclient.HTTPError
+		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusForbidden {
+			forbidden = err
 			continue
 		}
 		if err != nil {
@@ -394,10 +417,10 @@ func (r *GroupResource) readGroup(ctx context.Context, id, product string) (*gro
 		if group == nil || group.ID != id {
 			return nil, "", fmt.Errorf("expected group %q in response from %s", id, path)
 		}
-		if scope != "" {
-			product = scope
-		}
-		return group, product, nil
+		return group, scope, nil
+	}
+	if forbidden != nil {
+		return nil, "", forbidden
 	}
 	return nil, "", missing
 }

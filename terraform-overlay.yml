@@ -5980,6 +5980,11 @@ actions:
     update:
       x-terraform-list: PackRoutes
       x-terraform-list-name: PackRoutingTables
+  - target: "$.components.schemas.DataSample.properties"
+    update:
+      tsTemplateField:
+        type: string
+        description: Event field containing the timestamp template.
   - target: "$.paths./m/{groupId}/system/samples.get"
     update:
       x-terraform-list: Sample

@@ -17,59 +17,63 @@ var _ = context.Background
 var _ = jsontypes.NormalizedType{}
 
 type SampleModel struct {
-	Created     types.Float64 `tfsdk:"created" json:"created,omitempty"`
-	Description types.String  `tfsdk:"description" json:"description,omitempty"`
-	ID          types.String  `tfsdk:"id" json:"id,omitempty"`
-	IsTemplate  types.Bool    `tfsdk:"is_template" json:"isTemplate,omitempty"`
-	Modified    types.Float64 `tfsdk:"modified" json:"modified,omitempty"`
-	NumEvents   types.Float64 `tfsdk:"num_events" json:"numEvents,omitempty"`
-	PipelineID  types.String  `tfsdk:"pipeline_id" json:"pipelineId,omitempty"`
-	SampleName  types.String  `tfsdk:"sample_name" json:"sampleName,omitempty"`
-	Size        types.Float64 `tfsdk:"size" json:"size,omitempty"`
-	Tags        types.String  `tfsdk:"tags" json:"tags,omitempty"`
-	Ttl         types.Float64 `tfsdk:"ttl" json:"ttl,omitempty"`
+	Created         types.Float64 `tfsdk:"created" json:"created,omitempty"`
+	Description     types.String  `tfsdk:"description" json:"description,omitempty"`
+	ID              types.String  `tfsdk:"id" json:"id,omitempty"`
+	IsTemplate      types.Bool    `tfsdk:"is_template" json:"isTemplate,omitempty"`
+	Modified        types.Float64 `tfsdk:"modified" json:"modified,omitempty"`
+	NumEvents       types.Float64 `tfsdk:"num_events" json:"numEvents,omitempty"`
+	PipelineID      types.String  `tfsdk:"pipeline_id" json:"pipelineId,omitempty"`
+	SampleName      types.String  `tfsdk:"sample_name" json:"sampleName,omitempty"`
+	Size            types.Float64 `tfsdk:"size" json:"size,omitempty"`
+	Tags            types.String  `tfsdk:"tags" json:"tags,omitempty"`
+	TsTemplateField types.String  `tfsdk:"ts_template_field" json:"tsTemplateField,omitempty"`
+	Ttl             types.Float64 `tfsdk:"ttl" json:"ttl,omitempty"`
 }
 
 type SampleResourceModel struct {
-	Created     types.Float64 `tfsdk:"created" json:"created,omitempty"`
-	Description types.String  `tfsdk:"description" json:"description,omitempty"`
-	ID          types.String  `tfsdk:"id" json:"id,omitempty"`
-	IsTemplate  types.Bool    `tfsdk:"is_template" json:"isTemplate,omitempty"`
-	Modified    types.Float64 `tfsdk:"modified" json:"modified,omitempty"`
-	NumEvents   types.Float64 `tfsdk:"num_events" json:"numEvents,omitempty"`
-	PipelineID  types.String  `tfsdk:"pipeline_id" json:"pipelineId,omitempty"`
-	SampleName  types.String  `tfsdk:"sample_name" json:"sampleName,omitempty"`
-	Size        types.Float64 `tfsdk:"size" json:"size,omitempty"`
-	Tags        types.String  `tfsdk:"tags" json:"tags,omitempty"`
-	Ttl         types.Float64 `tfsdk:"ttl" json:"ttl,omitempty"`
+	Created         types.Float64 `tfsdk:"created" json:"created,omitempty"`
+	Description     types.String  `tfsdk:"description" json:"description,omitempty"`
+	ID              types.String  `tfsdk:"id" json:"id,omitempty"`
+	IsTemplate      types.Bool    `tfsdk:"is_template" json:"isTemplate,omitempty"`
+	Modified        types.Float64 `tfsdk:"modified" json:"modified,omitempty"`
+	NumEvents       types.Float64 `tfsdk:"num_events" json:"numEvents,omitempty"`
+	PipelineID      types.String  `tfsdk:"pipeline_id" json:"pipelineId,omitempty"`
+	SampleName      types.String  `tfsdk:"sample_name" json:"sampleName,omitempty"`
+	Size            types.Float64 `tfsdk:"size" json:"size,omitempty"`
+	Tags            types.String  `tfsdk:"tags" json:"tags,omitempty"`
+	TsTemplateField types.String  `tfsdk:"ts_template_field" json:"tsTemplateField,omitempty"`
+	Ttl             types.Float64 `tfsdk:"ttl" json:"ttl,omitempty"`
 }
 
 type SampleDataSourceModel struct {
-	Created     types.Float64 `tfsdk:"created" json:"created,omitempty"`
-	Description types.String  `tfsdk:"description" json:"description,omitempty"`
-	ID          types.String  `tfsdk:"id" json:"id,omitempty"`
-	IsTemplate  types.Bool    `tfsdk:"is_template" json:"isTemplate,omitempty"`
-	Modified    types.Float64 `tfsdk:"modified" json:"modified,omitempty"`
-	NumEvents   types.Float64 `tfsdk:"num_events" json:"numEvents,omitempty"`
-	PipelineID  types.String  `tfsdk:"pipeline_id" json:"pipelineId,omitempty"`
-	SampleName  types.String  `tfsdk:"sample_name" json:"sampleName,omitempty"`
-	Size        types.Float64 `tfsdk:"size" json:"size,omitempty"`
-	Tags        types.String  `tfsdk:"tags" json:"tags,omitempty"`
-	Ttl         types.Float64 `tfsdk:"ttl" json:"ttl,omitempty"`
+	Created         types.Float64 `tfsdk:"created" json:"created,omitempty"`
+	Description     types.String  `tfsdk:"description" json:"description,omitempty"`
+	ID              types.String  `tfsdk:"id" json:"id,omitempty"`
+	IsTemplate      types.Bool    `tfsdk:"is_template" json:"isTemplate,omitempty"`
+	Modified        types.Float64 `tfsdk:"modified" json:"modified,omitempty"`
+	NumEvents       types.Float64 `tfsdk:"num_events" json:"numEvents,omitempty"`
+	PipelineID      types.String  `tfsdk:"pipeline_id" json:"pipelineId,omitempty"`
+	SampleName      types.String  `tfsdk:"sample_name" json:"sampleName,omitempty"`
+	Size            types.Float64 `tfsdk:"size" json:"size,omitempty"`
+	Tags            types.String  `tfsdk:"tags" json:"tags,omitempty"`
+	TsTemplateField types.String  `tfsdk:"ts_template_field" json:"tsTemplateField,omitempty"`
+	Ttl             types.Float64 `tfsdk:"ttl" json:"ttl,omitempty"`
 }
 
 type SampleAPIModel struct {
-	Created     *float64 `json:"created,omitempty"`
-	Description *string  `json:"description,omitempty"`
-	ID          *string  `json:"id,omitempty"`
-	IsTemplate  *bool    `json:"isTemplate,omitempty"`
-	Modified    *float64 `json:"modified,omitempty"`
-	NumEvents   *float64 `json:"numEvents,omitempty"`
-	PipelineID  *string  `json:"pipelineId,omitempty"`
-	SampleName  *string  `json:"sampleName,omitempty"`
-	Size        *float64 `json:"size,omitempty"`
-	Tags        *string  `json:"tags,omitempty"`
-	Ttl         *float64 `json:"ttl,omitempty"`
+	Created         *float64 `json:"created,omitempty"`
+	Description     *string  `json:"description,omitempty"`
+	ID              *string  `json:"id,omitempty"`
+	IsTemplate      *bool    `json:"isTemplate,omitempty"`
+	Modified        *float64 `json:"modified,omitempty"`
+	NumEvents       *float64 `json:"numEvents,omitempty"`
+	PipelineID      *string  `json:"pipelineId,omitempty"`
+	SampleName      *string  `json:"sampleName,omitempty"`
+	Size            *float64 `json:"size,omitempty"`
+	Tags            *string  `json:"tags,omitempty"`
+	TsTemplateField *string  `json:"tsTemplateField,omitempty"`
+	Ttl             *float64 `json:"ttl,omitempty"`
 }
 
 func SampleTerraformValueToJSON(value attr.Value) (any, error) {
@@ -355,6 +359,13 @@ func (m SampleModel) MarshalJSON() ([]byte, error) {
 		}
 		output["tags"] = value
 	}
+	if !m.TsTemplateField.IsNull() && !m.TsTemplateField.IsUnknown() {
+		value, err := SampleTerraformValueToJSON(m.TsTemplateField)
+		if err != nil {
+			return nil, fmt.Errorf("convert ts_template_field to API value: %v", err)
+		}
+		output["tsTemplateField"] = value
+	}
 	if !m.Ttl.IsNull() && !m.Ttl.IsUnknown() {
 		value, err := SampleTerraformValueToJSON(m.Ttl)
 		if err != nil {
@@ -419,6 +430,11 @@ func (m *SampleModel) UnmarshalJSON(data []byte) error {
 		m.Tags = types.StringValue(*input.Tags)
 	} else {
 		m.Tags = types.StringNull()
+	}
+	if input.TsTemplateField != nil {
+		m.TsTemplateField = types.StringValue(*input.TsTemplateField)
+	} else {
+		m.TsTemplateField = types.StringNull()
 	}
 	if input.Ttl != nil {
 		m.Ttl = types.Float64Value(*input.Ttl)

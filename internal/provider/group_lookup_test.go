@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -29,7 +30,9 @@ func TestGroupRefreshLookup(t *testing.T) {
 		{name: "known product", product: "stream", found: stream, body: hybrid, wantPaths: []string{stream}, wantProduct: "stream"},
 		{name: "legacy compatibility", product: "edge", found: legacy, body: fleet, wantPaths: []string{edge, legacy}, wantProduct: "edge"},
 		{name: "missing", wantPaths: []string{legacy, stream, edge}},
-		{name: "permission error", forbidden: stream, wantPaths: []string{legacy, stream}},
+		{name: "legacy read after product permission error", product: "stream", forbidden: stream, found: legacy, body: hybrid, wantPaths: []string{stream, legacy}, wantProduct: "stream"},
+		{name: "permission error followed by missing legacy group", product: "stream", forbidden: stream, wantPaths: []string{stream, legacy}},
+		{name: "permission error during discovery", forbidden: stream, wantPaths: []string{legacy, stream, edge}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var paths []string
@@ -52,8 +55,9 @@ func TestGroupRefreshLookup(t *testing.T) {
 			}
 			err := r.refreshGroupState(t.Context(), &data)
 			switch {
-			case tc.forbidden != "":
-				if err == nil || restclient.IsNotFound(err) {
+			case tc.forbidden != "" && tc.found == "":
+				var httpErr *restclient.HTTPError
+				if !errors.As(err, &httpErr) || httpErr.StatusCode != http.StatusForbidden {
 					t.Fatalf("expected permission error, got %v", err)
 				}
 			case tc.found == "":
