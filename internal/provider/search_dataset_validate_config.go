@@ -10,22 +10,10 @@ import (
 
 var _ resource.ResourceWithValidateConfig = &SearchDatasetResource{}
 
-// searchDatasetLakehouseAccelerationPath is the legacy Dataset Acceleration
-// switch on a Lakehouse (cribl_search) Dataset.
 var searchDatasetLakehouseAccelerationPath = path.Root("cribl_search_dataset").AtName("metadata").AtName("enable_acceleration")
 
-// ValidateConfig rejects legacy Dataset Acceleration on Lakehouse Datasets.
-//
-// Cribl Search refuses `enableAcceleration: true` for the cribl_search type on
-// both create and update, with HTTP 500 "Acceleration is not supported for
-// dataset type cribl_search. Only cloud storage based datasets are supported."
-// Because the change can never be applied, Terraform plans it again on every
-// run and the apply fails each time (GitHub issue #246). Reporting it during
-// validate and plan gives users the reason and the fix before any API call.
-//
-// Only true is rejected: the API itself reports false for Lakehouse Datasets,
-// so configurations that state false must keep working. Other Dataset types are
-// left alone, because the API still accepts the flag for cloud storage Datasets.
+// ValidateConfig rejects enable_acceleration = true on Lakehouse Datasets,
+// which the API refuses with HTTP 500 (#246). false stays allowed.
 func (r *SearchDatasetResource) ValidateConfig(ctx context.Context, req resource.ValidateConfigRequest, resp *resource.ValidateConfigResponse) {
 	var enabled types.Bool
 	resp.Diagnostics.Append(req.Config.GetAttribute(ctx, searchDatasetLakehouseAccelerationPath, &enabled)...)

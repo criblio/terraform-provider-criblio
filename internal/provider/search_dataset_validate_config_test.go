@@ -11,8 +11,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
-// Legacy Dataset Acceleration is rejected on Lakehouse Datasets before any API
-// call (GitHub issue #246), and only there.
+// enable_acceleration = true is rejected on Lakehouse Datasets only (#246).
 func TestSearchDatasetRejectsLakehouseAcceleration(t *testing.T) {
 	ctx := context.Background()
 	server := providerserver.NewProtocol6(New("test")())()
@@ -33,8 +32,7 @@ func TestSearchDatasetRejectsLakehouseAcceleration(t *testing.T) {
 		{name: "lakehouse acceleration on", wantErr: true, config: lakehouse(map[string]any{
 			"enable_acceleration": true, "scan_mode": "detailed", "earliest": "-30d",
 		})},
-		// Without earliest, the only error is still the one that explains why:
-		// the earliest requirement does not apply to Lakehouse Datasets.
+		// The shared metadata schema's earliest rule also reports an error here.
 		{name: "lakehouse acceleration on without earliest", wantErr: true, config: lakehouse(map[string]any{
 			"enable_acceleration": true,
 		})},
@@ -42,7 +40,6 @@ func TestSearchDatasetRejectsLakehouseAcceleration(t *testing.T) {
 		{name: "lakehouse without metadata", config: lakehouse(nil)},
 		{name: "lakehouse acceleration unknown", config: lakehouse(map[string]any{"enable_acceleration": tftypes.UnknownValue})},
 		{name: "lakehouse metadata unknown", config: lakehouse(tftypes.UnknownValue)},
-		// The API still accepts the flag on cloud storage Datasets.
 		{name: "s3 acceleration on", config: map[string]any{"s3_dataset": map[string]any{
 			"id": "logs", "bucket": "logs", "metadata": map[string]any{"enable_acceleration": true, "earliest": "-30d"},
 		}}},
@@ -67,14 +64,18 @@ func TestSearchDatasetRejectsLakehouseAcceleration(t *testing.T) {
 				}
 				return
 			}
-			if len(errs) != 1 {
-				t.Fatalf("got %d errors, want 1: %v", len(errs), errs)
+			want := tftypes.NewAttributePath().WithAttributeName("cribl_search_dataset").
+				WithAttributeName("metadata").WithAttributeName("enable_acceleration")
+			var matched []*tfprotov6.Diagnostic
+			for _, diagnostic := range errs {
+				if diagnostic.Attribute.Equal(want) {
+					matched = append(matched, diagnostic)
+				}
 			}
-			diagnostic := errs[0]
-			if want := tftypes.NewAttributePath().WithAttributeName("cribl_search_dataset").
-				WithAttributeName("metadata").WithAttributeName("enable_acceleration"); !diagnostic.Attribute.Equal(want) {
-				t.Errorf("error attribute = %s, want %s", diagnostic.Attribute, want)
+			if len(matched) != 1 {
+				t.Fatalf("got %d errors at %s, want 1: %v", len(matched), want, errs)
 			}
+			diagnostic := matched[0]
 			for _, want := range []string{"Only cloud storage based datasets are supported", "accelerated fields"} {
 				if !strings.Contains(diagnostic.Detail, want) {
 					t.Errorf("error detail %q does not mention %q", diagnostic.Detail, want)

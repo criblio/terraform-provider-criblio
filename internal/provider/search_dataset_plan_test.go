@@ -87,12 +87,8 @@ func TestSearchDatasetIDPlan(t *testing.T) {
 	}
 }
 
-// Reproduce the plan reported in GitHub issue #246: a Dataset whose
-// configuration changes one attribute must not report every unconfigured
-// computed attribute as "(known after apply)". Once the proposed new state
-// differs from prior state at all, the framework rewrites each computed
-// attribute with a null configuration value to unknown, so without plan
-// modifiers a single edit renders roughly twenty unrelated attributes unknown.
+// A one-attribute change keeps stable Lakehouse settings at their prior values
+// and leaves server-owned values unknown (#246).
 func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 	ctx := context.Background()
 	server := providerserver.NewProtocol6(New("test")())()
@@ -106,8 +102,6 @@ func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 		providerID  = "lakehouse"
 		datasetType = "cribl_search"
 	)
-	// The configuration names only the identity, the attribute being edited and
-	// the acceleration toggle, as the reported configuration does.
 	configBlock := func(filter string) map[string]any {
 		return map[string]any{
 			"id":       datasetID,
@@ -115,9 +109,6 @@ func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 			"metadata": map[string]any{"enable_acceleration": false},
 		}
 	}
-	// Everything else comes from the API. The attributes left out here are the
-	// ones the API returns for no Lakehouse Dataset, so state legitimately
-	// holds null for them.
 	stateBlock := func(filter string) map[string]any {
 		values := configBlock(filter)
 		values["description"] = description
@@ -126,9 +117,6 @@ func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 		values["event_storage_schema_version"] = int64(1)
 		return values
 	}
-	// Terraform carries prior values into the proposed new state for computed
-	// attributes whose configuration value is null, and configuration values
-	// everywhere else.
 	priorState := map[string]any{
 		"cribl_search_dataset": stateBlock("a"),
 		"id":                   datasetID,
@@ -176,7 +164,6 @@ func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// The hoisted attributes repeat block values, which ModifyPlan projects.
 	for name, want := range map[string]string{
 		"id": datasetID, "description": description,
 		"provider_id": providerID, "type": datasetType,
@@ -185,8 +172,6 @@ func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 			t.Errorf("planned %s = %s, want %q", name, got, want)
 		}
 	}
-	// The block's own API-owned values survive, which is what the hoisted
-	// attributes mirror.
 	for name, want := range map[string]string{
 		"description": description, "provider_id": providerID, "type": datasetType,
 	} {
@@ -194,35 +179,34 @@ func TestSearchDatasetComputedPlanNoise(t *testing.T) {
 			t.Errorf("planned cribl_search_dataset.%s = %s, want %q", name, got, want)
 		}
 	}
-	// The one configured change is planned, and an attribute state already
-	// holds keeps its value instead of resolving at apply time.
 	if got, want := dataset["filter"], tftypes.NewValue(tftypes.String, "b"); !got.Equal(want) {
 		t.Errorf("planned filter = %s, want %s", got, want)
 	}
 	if got, want := dataset["event_storage_schema_version"], tftypes.NewValue(tftypes.Number, int64(1)); !got.Equal(want) {
 		t.Errorf("planned event_storage_schema_version = %s, want %s", got, want)
 	}
-	// Attributes the API omits stay null rather than becoming unknown.
+	// Stable settings the API omits stay null.
 	for _, name := range []string{
-		"auto_detect_region", "engine_deleted", "exclude_internal_fields", "favorite_count",
-		"favorites", "is_favorited", "managed_by", "partitioning_scheme", "skip_event_time_filter",
-		"stale_channel_flush_ms", "storage_classes", "tags", "time_created", "view_name",
-		"expected_relative_time_range",
+		"auto_detect_region", "exclude_internal_fields", "expected_relative_time_range", "partitioning_scheme",
+		"skip_event_time_filter", "stale_channel_flush_ms", "storage_classes", "tags",
 	} {
 		if got := dataset[name]; !got.IsNull() {
 			t.Errorf("planned %s = %s, want null", name, got)
 		}
 	}
-	if got := metadata["earliest"]; !got.IsNull() {
-		t.Errorf("planned metadata.earliest = %s, want null", got)
+	// Server-owned values can change during apply, so they stay unknown.
+	for _, name := range []string{
+		"cache_connection_info", "engine_deleted", "favorite_count", "favorites", "is_favorited",
+		"managed_by", "time_created", "view_name",
+	} {
+		if got := dataset[name]; got.IsKnown() {
+			t.Errorf("planned %s = %s, want unknown", name, got)
+		}
 	}
-	// Both of these can appear during the very apply that enables acceleration
-	// or finishes a scan, so they are deliberately left to resolve then.
-	if got := dataset["cache_connection_info"]; got.IsKnown() {
-		t.Errorf("planned cache_connection_info = %s, want unknown", got)
-	}
-	if got := metadata["latest_run_info"]; got.IsKnown() {
-		t.Errorf("planned metadata.latest_run_info = %s, want unknown", got)
+	for _, name := range []string{"earliest", "field_list", "latest_run_info", "scan_mode"} {
+		if got := metadata[name]; got.IsKnown() {
+			t.Errorf("planned metadata.%s = %s, want unknown", name, got)
+		}
 	}
 }
 

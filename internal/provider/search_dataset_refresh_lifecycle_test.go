@@ -17,16 +17,18 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/providerserver"
 	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/knownvalue"
 	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
+	"github.com/hashicorp/terraform-plugin-testing/tfjsonpath"
 )
 
 // searchDatasetLakehouseServerFields are the values the API assigns to a
-// Lakehouse Dataset on its own, matching the response captured in
-// TestSearchDatasetLakehousePayloadUsesCriblSearchVariant.
+// Lakehouse Dataset, as in TestSearchDatasetLakehousePayloadUsesCriblSearchVariant.
 func searchDatasetLakehouseServerFields() map[string]any {
 	return map[string]any{
 		"type":                      "cribl_search",
+		"timeCreated":               1796238978496,
 		"autoDetectRegion":          true,
 		"engineDeleted":             false,
 		"eventStorageSchemaVersion": 1,
@@ -41,10 +43,9 @@ func searchDatasetLakehouseServerFields() map[string]any {
 	}
 }
 
-// searchDatasetLakehouseAPI fakes the Datasets endpoint for one Lakehouse
-// Dataset: it stores what the provider writes, merges PATCH bodies, and adds
-// the values the API owns, so a refresh sees a realistic response. Every PATCH
-// body is appended to patches.
+// searchDatasetLakehouseAPI fakes the Datasets endpoint. It records every PATCH
+// body and, like another user favoriting the Dataset meanwhile, bumps
+// favoriteCount on each update.
 func searchDatasetLakehouseAPI(t *testing.T, patches *[]map[string]any) *httptest.Server {
 	t.Helper()
 	var mu sync.Mutex
@@ -79,6 +80,8 @@ func searchDatasetLakehouseAPI(t *testing.T, patches *[]map[string]any) *httptes
 				}
 				*patches = append(*patches, maps.Clone(body))
 				maps.Copy(datasets[id], body)
+				count, _ := datasets[id]["favoriteCount"].(int)
+				datasets[id]["favoriteCount"] = count + 1
 			}
 		case http.MethodGet:
 			if datasets[id] == nil {
@@ -95,7 +98,6 @@ func searchDatasetLakehouseAPI(t *testing.T, patches *[]map[string]any) *httptes
 			return
 		}
 		response := maps.Clone(datasets[id])
-		// The API reports the latest acceleration run inside metadata.
 		if metadata, ok := response["metadata"].(map[string]any); ok {
 			metadata = maps.Clone(metadata)
 			if _, ok := metadata["latestRunInfo"]; !ok {
@@ -110,8 +112,7 @@ func searchDatasetLakehouseAPI(t *testing.T, patches *[]map[string]any) *httptes
 	}))
 }
 
-// expectUnknownAttributes fails unless the planned change for address leaves
-// exactly the given attribute paths unknown ("known after apply").
+// expectUnknownAttributes requires exactly these attribute paths to be unknown.
 type expectUnknownAttributes struct {
 	address string
 	want    []string
@@ -156,17 +157,16 @@ func collectUnknownPaths(prefix string, value any, paths *[]string) {
 	}
 }
 
-// Recreate GitHub issue #246 end to end with the Terraform CLI: refresh a
-// Lakehouse Dataset, then plan the reporter's change, enabling acceleration.
+// End to end with the Terraform CLI (#246): refresh stores what the API returns,
+// a change plans only server-owned values as unknown, and updates send no
+// server-owned values.
 func TestSearchDatasetLakehouseRefreshLifecycle(t *testing.T) {
 	var patches []map[string]any
 	server := searchDatasetLakehouseAPI(t, &patches)
 	defer server.Close()
 	client := restclient.New(restclient.Config{BaseURL: server.URL, BearerToken: "test-token"})
 
-	// The reporter's plan hides 8 unchanged block attributes, so these seven
-	// were configured; type comes from its schema default.
-	config := func(accelerated bool, retention int) string {
+	config := func(description string, retention int, accelerated bool) string {
 		metadata := `{ enable_acceleration = false }`
 		if accelerated {
 			metadata = `{
@@ -179,7 +179,7 @@ func TestSearchDatasetLakehouseRefreshLifecycle(t *testing.T) {
 		return `resource "criblio_search_dataset" "test" {
   cribl_search_dataset = {
     id               = "stream_logs_v1"
-    description      = "Cribl Stream Logs from Organizations"
+    description      = "` + description + `"
     provider_id      = "lakehouse"
     engine           = "tf_testing"
     breaker_rulesets = ["Cribl Search"]
@@ -190,8 +190,17 @@ func TestSearchDatasetLakehouseRefreshLifecycle(t *testing.T) {
   }
 }`
 	}
-	const address = "criblio_search_dataset.test"
-	block := "cribl_search_dataset."
+	const (
+		address     = "criblio_search_dataset.test"
+		block       = "cribl_search_dataset."
+		description = "Cribl Stream Logs from Organizations"
+	)
+	serverOwned := []string{
+		block + "cache_connection_info", block + "engine_deleted", block + "favorite_count",
+		block + "favorites", block + "is_favorited", block + "managed_by", block + "time_created",
+		block + "view_name", block + "metadata.earliest", block + "metadata.field_list",
+		block + "metadata.latest_run_info", block + "metadata.scan_mode",
+	}
 	resource.UnitTest(t, resource.TestCase{
 		ProtoV6ProviderFactories: map[string]func() (tfprotov6.ProviderServer, error){
 			"criblio": providerserver.NewProtocol6WithError(&searchDatasetIDTestProvider{
@@ -199,12 +208,11 @@ func TestSearchDatasetLakehouseRefreshLifecycle(t *testing.T) {
 			}),
 		},
 		Steps: []resource.TestStep{
-			// Refresh writes every value the API returns into state.
 			{
-				Config: config(false, 30),
+				Config: config(description, 30, false),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(address, "id", "stream_logs_v1"),
-					resource.TestCheckResourceAttr(address, "description", "Cribl Stream Logs from Organizations"),
+					resource.TestCheckResourceAttr(address, "description", description),
 					resource.TestCheckResourceAttr(address, "provider_id", "lakehouse"),
 					resource.TestCheckResourceAttr(address, "type", "cribl_search"),
 					resource.TestCheckResourceAttr(address, block+"auto_detect_region", "true"),
@@ -212,59 +220,55 @@ func TestSearchDatasetLakehouseRefreshLifecycle(t *testing.T) {
 					resource.TestCheckResourceAttr(address, block+"event_storage_schema_version", "1"),
 					resource.TestCheckResourceAttr(address, block+"expected_relative_time_range.latest", "1d"),
 					resource.TestCheckResourceAttr(address, block+"favorite_count", "0"),
-					resource.TestCheckResourceAttr(address, block+"favorites.#", "0"),
-					resource.TestCheckResourceAttr(address, block+"is_favorited", "false"),
-					resource.TestCheckResourceAttr(address, block+"partitioning_scheme", "none"),
-					resource.TestCheckResourceAttr(address, block+"skip_event_time_filter", "false"),
-					resource.TestCheckResourceAttr(address, block+"stale_channel_flush_ms", "10000"),
-					resource.TestCheckResourceAttr(address, block+"storage_classes.#", "0"),
+					resource.TestCheckResourceAttr(address, block+"time_created", "1796238978496"),
 					resource.TestCheckResourceAttr(address, block+"metadata.enable_acceleration", "false"),
 				),
 			},
-			// An unchanged configuration plans nothing.
-			{Config: config(false, 30), PlanOnly: true},
-			// The reporter's change. The live API rejects legacy acceleration on
-			// Lakehouse Datasets with HTTP 500, so it is refused at plan time.
+			{Config: config(description, 30, false), PlanOnly: true},
 			{
-				Config:      config(true, 30),
+				Config:      config(description, 30, true),
 				PlanOnly:    true,
 				ExpectError: regexp.MustCompile(`Dataset acceleration is not supported for Lakehouse`),
 			},
-			// A change the API accepts. Only the values the API can start
-			// returning during this apply may be unknown.
+			// favoriteCount changes during this apply; planning it as unknown
+			// avoids "Provider produced inconsistent result after apply".
 			{
-				Config: config(false, 60),
+				Config: config(description, 60, false),
 				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
 					plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate),
-					expectUnknownAttributes{address: address, want: []string{
-						block + "cache_connection_info",
-						block + "metadata.latest_run_info",
-					}},
+					expectUnknownAttributes{address: address, want: serverOwned},
 				}},
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(address, block+"retention_period", "60"),
-					// The update sends what the configuration sets, plus the type
-					// default, and none of the values the API owns.
+					resource.TestCheckResourceAttr(address, block+"favorite_count", "1"),
 					func(*terraform.State) error {
 						if len(patches) != 1 {
 							return fmt.Errorf("got %d PATCH requests, want 1", len(patches))
 						}
-						body := patches[0]
-						got := slices.Sorted(maps.Keys(body))
-						want := []string{"breakerRulesets", "description", "engine", "filter", "id",
-							"metadata", "provider", "retentionPeriod", "searchVersion", "type"}
+						got := slices.Sorted(maps.Keys(patches[0]))
+						want := []string{"autoDetectRegion", "breakerRulesets", "description", "engine",
+							"eventStorageSchemaVersion", "expectedRelativeTimeRange", "filter", "id", "metadata",
+							"partitioningScheme", "provider", "retentionPeriod", "searchVersion",
+							"skipEventTimeFilter", "staleChannelFlushMs", "storageClasses", "type"}
 						if !slices.Equal(got, want) {
 							return fmt.Errorf("PATCH body keys:\n  got:  %v\n  want: %v", got, want)
 						}
-						if metadata := fmt.Sprint(body["metadata"]); metadata != "map[enableAcceleration:false]" {
+						if metadata := fmt.Sprint(patches[0]["metadata"]); metadata != "map[enableAcceleration:false]" {
 							return fmt.Errorf("PATCH metadata = %s, want only enableAcceleration", metadata)
 						}
 						return nil
 					},
 				),
 			},
-			// Once applied, the change converges.
-			{Config: config(false, 60), PlanOnly: true},
+			{Config: config(description, 60, false), PlanOnly: true},
+			// Editing the block's description updates the top-level one.
+			{
+				Config: config("Edited", 60, false),
+				ConfigPlanChecks: resource.ConfigPlanChecks{PreApply: []plancheck.PlanCheck{
+					plancheck.ExpectKnownValue(address, tfjsonpath.New("description"), knownvalue.StringExact("Edited")),
+				}},
+				Check: resource.TestCheckResourceAttr(address, "description", "Edited"),
+			},
 			{ResourceName: address, ImportState: true, ImportStateId: "stream_logs_v1", ImportStateVerify: true},
 		},
 	})

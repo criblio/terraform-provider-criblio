@@ -23,8 +23,7 @@ func TestSearchDatasetMetadataValidation(t *testing.T) {
 		if !ok {
 			continue
 		}
-		// Lakehouse Datasets reject enable_acceleration = true outright, so the
-		// earliest requirement does not apply to them. That rule is covered by
+		// Lakehouse Datasets also reject enable_acceleration = true; covered by
 		// TestSearchDatasetRejectsLakehouseAcceleration.
 		if block == "cribl_search_dataset" {
 			continue

@@ -2224,7 +2224,6 @@ func (r *SearchDatasetResource) ModifyPlan(ctx context.Context, req resource.Mod
 		if !id.IsUnknown() {
 			resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("id"), id)...)
 		}
-		mirrorSearchDatasetHoistedAttributes(ctx, root, resp)
 		return
 	}
 }
@@ -2442,12 +2441,6 @@ func (r *{{ .StructName }}Resource) Update(ctx context.Context, req resource.Upd
 	resp.Diagnostics.Append(authDiags...)
 	if resp.Diagnostics.HasError() { return }
 	apiModel, err := r.api.updateWithPreservedAuth(ctx, requestModel)
-{{- else if eq .StructName "SearchDataset" }}
-	// Send only configured values; the plan holds prior values for the rest.
-	requestModel, requestDiags := searchDatasetUpdateRequest(ctx, req.Config, plan)
-	resp.Diagnostics.Append(requestDiags...)
-	if resp.Diagnostics.HasError() { return }
-	apiModel, err := r.api.Update(ctx, requestModel)
 {{- else }}
 	apiModel, err := r.api.Update(ctx, model)
 {{- end }}
