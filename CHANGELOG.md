@@ -59,6 +59,8 @@ commit history, and tag-to-tag diffs.
 - Fixed `criblio_pack` file installs and upgrades to use the version from the archive's `package.json` when `version` is omitted. An explicit `version` still overrides the archive.
 - Fixed pipeline drift handling for standard, Pack, and project pipelines. Applying after an external reorder restores the configured function order and keeps settings such as `disabled` with the matching function.
 - Fixed route drift handling for standard and Pack routes. When routes change order, Terraform preserves server-assigned IDs for matching routes, including same-name routes that can be distinguished by their configured settings.
+- Stopped `criblio_search_dataset` plans for Lakehouse (`cribl_search_dataset`) Datasets from reporting unchanged settings as `(known after apply)` when another attribute changes (#246). Top-level `description`, `provider_id` and `type` follow the Dataset block. Server-owned values such as `favorite_count` and `time_created` still resolve at apply.
+- `criblio_search_dataset` now rejects `metadata.enable_acceleration = true` on Lakehouse Datasets during `validate` and `plan` (#246), instead of failing at apply with HTTP 500.
 - Marked SentinelOne and Netskope Source API tokens as sensitive in resources and data sources.
 - Preserved nested Saved Query visualization display options as normalized JSON for refresh, import, and updates.
 - Preserved unmanaged Search source authentication during v1 full-replacement updates, retained known global secret IDs across masked responses, and blocked unsafe writes of masked credentials. Matched backend manual/secret selection and added backend-contract regressions.

@@ -1,0 +1,86 @@
+package provider
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/hashicorp/terraform-plugin-framework/providerserver"
+	"github.com/hashicorp/terraform-plugin-framework/resource"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
+)
+
+// enable_acceleration = true is rejected on Lakehouse Datasets only (#246).
+func TestSearchDatasetRejectsLakehouseAcceleration(t *testing.T) {
+	ctx := context.Background()
+	server := providerserver.NewProtocol6(New("test")())()
+	var schemaResponse resource.SchemaResponse
+	NewSearchDatasetResource().Schema(ctx, resource.SchemaRequest{}, &schemaResponse)
+	objectType := schemaResponse.Schema.Type().TerraformType(ctx).(tftypes.Object)
+
+	lakehouse := func(metadata any) map[string]any {
+		return map[string]any{"cribl_search_dataset": map[string]any{
+			"id": "stream_logs_v1", "provider_id": "lakehouse", "engine": "tf_testing", "metadata": metadata,
+		}}
+	}
+	for _, tc := range []struct {
+		name    string
+		config  map[string]any
+		wantErr bool
+	}{
+		{name: "lakehouse acceleration on", wantErr: true, config: lakehouse(map[string]any{
+			"enable_acceleration": true, "scan_mode": "detailed", "earliest": "-30d",
+		})},
+		// The shared metadata schema's earliest rule also reports an error here.
+		{name: "lakehouse acceleration on without earliest", wantErr: true, config: lakehouse(map[string]any{
+			"enable_acceleration": true,
+		})},
+		{name: "lakehouse acceleration off", config: lakehouse(map[string]any{"enable_acceleration": false})},
+		{name: "lakehouse without metadata", config: lakehouse(nil)},
+		{name: "lakehouse acceleration unknown", config: lakehouse(map[string]any{"enable_acceleration": tftypes.UnknownValue})},
+		{name: "lakehouse metadata unknown", config: lakehouse(tftypes.UnknownValue)},
+		{name: "s3 acceleration on", config: map[string]any{"s3_dataset": map[string]any{
+			"id": "logs", "bucket": "logs", "metadata": map[string]any{"enable_acceleration": true, "earliest": "-30d"},
+		}}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			response, err := server.ValidateResourceConfig(ctx, &tfprotov6.ValidateResourceConfigRequest{
+				TypeName: "criblio_search_dataset",
+				Config:   collectorPlanTestDynamic(t, collectorPlanTestObject(objectType, tc.config)),
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			var errs []*tfprotov6.Diagnostic
+			for _, diagnostic := range response.Diagnostics {
+				if diagnostic.Severity == tfprotov6.DiagnosticSeverityError {
+					errs = append(errs, diagnostic)
+				}
+			}
+			if !tc.wantErr {
+				for _, diagnostic := range errs {
+					t.Errorf("unexpected error: %s: %s", diagnostic.Summary, diagnostic.Detail)
+				}
+				return
+			}
+			want := tftypes.NewAttributePath().WithAttributeName("cribl_search_dataset").
+				WithAttributeName("metadata").WithAttributeName("enable_acceleration")
+			var matched []*tfprotov6.Diagnostic
+			for _, diagnostic := range errs {
+				if diagnostic.Attribute.Equal(want) {
+					matched = append(matched, diagnostic)
+				}
+			}
+			if len(matched) != 1 {
+				t.Fatalf("got %d errors at %s, want 1: %v", len(matched), want, errs)
+			}
+			diagnostic := matched[0]
+			for _, want := range []string{"Only cloud storage based datasets are supported", "accelerated fields"} {
+				if !strings.Contains(diagnostic.Detail, want) {
+					t.Errorf("error detail %q does not mention %q", diagnostic.Detail, want)
+				}
+			}
+		})
+	}
+}

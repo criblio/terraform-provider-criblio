@@ -23,6 +23,11 @@ func TestSearchDatasetMetadataValidation(t *testing.T) {
 		if !ok {
 			continue
 		}
+		// Lakehouse Datasets also reject enable_acceleration = true; covered by
+		// TestSearchDatasetRejectsLakehouseAcceleration.
+		if block == "cribl_search_dataset" {
+			continue
+		}
 		metadata, ok := variant.AttributeTypes["metadata"].(tftypes.Object)
 		if !ok {
 			continue
