@@ -1386,6 +1386,33 @@ actions:
     update:
       x-terraform-delete: Destination
 
+  # criblio_destination and criblio_pack_destination hoist their root attributes
+  # from OutputResponse, which resolves them from the first Output variant
+  # (OutputDefault). Redeclaring them on OutputResponse's own object overrides
+  # that, so the hook reaches the root attribute without also landing on the
+  # output_default block, which shares OutputDefault's property nodes.
+  #
+  # These three mirror the active output block, whose value the user can change,
+  # so their prior value is not what the next apply returns.
+  # x-terraform-use-state-for-unknown would pin a stale value whenever the block
+  # is edited; the hook plans the block's value instead.
+  - target: "$.components.schemas.OutputResponse.allOf.1.properties"
+    update:
+      environment:
+        type: string
+        title: Environment
+        description: Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.
+        x-terraform-plan-modifier-hook: destinationHoistedEnvironmentPlanModifiers
+      pipeline:
+        type: string
+        title: Pipeline
+        description: Pipeline to process data before sending out to this output
+        x-terraform-plan-modifier-hook: destinationHoistedPipelinePlanModifiers
+      type:
+        type: string
+        description: Connector type identifier.
+        x-terraform-plan-modifier-hook: destinationHoistedTypePlanModifiers
+
   - target: "$.paths./m/{groupId}/system/inputs.post"
     update:
       x-terraform-resource: true

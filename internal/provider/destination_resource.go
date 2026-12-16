@@ -49,10 +49,11 @@ func (r *DestinationResource) Schema(_ context.Context, _ resource.SchemaRequest
 		MarkdownDescription: "Destination Resource",
 		Attributes: map[string]schema.Attribute{
 			"environment": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+				Required:      false,
+				Optional:      false,
+				Computed:      true,
+				Description:   `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+				PlanModifiers: destinationHoistedEnvironmentPlanModifiers(),
 			},
 			"group_id": schema.StringAttribute{
 				Required:    true,
@@ -73,16 +74,18 @@ func (r *DestinationResource) Schema(_ context.Context, _ resource.SchemaRequest
 				},
 			},
 			"pipeline": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: `Pipeline to process data before sending out to this output`,
+				Required:      false,
+				Optional:      false,
+				Computed:      true,
+				Description:   `Pipeline to process data before sending out to this output`,
+				PlanModifiers: destinationHoistedPipelinePlanModifiers(),
 			},
 			"type": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: `Connector type identifier.`,
+				Required:      false,
+				Optional:      false,
+				Computed:      true,
+				Description:   `Connector type identifier.`,
+				PlanModifiers: destinationHoistedTypePlanModifiers(),
 			},
 
 			"output_default": schema.SingleNestedAttribute{
