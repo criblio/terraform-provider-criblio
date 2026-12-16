@@ -3051,16 +3051,20 @@ actions:
         id:
           type: string
           description: Unique identifier for the Dataset.
+        # Mirror the active Dataset block's values.
         description:
           type: string
           description: Brief description of the Dataset.
+          x-terraform-plan-modifier-hook: searchDatasetHoistedDescriptionPlanModifiers
         provider:
           type: string
           description: Identifier for the Dataset Provider that the Dataset uses.
           x-terraform-name: provider_id
+          x-terraform-plan-modifier-hook: searchDatasetHoistedProviderIDPlanModifiers
         type:
           type: string
           description: Dataset provider type.
+          x-terraform-plan-modifier-hook: searchDatasetHoistedTypePlanModifiers
   - target: "$.components.schemas.DatasetMetadata"
     update:
       required: [enableAcceleration, fieldList, scanMode]
@@ -3156,14 +3160,17 @@ actions:
         type: integer
         description: Time, in milliseconds, after which an inactive ingest channel is flushed.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       retentionPeriod:
         type: integer
         description: Dataset retention period, in days.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       expectedRelativeTimeRange:
         type: object
         description: Expected relative time range for events stored in the Dataset.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
         properties:
           earliest:
             type: string
@@ -3177,28 +3184,34 @@ actions:
         type: string
         description: Identifier for the Lakehouse engine linked to the Dataset.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       eventStorageSchemaVersion:
         type: integer
         description: Event storage schema version used by the Dataset.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       skipEventTimeFilter:
         type: boolean
         description: Whether searches skip filtering events by event time.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       storageClasses:
         type: array
         description: Storage classes that apply to the Dataset.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
         items:
           type: string
       partitioningScheme:
         type: string
         description: Partitioning scheme used by the Dataset.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       autoDetectRegion:
         type: boolean
         description: Whether to automatically detect the storage region.
         x-terraform-optional-computed: true
+        x-terraform-use-state-for-unknown: true
       engineDeleted:
         type: boolean
         description: Whether the linked Lakehouse engine no longer exists.
@@ -3217,6 +3230,28 @@ actions:
         type: boolean
         description: Whether the requesting user marked the Dataset as a favorite.
         x-terraform-computed: true
+  # Stable Lakehouse settings (#246); server-owned fields stay unknown.
+  - target: "$.components.schemas.DatasetCriblSearch.properties.breakerRulesets"
+    update:
+      x-terraform-use-state-for-unknown: true
+  - target: "$.components.schemas.DatasetCriblSearch.properties.description"
+    update:
+      x-terraform-use-state-for-unknown: true
+  - target: "$.components.schemas.DatasetCriblSearch.properties.excludeInternalFields"
+    update:
+      x-terraform-use-state-for-unknown: true
+  - target: "$.components.schemas.DatasetCriblSearch.properties.filter"
+    update:
+      x-terraform-use-state-for-unknown: true
+  - target: "$.components.schemas.DatasetCriblSearch.properties.provider"
+    update:
+      x-terraform-use-state-for-unknown: true
+  - target: "$.components.schemas.DatasetCriblSearch.properties.searchVersion"
+    update:
+      x-terraform-use-state-for-unknown: true
+  - target: "$.components.schemas.DatasetCriblSearch.properties.tags"
+    update:
+      x-terraform-use-state-for-unknown: true
   - target: "$.components.schemas.DatasetGcs"
     update:
       x-terraform-name: gcs_dataset

@@ -14,6 +14,10 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/int64planmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/objectplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringdefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
@@ -48,10 +52,11 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 		MarkdownDescription: "SearchDataset Resource",
 		Attributes: map[string]schema.Attribute{
 			"description": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: `Brief description of the Dataset.`,
+				Required:      false,
+				Optional:      false,
+				Computed:      true,
+				Description:   `Brief description of the Dataset.`,
+				PlanModifiers: searchDatasetHoistedDescriptionPlanModifiers(),
 			},
 			"id": schema.StringAttribute{
 				Required:    false,
@@ -63,16 +68,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 				},
 			},
 			"provider_id": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+				Required:      false,
+				Optional:      false,
+				Computed:      true,
+				Description:   `Identifier for the Dataset Provider that the Dataset uses.`,
+				PlanModifiers: searchDatasetHoistedProviderIDPlanModifiers(),
 			},
 			"type": schema.StringAttribute{
-				Required:    false,
-				Optional:    false,
-				Computed:    true,
-				Description: `Dataset provider type.`,
+				Required:      false,
+				Optional:      false,
+				Computed:      true,
+				Description:   `Dataset provider type.`,
+				PlanModifiers: searchDatasetHoistedTypePlanModifiers(),
 			},
 
 			"aws_security_lake_dataset": schema.SingleNestedAttribute{
@@ -4691,6 +4698,9 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Event breaker rulesets that are applied when reading events from the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"cache_connection_info": schema.SingleNestedAttribute{
@@ -4743,18 +4753,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Brief description of the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"exclude_internal_fields": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `When true, internal fields such as are omitted from results, timeline generation is skipped, and time-picker filtering is ignored.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"filter": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Filter expression that is evaluated against each object path to determine inclusion.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"id": schema.StringAttribute{
 						Required:    false,
@@ -4841,18 +4860,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Dataset Provider that the Dataset uses.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"search_version": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Search execution version for the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"tags": schema.StringAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Optional comma-separated tags for organizing and filtering Datasets.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"time_created": schema.Int64Attribute{
 						Required:    false,
@@ -4871,18 +4899,27 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Time, in milliseconds, after which an inactive ingest channel is flushed.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"retention_period": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Dataset retention period, in days.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"expected_relative_time_range": schema.SingleNestedAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Expected relative time range for events stored in the Dataset.`,
+						PlanModifiers: []planmodifier.Object{
+							objectplanmodifier.UseStateForUnknown(),
+						},
 						Attributes: map[string]schema.Attribute{
 							"earliest": schema.StringAttribute{
 								Required:    false,
@@ -4903,24 +4940,36 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Identifier for the Lakehouse engine linked to the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"event_storage_schema_version": schema.Int64Attribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Event storage schema version used by the Dataset.`,
+						PlanModifiers: []planmodifier.Int64{
+							int64planmodifier.UseStateForUnknown(),
+						},
 					},
 					"skip_event_time_filter": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether searches skip filtering events by event time.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"storage_classes": schema.ListAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Storage classes that apply to the Dataset.`,
+						PlanModifiers: []planmodifier.List{
+							listplanmodifier.UseStateForUnknown(),
+						},
 						ElementType: types.StringType,
 					},
 					"partitioning_scheme": schema.StringAttribute{
@@ -4928,12 +4977,18 @@ func (r *SearchDatasetResource) Schema(_ context.Context, _ resource.SchemaReque
 						Optional:    true,
 						Computed:    true,
 						Description: `Partitioning scheme used by the Dataset.`,
+						PlanModifiers: []planmodifier.String{
+							stringplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"auto_detect_region": schema.BoolAttribute{
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
 						Description: `Whether to automatically detect the storage region.`,
+						PlanModifiers: []planmodifier.Bool{
+							boolplanmodifier.UseStateForUnknown(),
+						},
 					},
 					"engine_deleted": schema.BoolAttribute{
 						Required:    false,
