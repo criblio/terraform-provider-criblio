@@ -45,7 +45,10 @@ func collectorStateUpgrader(res resource.Resource, upgradeSchedule bool) resourc
 		var schema resource.SchemaResponse
 		res.Schema(ctx, resource.SchemaRequest{}, &schema)
 		typ := schema.Schema.Type().TerraformType(ctx)
-		value, err := tftypes.ValueFromJSON(raw, typ)
+		// IgnoreUndefinedAttributes skips keys the current schema no longer declares, matching the
+		// framework's own upgrade path. Prior state can hold attributes a later schema dropped, such as
+		// the collector `scheduling` key removed in 1.23.210, and those must not fail the upgrade.
+		value, err := tftypes.ValueFromJSONWithOpts(raw, typ, tftypes.ValueFromJSONOpts{IgnoreUndefinedAttributes: true})
 		if err != nil {
 			resp.Diagnostics.AddError("Unable to decode upgraded collector state", err.Error())
 			return
