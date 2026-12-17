@@ -57,6 +57,7 @@ commit history, and tag-to-tag diffs.
 
 ### Fixed
 - Fixed `criblio_collector` and `criblio_pack_collector` state upgrades failing with `unsupported attribute` when prior state holds an attribute that a later schema removed, which blocked upgrades from 1.23.x to 1.25.54 and later for REST collectors carrying `scheduling` (#271). State upgraders now skip undefined attributes, matching the plugin framework's own upgrade path. `criblio_pack` received the same hardening.
+- Fixed the first `criblio_collector` apply after upgrading state written before 1.23.x failing with `Provider produced inconsistent result after apply`. Those providers stored `input.type` as null, which the plan pinned and the apply then contradicted with the API's only permitted value. The upgrade now normalizes it to `collection`.
 - Fixed `criblio_pack` file installs and upgrades to use the version from the archive's `package.json` when `version` is omitted. An explicit `version` still overrides the archive.
 - Fixed pipeline drift handling for standard, Pack, and project pipelines. Applying after an external reorder restores the configured function order and keeps settings such as `disabled` with the matching function.
 - Fixed route drift handling for standard and Pack routes. When routes change order, Terraform preserves server-assigned IDs for matching routes, including same-name routes that can be distinguished by their configured settings.

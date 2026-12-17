@@ -94,6 +94,41 @@ func TestCollectorStateUpgradeIgnoresRemovedAttributes(t *testing.T) {
 	}
 }
 
+// Providers before 1.23.x stored input.type as null. Prior state carrying that null is pinned into
+// the plan by PreferConfigOrState, and the apply then returns the API's "collection", failing with
+// "Provider produced inconsistent result after apply". The upgrade normalizes it.
+func TestCollectorStateUpgradeNormalizesInputType(t *testing.T) {
+	for name, prior := range map[string]string{
+		"null type":    `{"input_collector_rest":{"input":{"type":null}}}`,
+		"absent type":  `{"input_collector_rest":{"input":{}}}`,
+		"null input":   `{"input_collector_rest":{"input":null}}`,
+		"already set":  `{"input_collector_rest":{"input":{"type":"collection"}}}`,
+		"other blocks": `{"input_collector_database":{"input":{"type":null}},"id":"events"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			for _, upgrade := range []func([]byte) ([]byte, error){upgradeCollectorStateJSON, upgradeCollectorSavedStateJSON} {
+				upgraded, err := upgrade([]byte(prior))
+				require.NoError(t, err)
+				var state map[string]any
+				require.NoError(t, json.Unmarshal(upgraded, &state))
+				for key, value := range state {
+					block, ok := value.(map[string]any)
+					if !ok {
+						continue
+					}
+					input, ok := block["input"].(map[string]any)
+					if !ok {
+						// A null input block is left alone; there is nothing to normalize.
+						require.Nil(t, block["input"], "%s: %s", name, key)
+						continue
+					}
+					require.Equal(t, "collection", input["type"], "%s: %s", name, key)
+				}
+			}
+		})
+	}
+}
+
 func collectorRESTConfAttributeNames(t *testing.T, response resource.SchemaResponse) []string {
 	t.Helper()
 	attribute, diagnostics := response.Schema.AttributeAtPath(context.Background(),

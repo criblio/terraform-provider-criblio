@@ -75,6 +75,25 @@ func upgradeCollectorSavedStateJSON(raw []byte) ([]byte, error) {
 		if err := json.Unmarshal(data, &block); err != nil {
 			return nil, fmt.Errorf("decode prior %s: %w", name, err)
 		}
+		// Older providers stored input.type as null even though the API always returns "collection",
+		// its only permitted value. input is Optional+Computed with PreferConfigOrState, so a null
+		// prior value is pinned into the plan and the apply then contradicts it, failing with
+		// "Provider produced inconsistent result after apply". Normalize it during the upgrade.
+		if input, ok := block["input"]; ok && string(input) != "null" {
+			var inputObject map[string]json.RawMessage
+			if err := json.Unmarshal(input, &inputObject); err == nil {
+				if t, present := inputObject["type"]; !present || string(t) == "null" {
+					inputObject["type"] = json.RawMessage(`"collection"`)
+					if encoded, err := json.Marshal(inputObject); err == nil {
+						block["input"] = encoded
+						if reencoded, err := json.Marshal(block); err == nil {
+							state[name] = reencoded
+						}
+					}
+				}
+			}
+		}
+
 		savedState, ok := block["saved_state"]
 		if !ok || string(savedState) == "null" {
 			continue
