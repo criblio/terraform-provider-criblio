@@ -27,7 +27,9 @@ func (pack *PackResource) UpgradeState(ctx context.Context) map[int64]resource.S
 				var schemaResponse resource.SchemaResponse
 				pack.Schema(ctx, resource.SchemaRequest{}, &schemaResponse)
 				typ := schemaResponse.Schema.Type().TerraformType(ctx)
-				value, err := tftypes.ValueFromJSON(upgraded, typ)
+				// IgnoreUndefinedAttributes skips keys the current schema no longer declares, matching
+				// the framework's own upgrade path, so a later schema removal cannot fail the upgrade.
+				value, err := tftypes.ValueFromJSONWithOpts(upgraded, typ, tftypes.ValueFromJSONOpts{IgnoreUndefinedAttributes: true})
 				if err != nil {
 					resp.Diagnostics.AddError("Unable to decode upgraded pack state", err.Error())
 					return
