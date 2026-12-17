@@ -66,10 +66,18 @@ func TestSearchSourceHTTPRawAuthTerraformLifecycle(t *testing.T) {
 			}
 			if r.Method == http.MethodPost {
 				source = body
+				// Cloud adds listener TLS defaults when the configuration omits TLS.
+				source["tls"] = map[string]any{
+					"disabled": false, "certPath": "$CRIBL_CLOUD_CRT",
+					"privKeyPath": "$CRIBL_CLOUD_KEY", "minVersion": "TLSv1.2",
+				}
 				source["authTokens"] = []any{}
 				source["authTokensExt"] = []any{}
 			} else {
 				updates++
+				if body["tls"] == nil {
+					t.Error("full-replacement update omitted the listener TLS defaults")
+				}
 				extended, ok := body["authTokensExt"].([]any)
 				if !ok {
 					t.Error("token update omitted authTokensExt")
@@ -140,12 +148,6 @@ func TestSearchSourceHTTPRawAuthTerraformLifecycle(t *testing.T) {
   host = "0.0.0.0"
   port = 20001
   description = "auth test"
-  tls = {
-    disabled = false
-    cert_path = "$CRIBL_CLOUD_CRT"
-    priv_key_path = "$CRIBL_CLOUD_KEY"
-    min_version = "TLSv1.2"
-  }
   %s
 }`, tokens)
 	}

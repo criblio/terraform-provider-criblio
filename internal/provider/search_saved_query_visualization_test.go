@@ -7,7 +7,28 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/stretchr/testify/require"
 )
+
+func TestSavedQueryChartFieldTypesRoundTrip(t *testing.T) {
+	const fields = `[{"name":"scalar","type":"string"},{"name":"mixed","type":["number","string"]},{"name":"one","type":["number"]},{"name":"unset"}]`
+	input := `{"chartConfig":{"visualization":{"fieldsConfig":{"fields":` + fields + `}}}}`
+	var model SearchSavedQueryModel
+	require.NoError(t, json.Unmarshal([]byte(input), &model))
+	visualization := model.ChartConfig.Attributes()["visualization"].(types.Object)
+	config := visualization.Attributes()["fields_config"].(types.Object)
+	items := config.Attributes()["fields"].(types.List).Elements()
+	scalar := items[0].(types.Object).Attributes()
+	require.Equal(t, types.StringValue("string"), scalar["type"])
+	require.True(t, scalar["observed_types"].IsNull())
+	mixed := items[1].(types.Object).Attributes()
+	require.True(t, mixed["type"].IsNull())
+	require.Len(t, mixed["observed_types"].(types.List).Elements(), 2)
+
+	encoded, err := json.Marshal(model)
+	require.NoError(t, err)
+	require.JSONEq(t, input, string(encoded))
+}
 
 func TestSavedQueryVisualizationDisplayConfigRoundTrip(t *testing.T) {
 	for _, test := range []struct {

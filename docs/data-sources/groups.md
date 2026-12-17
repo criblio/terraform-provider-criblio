@@ -30,7 +30,7 @@ Read-Only:
 
 - `cloud` (Attributes) Cloud provider and region details for a Cribl.Cloud Worker Group. (see [below for nested schema](#nestedatt--items--cloud))
 - `collectors_ha_enabled` (Boolean) Keeps Collector jobs running if the Leader Node fails. Applies only to Stream Worker Groups. Always <code>true</code> for Cribl.Cloud groups; defaults to <code>false</code> for on-prem groups. to Stream Worker Groups. Always <code>true</code> for Cribl.Cloud groups; defaults to <code>false</code> for on-prem groups.
-- `config_version` (String) Commit hash of the deployed configuration version for the Worker Group, Outpost Group, or Edge Fleet. Automatically populated and returned in responses.<br/><br/> **Warning**: Do not change the value of <code>configVersion</code> in the body of PATCH requests. The PATCH request body must include the value as it appears in the <code>GET /products/{product}/groups/{id}</code> response.
+- `config_version` (String) Commit hash of the deployed configuration version for the Worker Group, Outpost Group, or Edge Fleet. Automatically populated and returned in responses.<br/><br/> **Warning**: <code>configVersion</code> is read-only and managed by Cribl. Only <code>POST /products/{product}/groups/{id}/deploy</code> sets it. Leave <code>configVersion</code> out of a PATCH request body, or send the value that <code>GET /products/{product}/groups/{id}</code> returns; Cribl keeps the deployed value either way.
 - `deploying_worker_count` (Integer) Number of Workers or Nodes that are currently deploying the latest configuration version.<br/><br/> **Warning**: Do not change the value of <code>deployingWorkerCount</code> in the body of PATCH requests. The PATCH request body must include the value as it appears in the <code>GET /products/{product}/groups/{id}</code> response.
 - `description` (String) Brief description of the Worker Group, Outpost Group, or Edge Fleet.
 - `ephemeral_count` (Integer) Number of Workers or Nodes in the Worker Group, Outpost Group, or Edge Fleet that are connected, plus those that are away: disconnected, but still within the reconnect window their ephemeral connection mode allows. Excludes Nodes disconnected beyond that window. Equals <code>workerCount</code> wherever no Node uses an ephemeral connection mode.<br/><br/> **Warning**: Do not change the value of <code>ephemeralCount</code> in the body of PATCH requests. The PATCH request body must include the value as it appears in the <code>GET /products/{product}/groups/{id}</code> response.
@@ -43,9 +43,12 @@ Read-Only:
 - `is_search` (Boolean) Indicates whether this is an internal Search Group. Deprecated. Use to identify Search Groups.
 - `lookup_deployments` (Attributes List) Lookup deployment status per Worker or Node context.<br/><br/> **Warning**: Do not change the value of <code>lookupDeployments</code> in the body of PATCH requests. The PATCH request body must include the value as it appears in the <code>GET /products/{product}/groups/{id}</code> response. (see [below for nested schema](#nestedatt--items--lookup_deployments))
 - `max_worker_age` (String) Maximum duration a Worker or Node can remain disconnected before the Leader removes it. The value is a numeral with units, such as <code>8h</code>, <code>5d</code>, <code>1w</code>.
+- `metrics_spread_enabled` (Boolean) When <code>false</code>, disables deterministic staggering of closed 60s metric bucket sends on Stream Worker Nodes in this group. Defaults to <code>true</code>.
 - `name` (String) Name of the Worker Group, Outpost Group, or Edge Fleet.
 - `on_prem` (Boolean) If <code>true</code>, the Worker Group, Outpost Group, or Edge Fleet uses customer-hosted (on-prem) workers. If <code>false</code>, the Worker Group, Outpost Group, or Edge Fleet is managed in Cribl.Cloud.
 - `provisioned` (Boolean) If <code>true</code>, the Cribl.Cloud Worker Group has active Workers provisioned. Applies only to Cribl.Cloud Worker Groups.
+- `provisioned_worker_process_count` (Integer) Number of Worker Processes currently provisioned for a Cribl.Cloud Worker Group sized via <code>size</code>. Owned by Cribl.Cloud: the value is ignored in request bodies and is preserved across updates. Applies only to Cribl.Cloud Worker Groups.
+- `size` (Attributes) Fixed-size sizing tier for a Cribl.Cloud Worker Group, by Worker Process count, as an alternative to <code>estimatedIngestRate</code>. Set by Cribl.Cloud: the value is ignored in request bodies and is preserved across updates. Applies only to Cribl.Cloud Worker Groups provisioned on AWS. (see [below for nested schema](#nestedatt--items--size))
 - `streamtags` (List of String) Metadata tags attached to the Worker Group, Outpost Group, or Edge Fleet for categorization, filtering, and tag-based routing and policy application. Useful for organizing Groups and Fleets and enabling tag-driven workflows in Cribl.
 - `tags` (String) Legacy system-level tags associated with the Worker Group, Outpost Group, or Edge Fleet. Use <code>streamtags</code> instead.
 - `type` (String) Explicit type of the Worker Group, Outpost Group, or Edge Fleet.
@@ -100,3 +103,6 @@ Read-Only:
 - `deployed_version` (String) Version of the lookup file currently deployed on the Worker or Node.
 - `file` (String) File name of the deployed lookup.
 - `version` (String) Version of the lookup file currently staged for deployment.
+
+<a id="nestedatt--items--size"></a>
+### Nested Schema for `items.size`

@@ -60,6 +60,7 @@ type SystemLimitsModel struct {
 	MinFreeSpace                       types.String `tfsdk:"min_free_space" json:"minFreeSpace,omitempty"`
 	MinReconnectInterval               types.String `tfsdk:"min_reconnect_interval" json:"minReconnectInterval,omitempty"`
 	NetFlowTemplateFlushInterval       types.Int64  `tfsdk:"net_flow_template_flush_interval" json:"netFlowTemplateFlushInterval,omitempty"`
+	OutputAllowedPaths                 types.List   `tfsdk:"output_allowed_paths" json:"outputAllowedPaths,omitempty"`
 	RandomReconnectInterval            types.String `tfsdk:"random_reconnect_interval" json:"randomReconnectInterval,omitempty"`
 	RateLimitBytesPerSecond            types.String `tfsdk:"rate_limit_bytes_per_second" json:"rateLimitBytesPerSecond,omitempty"`
 	Samples                            types.Object `tfsdk:"samples" json:"samples,omitempty"`
@@ -110,6 +111,7 @@ type SystemLimitsResourceModel struct {
 	MinFreeSpace                       types.String   `tfsdk:"min_free_space" json:"minFreeSpace,omitempty"`
 	MinReconnectInterval               types.String   `tfsdk:"min_reconnect_interval" json:"minReconnectInterval,omitempty"`
 	NetFlowTemplateFlushInterval       types.Int64    `tfsdk:"net_flow_template_flush_interval" json:"netFlowTemplateFlushInterval,omitempty"`
+	OutputAllowedPaths                 []types.String `tfsdk:"output_allowed_paths" json:"outputAllowedPaths,omitempty"`
 	RandomReconnectInterval            types.String   `tfsdk:"random_reconnect_interval" json:"randomReconnectInterval,omitempty"`
 	RateLimitBytesPerSecond            types.String   `tfsdk:"rate_limit_bytes_per_second" json:"rateLimitBytesPerSecond,omitempty"`
 	Samples                            types.Object   `tfsdk:"samples" json:"samples,omitempty"`
@@ -160,6 +162,7 @@ type SystemLimitsDataSourceModel struct {
 	MinFreeSpace                       types.String   `tfsdk:"min_free_space" json:"minFreeSpace,omitempty"`
 	MinReconnectInterval               types.String   `tfsdk:"min_reconnect_interval" json:"minReconnectInterval,omitempty"`
 	NetFlowTemplateFlushInterval       types.Int64    `tfsdk:"net_flow_template_flush_interval" json:"netFlowTemplateFlushInterval,omitempty"`
+	OutputAllowedPaths                 []types.String `tfsdk:"output_allowed_paths" json:"outputAllowedPaths,omitempty"`
 	RandomReconnectInterval            types.String   `tfsdk:"random_reconnect_interval" json:"randomReconnectInterval,omitempty"`
 	RateLimitBytesPerSecond            types.String   `tfsdk:"rate_limit_bytes_per_second" json:"rateLimitBytesPerSecond,omitempty"`
 	Samples                            types.Object   `tfsdk:"samples" json:"samples,omitempty"`
@@ -210,6 +213,7 @@ type SystemLimitsAPIModel struct {
 	MinFreeSpace                       *string  `json:"minFreeSpace,omitempty"`
 	MinReconnectInterval               *string  `json:"minReconnectInterval,omitempty"`
 	NetFlowTemplateFlushInterval       *int64   `json:"netFlowTemplateFlushInterval,omitempty"`
+	OutputAllowedPaths                 []string `json:"outputAllowedPaths,omitempty"`
 	RandomReconnectInterval            *string  `json:"randomReconnectInterval,omitempty"`
 	RateLimitBytesPerSecond            *string  `json:"rateLimitBytesPerSecond,omitempty"`
 	Samples                            any      `json:"samples,omitempty"`
@@ -737,6 +741,13 @@ func (m SystemLimitsModel) MarshalJSON() ([]byte, error) {
 		}
 		output["netFlowTemplateFlushInterval"] = value
 	}
+	if !m.OutputAllowedPaths.IsNull() && !m.OutputAllowedPaths.IsUnknown() {
+		value, err := SystemLimitsTerraformValueToJSON(m.OutputAllowedPaths)
+		if err != nil {
+			return nil, fmt.Errorf("convert output_allowed_paths to API value: %v", err)
+		}
+		output["outputAllowedPaths"] = value
+	}
 	if !m.RandomReconnectInterval.IsNull() && !m.RandomReconnectInterval.IsUnknown() {
 		value, err := SystemLimitsTerraformValueToJSON(m.RandomReconnectInterval)
 		if err != nil {
@@ -1015,6 +1026,15 @@ func (m *SystemLimitsModel) UnmarshalJSON(data []byte) error {
 		m.NetFlowTemplateFlushInterval = types.Int64Value(*input.NetFlowTemplateFlushInterval)
 	} else {
 		m.NetFlowTemplateFlushInterval = types.Int64Null()
+	}
+	if input.OutputAllowedPaths != nil {
+		value, diags := types.ListValueFrom(context.Background(), types.StringType, input.OutputAllowedPaths)
+		if diags.HasError() {
+			return fmt.Errorf("convert outputAllowedPaths from API value: %v", diags)
+		}
+		m.OutputAllowedPaths = value
+	} else {
+		m.OutputAllowedPaths = types.ListNull(types.StringType)
 	}
 	if input.RandomReconnectInterval != nil {
 		m.RandomReconnectInterval = types.StringValue(*input.RandomReconnectInterval)

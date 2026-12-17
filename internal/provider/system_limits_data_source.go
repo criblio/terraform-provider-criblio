@@ -214,6 +214,11 @@ func (d *SystemLimitsDataSource) Schema(_ context.Context, _ datasource.SchemaRe
 				Computed:    true,
 				Description: `Consult Cribl Support before adjusting this advanced setting. It determines how often the NetFlow template service sends templates to the central KVStore.`,
 			},
+			"output_allowed_paths": schema.ListAttribute{
+				Computed:    true,
+				Description: `Additional directories where the Filesystem Destination (and its subclasses that write to local disk) may write, beyond the default output directories under CRIBL_HOME/state. Use this allowlist to permit a custom destPath, stagePath, or deadletterPath on a shared mount or another location outside CRIBL_HOME/state. Each entry is a directory path; environment variables such as <code>$CRIBL_HOME</code> are expanded, and relative entries resolve against CRIBL_HOME. Local write paths outside these directories and outside CRIBL_HOME/state are reported as warnings in the Leader and Worker logs.`,
+				ElementType: types.StringType,
+			},
 			"random_reconnect_interval": schema.StringAttribute{
 				Computed:    true,
 				Description: `Maximum random delay added to every connection or reconnect attempt — including the initial connection, error-backoff retries, and ephemeral-mode offline cycles. Set to a non-zero value to stagger simultaneous connection attempts across a large Fleet and avoid spiking the leader with too many attempts (aka thundering herd problem).`,

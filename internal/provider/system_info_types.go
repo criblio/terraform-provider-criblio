@@ -165,132 +165,138 @@ func SystemInfoDeploymentAttrTypes() map[string]attr.Type {
 }
 
 type SystemInfoLicenseModel struct {
-	Email           types.String `tfsdk:"email" json:"email,omitempty"`
-	IsRegistered    types.Bool   `tfsdk:"is_registered" json:"isRegistered,omitempty"`
-	IsSplunkApp     types.Bool   `tfsdk:"is_splunk_app" json:"isSplunkApp,omitempty"`
-	Limits          types.Object `tfsdk:"limits" json:"limits,omitempty"`
-	RegisteredEmail types.String `tfsdk:"registered_email" json:"registeredEmail,omitempty"`
-	Type            types.String `tfsdk:"type" json:"type,omitempty"`
+	AiModelTrainingDefaultOn types.Bool   `tfsdk:"ai_model_training_default_on" json:"aiModelTrainingDefaultOn,omitempty"`
+	Email                    types.String `tfsdk:"email" json:"email,omitempty"`
+	IsRegistered             types.Bool   `tfsdk:"is_registered" json:"isRegistered,omitempty"`
+	IsSplunkApp              types.Bool   `tfsdk:"is_splunk_app" json:"isSplunkApp,omitempty"`
+	Limits                   types.Object `tfsdk:"limits" json:"limits,omitempty"`
+	RegisteredEmail          types.String `tfsdk:"registered_email" json:"registeredEmail,omitempty"`
+	Type                     types.String `tfsdk:"type" json:"type,omitempty"`
 }
 
 type SystemInfoLicenseAPIModel struct {
-	Email           *string `json:"email,omitempty"`
-	IsRegistered    *bool   `json:"isRegistered,omitempty"`
-	IsSplunkApp     *bool   `json:"isSplunkApp,omitempty"`
-	Limits          any     `json:"limits,omitempty"`
-	RegisteredEmail *string `json:"registeredEmail,omitempty"`
-	Type            *string `json:"type,omitempty"`
+	AiModelTrainingDefaultOn *bool   `json:"aiModelTrainingDefaultOn,omitempty"`
+	Email                    *string `json:"email,omitempty"`
+	IsRegistered             *bool   `json:"isRegistered,omitempty"`
+	IsSplunkApp              *bool   `json:"isSplunkApp,omitempty"`
+	Limits                   any     `json:"limits,omitempty"`
+	RegisteredEmail          *string `json:"registeredEmail,omitempty"`
+	Type                     *string `json:"type,omitempty"`
 }
 
 func SystemInfoLicenseAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"email":            types.StringType,
-		"is_registered":    types.BoolType,
-		"is_splunk_app":    types.BoolType,
-		"limits":           types.ObjectType{AttrTypes: SystemInfoLicenseLimitsAttrTypes()},
-		"registered_email": types.StringType,
-		"type":             types.StringType,
+		"ai_model_training_default_on": types.BoolType,
+		"email":                        types.StringType,
+		"is_registered":                types.BoolType,
+		"is_splunk_app":                types.BoolType,
+		"limits":                       types.ObjectType{AttrTypes: SystemInfoLicenseLimitsAttrTypes()},
+		"registered_email":             types.StringType,
+		"type":                         types.StringType,
 	}
 }
 
 type SystemInfoLicenseLimitsModel struct {
+	ExternalSecretStores    types.Int64 `tfsdk:"external_secret_stores" json:"external_secret_stores,omitempty"`
+	Kms                     types.Int64 `tfsdk:"kms" json:"kms,omitempty"`
+	Notifications           types.Int64 `tfsdk:"notifications" json:"notifications,omitempty"`
+	Rbac                    types.Int64 `tfsdk:"rbac" json:"rbac,omitempty"`
+	RemoteAuth              types.Int64 `tfsdk:"remote_auth" json:"remote_auth,omitempty"`
+	RemoteGit               types.Int64 `tfsdk:"remote_git" json:"remote_git,omitempty"`
+	SystemEmail             types.Int64 `tfsdk:"system_email" json:"system_email,omitempty"`
 	AppPlatform             types.Int64 `tfsdk:"app_platform" json:"app_platform,omitempty"`
+	CollectorJobsHa         types.Int64 `tfsdk:"collector_jobs_ha" json:"collector_jobs_ha,omitempty"`
 	EdgeGroups              types.Int64 `tfsdk:"edge_groups" json:"edge_groups,omitempty"`
 	EdgeProcs               types.Int64 `tfsdk:"edge_procs" json:"edge_procs,omitempty"`
-	ExternalSecretStores    types.Int64 `tfsdk:"external_secret_stores" json:"external_secret_stores,omitempty"`
 	HeavyDuty               types.Int64 `tfsdk:"heavy_duty" json:"heavy_duty,omitempty"`
-	Kms                     types.Int64 `tfsdk:"kms" json:"kms,omitempty"`
+	LeaderResiliency        types.Int64 `tfsdk:"leader_resiliency" json:"leader_resiliency,omitempty"`
+	Outpost                 types.Int64 `tfsdk:"outpost" json:"outpost,omitempty"`
+	OutpostGroups           types.Int64 `tfsdk:"outpost_groups" json:"outpost_groups,omitempty"`
+	PersistentQueue         types.Int64 `tfsdk:"persistent_queue" json:"persistent_queue,omitempty"`
+	S3Bundle                types.Int64 `tfsdk:"s3_bundle" json:"s3_bundle,omitempty"`
+	WorkerGroups            types.Int64 `tfsdk:"worker_groups" json:"worker_groups,omitempty"`
+	WorkerGroupBootThrottle types.Int64 `tfsdk:"worker_group_boot_throttle" json:"worker_group_boot_throttle,omitempty"`
+	WorkerProcs             types.Int64 `tfsdk:"worker_procs" json:"worker_procs,omitempty"`
 	Lakehouse               types.Int64 `tfsdk:"lakehouse" json:"lakehouse,omitempty"`
 	LakeAccessGroups        types.Int64 `tfsdk:"lake_access_groups" json:"lake_access_groups,omitempty"`
 	LakeDdss                types.Int64 `tfsdk:"lake_ddss" json:"lake_ddss,omitempty"`
 	LakeMetrics             types.Int64 `tfsdk:"lake_metrics" json:"lake_metrics,omitempty"`
 	LakeStorageLocations    types.Int64 `tfsdk:"lake_storage_locations" json:"lake_storage_locations,omitempty"`
-	LeaderResiliency        types.Int64 `tfsdk:"leader_resiliency" json:"leader_resiliency,omitempty"`
 	MaxExecutorsPerSearch   types.Int64 `tfsdk:"max_executors_per_search" json:"max_executors_per_search,omitempty"`
-	Notifications           types.Int64 `tfsdk:"notifications" json:"notifications,omitempty"`
-	Outpost                 types.Int64 `tfsdk:"outpost" json:"outpost,omitempty"`
-	OutpostGroups           types.Int64 `tfsdk:"outpost_groups" json:"outpost_groups,omitempty"`
-	PersistentQueue         types.Int64 `tfsdk:"persistent_queue" json:"persistent_queue,omitempty"`
 	Projects                types.Int64 `tfsdk:"projects" json:"projects,omitempty"`
-	Rbac                    types.Int64 `tfsdk:"rbac" json:"rbac,omitempty"`
 	RecordErasure           types.Int64 `tfsdk:"record_erasure" json:"record_erasure,omitempty"`
-	RemoteAuth              types.Int64 `tfsdk:"remote_auth" json:"remote_auth,omitempty"`
-	RemoteGit               types.Int64 `tfsdk:"remote_git" json:"remote_git,omitempty"`
-	S3Bundle                types.Int64 `tfsdk:"s3_bundle" json:"s3_bundle,omitempty"`
 	Sds                     types.Int64 `tfsdk:"sds" json:"sds,omitempty"`
 	SearchAcceleration      types.Int64 `tfsdk:"search_acceleration" json:"search_acceleration,omitempty"`
 	SearchGroups            types.Int64 `tfsdk:"search_groups" json:"search_groups,omitempty"`
-	SystemEmail             types.Int64 `tfsdk:"system_email" json:"system_email,omitempty"`
-	WorkerGroups            types.Int64 `tfsdk:"worker_groups" json:"worker_groups,omitempty"`
-	WorkerGroupBootThrottle types.Int64 `tfsdk:"worker_group_boot_throttle" json:"worker_group_boot_throttle,omitempty"`
-	WorkerProcs             types.Int64 `tfsdk:"worker_procs" json:"worker_procs,omitempty"`
 }
 
 type SystemInfoLicenseLimitsAPIModel struct {
+	ExternalSecretStores    *int64 `json:"external_secret_stores,omitempty"`
+	Kms                     *int64 `json:"kms,omitempty"`
+	Notifications           *int64 `json:"notifications,omitempty"`
+	Rbac                    *int64 `json:"rbac,omitempty"`
+	RemoteAuth              *int64 `json:"remote_auth,omitempty"`
+	RemoteGit               *int64 `json:"remote_git,omitempty"`
+	SystemEmail             *int64 `json:"system_email,omitempty"`
 	AppPlatform             *int64 `json:"app_platform,omitempty"`
+	CollectorJobsHa         *int64 `json:"collector_jobs_ha,omitempty"`
 	EdgeGroups              *int64 `json:"edge_groups,omitempty"`
 	EdgeProcs               *int64 `json:"edge_procs,omitempty"`
-	ExternalSecretStores    *int64 `json:"external_secret_stores,omitempty"`
 	HeavyDuty               *int64 `json:"heavy_duty,omitempty"`
-	Kms                     *int64 `json:"kms,omitempty"`
+	LeaderResiliency        *int64 `json:"leader_resiliency,omitempty"`
+	Outpost                 *int64 `json:"outpost,omitempty"`
+	OutpostGroups           *int64 `json:"outpost_groups,omitempty"`
+	PersistentQueue         *int64 `json:"persistent_queue,omitempty"`
+	S3Bundle                *int64 `json:"s3_bundle,omitempty"`
+	WorkerGroups            *int64 `json:"worker_groups,omitempty"`
+	WorkerGroupBootThrottle *int64 `json:"worker_group_boot_throttle,omitempty"`
+	WorkerProcs             *int64 `json:"worker_procs,omitempty"`
 	Lakehouse               *int64 `json:"lakehouse,omitempty"`
 	LakeAccessGroups        *int64 `json:"lake_access_groups,omitempty"`
 	LakeDdss                *int64 `json:"lake_ddss,omitempty"`
 	LakeMetrics             *int64 `json:"lake_metrics,omitempty"`
 	LakeStorageLocations    *int64 `json:"lake_storage_locations,omitempty"`
-	LeaderResiliency        *int64 `json:"leader_resiliency,omitempty"`
 	MaxExecutorsPerSearch   *int64 `json:"max_executors_per_search,omitempty"`
-	Notifications           *int64 `json:"notifications,omitempty"`
-	Outpost                 *int64 `json:"outpost,omitempty"`
-	OutpostGroups           *int64 `json:"outpost_groups,omitempty"`
-	PersistentQueue         *int64 `json:"persistent_queue,omitempty"`
 	Projects                *int64 `json:"projects,omitempty"`
-	Rbac                    *int64 `json:"rbac,omitempty"`
 	RecordErasure           *int64 `json:"record_erasure,omitempty"`
-	RemoteAuth              *int64 `json:"remote_auth,omitempty"`
-	RemoteGit               *int64 `json:"remote_git,omitempty"`
-	S3Bundle                *int64 `json:"s3_bundle,omitempty"`
 	Sds                     *int64 `json:"sds,omitempty"`
 	SearchAcceleration      *int64 `json:"search_acceleration,omitempty"`
 	SearchGroups            *int64 `json:"search_groups,omitempty"`
-	SystemEmail             *int64 `json:"system_email,omitempty"`
-	WorkerGroups            *int64 `json:"worker_groups,omitempty"`
-	WorkerGroupBootThrottle *int64 `json:"worker_group_boot_throttle,omitempty"`
-	WorkerProcs             *int64 `json:"worker_procs,omitempty"`
 }
 
 func SystemInfoLicenseLimitsAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"external_secret_stores":     types.Int64Type,
+		"kms":                        types.Int64Type,
+		"notifications":              types.Int64Type,
+		"rbac":                       types.Int64Type,
+		"remote_auth":                types.Int64Type,
+		"remote_git":                 types.Int64Type,
+		"system_email":               types.Int64Type,
 		"app_platform":               types.Int64Type,
+		"collector_jobs_ha":          types.Int64Type,
 		"edge_groups":                types.Int64Type,
 		"edge_procs":                 types.Int64Type,
-		"external_secret_stores":     types.Int64Type,
 		"heavy_duty":                 types.Int64Type,
-		"kms":                        types.Int64Type,
+		"leader_resiliency":          types.Int64Type,
+		"outpost":                    types.Int64Type,
+		"outpost_groups":             types.Int64Type,
+		"persistent_queue":           types.Int64Type,
+		"s3_bundle":                  types.Int64Type,
+		"worker_groups":              types.Int64Type,
+		"worker_group_boot_throttle": types.Int64Type,
+		"worker_procs":               types.Int64Type,
 		"lakehouse":                  types.Int64Type,
 		"lake_access_groups":         types.Int64Type,
 		"lake_ddss":                  types.Int64Type,
 		"lake_metrics":               types.Int64Type,
 		"lake_storage_locations":     types.Int64Type,
-		"leader_resiliency":          types.Int64Type,
 		"max_executors_per_search":   types.Int64Type,
-		"notifications":              types.Int64Type,
-		"outpost":                    types.Int64Type,
-		"outpost_groups":             types.Int64Type,
-		"persistent_queue":           types.Int64Type,
 		"projects":                   types.Int64Type,
-		"rbac":                       types.Int64Type,
 		"record_erasure":             types.Int64Type,
-		"remote_auth":                types.Int64Type,
-		"remote_git":                 types.Int64Type,
-		"s3_bundle":                  types.Int64Type,
 		"sds":                        types.Int64Type,
 		"search_acceleration":        types.Int64Type,
 		"search_groups":              types.Int64Type,
-		"system_email":               types.Int64Type,
-		"worker_groups":              types.Int64Type,
-		"worker_group_boot_throttle": types.Int64Type,
-		"worker_procs":               types.Int64Type,
 	}
 }
 
@@ -454,6 +460,8 @@ func SystemInfoTerraformNameToAPIName(name string) string {
 		return prefix + "app_platform"
 	case "build":
 		return prefix + "BUILD"
+	case "collector_jobs_ha":
+		return prefix + "collector_jobs_ha"
 	case "edge_groups":
 		return prefix + "edge_groups"
 	case "edge_procs":

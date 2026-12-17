@@ -150,6 +150,10 @@ func (d *SystemInfoDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 							Computed:    true,
 							Description: `License information for the Cribl instance.`,
 							Attributes: map[string]schema.Attribute{
+								"ai_model_training_default_on": schema.BoolAttribute{
+									Computed:    true,
+									Description: `If <code>true</code>, the <code>training_data_collection</code> AI feature defaults to on for this deployment until an admin saves a choice. This is the case for free self-managed deployments and free Cribl.Cloud Organizations, but not for FedRAMP deployments or deployments whose paid license has expired.`,
+								},
 								"email": schema.StringAttribute{
 									Computed:    true,
 									Description: `Legacy contact email on system info: JWT license email when present, otherwise the registration email. Prefer <code>registeredEmail</code> for the address from product registration.`,
@@ -166,9 +170,41 @@ func (d *SystemInfoDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 									Computed:    true,
 									Description: `License-based feature and resource limits.`,
 									Attributes: map[string]schema.Attribute{
+										"external_secret_stores": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of externally backed secret stores.`,
+										},
+										"kms": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of Key Management Service (KMS) providers.`,
+										},
+										"notifications": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of Notifications.`,
+										},
+										"rbac": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of role-based access control (RBAC) users.`,
+										},
+										"remote_auth": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of remote authentication connections.`,
+										},
+										"remote_git": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of remote Git connections.`,
+										},
+										"system_email": schema.Int64Attribute{
+											Computed:    true,
+											Description: `System email limit.`,
+										},
 										"app_platform": schema.Int64Attribute{
 											Computed:    true,
 											Description: `App Platform limit.`,
+										},
+										"collector_jobs_ha": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Collector Jobs high-availability limit. Enterprise only.`,
 										},
 										"edge_groups": schema.Int64Attribute{
 											Computed:    true,
@@ -178,17 +214,41 @@ func (d *SystemInfoDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 											Computed:    true,
 											Description: `Maximum number of Edge Processes.`,
 										},
-										"external_secret_stores": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of externally backed secret stores.`,
-										},
 										"heavy_duty": schema.Int64Attribute{
 											Computed:    true,
 											Description: `When disabled, resource optimizations, like not spawning certain services or limiting RAM, are applied.`,
 										},
-										"kms": schema.Int64Attribute{
+										"leader_resiliency": schema.Int64Attribute{
 											Computed:    true,
-											Description: `Maximum number of Key Management Service (KMS) providers.`,
+											Description: `Leader resiliency limit.`,
+										},
+										"outpost": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Cribl Outpost limit.`,
+										},
+										"outpost_groups": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of Cribl Outpost Groups.`,
+										},
+										"persistent_queue": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Persistent queue limit.`,
+										},
+										"s3_bundle": schema.Int64Attribute{
+											Computed:    true,
+											Description: `S3 bundle limit.`,
+										},
+										"worker_groups": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of Worker Groups.`,
+										},
+										"worker_group_boot_throttle": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Whether the Leader may throttle Worker Group and Fleet APIs that boot a group process when resources are insufficient.`,
+										},
+										"worker_procs": schema.Int64Attribute{
+											Computed:    true,
+											Description: `Maximum number of Worker Processes.`,
 										},
 										"lakehouse": schema.Int64Attribute{
 											Computed:    true,
@@ -210,53 +270,17 @@ func (d *SystemInfoDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 											Computed:    true,
 											Description: `Maximum number of Cribl Lake Storage Locations.`,
 										},
-										"leader_resiliency": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Leader resiliency limit.`,
-										},
 										"max_executors_per_search": schema.Int64Attribute{
 											Computed:    true,
 											Description: `Maximum number of executors per search.`,
-										},
-										"notifications": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of Notifications.`,
-										},
-										"outpost": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Cribl Outpost limit.`,
-										},
-										"outpost_groups": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of Cribl Outpost Groups.`,
-										},
-										"persistent_queue": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Persistent queue limit.`,
 										},
 										"projects": schema.Int64Attribute{
 											Computed:    true,
 											Description: `Maximum number of Data Projects (Data Subscriptions).`,
 										},
-										"rbac": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of role-based access control (RBAC) users.`,
-										},
 										"record_erasure": schema.Int64Attribute{
 											Computed:    true,
 											Description: `Record erasure limit.`,
-										},
-										"remote_auth": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of remote authentication connections.`,
-										},
-										"remote_git": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of remote Git connections.`,
-										},
-										"s3_bundle": schema.Int64Attribute{
-											Computed:    true,
-											Description: `S3 bundle limit.`,
 										},
 										"sds": schema.Int64Attribute{
 											Computed:    true,
@@ -269,22 +293,6 @@ func (d *SystemInfoDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 										"search_groups": schema.Int64Attribute{
 											Computed:    true,
 											Description: `Maximum number of Cribl Search Groups.`,
-										},
-										"system_email": schema.Int64Attribute{
-											Computed:    true,
-											Description: `System email limit.`,
-										},
-										"worker_groups": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of Worker Groups.`,
-										},
-										"worker_group_boot_throttle": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Whether the Leader may throttle Worker Group and Fleet APIs that boot a group process when resources are insufficient.`,
-										},
-										"worker_procs": schema.Int64Attribute{
-											Computed:    true,
-											Description: `Maximum number of Worker Processes.`,
 										},
 									},
 								},

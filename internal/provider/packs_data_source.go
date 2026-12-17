@@ -49,6 +49,10 @@ func (d *PacksDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 				Computed: true,
 				NestedObject: schema.NestedAttributeObject{
 					Attributes: map[string]schema.Attribute{
+						"auth_type": schema.StringAttribute{
+							Computed:    true,
+							Description: `Scheme the <code>secret</code> is presented with: <code>basic</code> for HTTP Basic from a <code>credentials</code> secret, <code>bearer</code> for a bearer token from a <code>text</code> secret. Present whenever <code>secret</code> is.`,
+						},
 						"author": schema.StringAttribute{
 							Computed:    true,
 							Description: `Name or identifier of the Pack author.`,
@@ -94,6 +98,10 @@ func (d *PacksDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, 
 						"outputs": schema.Float64Attribute{
 							Computed:    true,
 							Description: `Number of Destinations configured within the Pack.`,
+						},
+						"secret": schema.StringAttribute{
+							Computed:    true,
+							Description: `Id of the global secret used to authenticate to the Pack's source, as <code>folderId/secretId</code>. Absent when the source needs no authentication, or embeds its own credentials.`,
 						},
 						"settings": schema.MapAttribute{
 							Computed:    true,
@@ -175,7 +183,7 @@ func (d *PacksDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 	if items != nil {
 		values = make([]attr.Value, 0, len(*items))
 		for _, item := range *items {
-			values = append(values, types.ObjectValueMust(PacksItemAttrTypes(), map[string]attr.Value{"author": item.Author, "collectors": item.Collectors, "dependencies": item.Dependencies, "description": item.Description, "display_name": item.DisplayName, "exports": item.Exports, "id": item.ID, "inputs": item.Inputs, "is_disabled": item.IsDisabled, "min_log_stream_version": item.MinLogStreamVersion, "outputs": item.Outputs, "settings": item.Settings, "source": item.Source, "spec": item.Spec, "tags": item.Tags, "version": item.Version}))
+			values = append(values, types.ObjectValueMust(PacksItemAttrTypes(), map[string]attr.Value{"auth_type": item.AuthType, "author": item.Author, "collectors": item.Collectors, "dependencies": item.Dependencies, "description": item.Description, "display_name": item.DisplayName, "exports": item.Exports, "id": item.ID, "inputs": item.Inputs, "is_disabled": item.IsDisabled, "min_log_stream_version": item.MinLogStreamVersion, "outputs": item.Outputs, "secret": item.Secret, "settings": item.Settings, "source": item.Source, "spec": item.Spec, "tags": item.Tags, "version": item.Version}))
 		}
 	}
 	model.Items = types.ListValueMust(types.ObjectType{AttrTypes: PacksItemAttrTypes()}, values)
@@ -184,6 +192,7 @@ func (d *PacksDataSource) Read(ctx context.Context, req datasource.ReadRequest, 
 
 func PacksItemAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
+		"auth_type":              types.StringType,
 		"author":                 types.StringType,
 		"collectors":             types.Float64Type,
 		"dependencies":           types.MapType{ElemType: types.StringType},
@@ -195,6 +204,7 @@ func PacksItemAttrTypes() map[string]attr.Type {
 		"is_disabled":            types.BoolType,
 		"min_log_stream_version": types.StringType,
 		"outputs":                types.Float64Type,
+		"secret":                 types.StringType,
 		"settings":               types.MapType{ElemType: types.StringType},
 		"source":                 types.StringType,
 		"spec":                   types.StringType,

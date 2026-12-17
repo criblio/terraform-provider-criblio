@@ -40,6 +40,7 @@ commit history, and tag-to-tag diffs.
   Use `criblio_search_monitor` to manage System Insights monitors in an Insights-enabled Enterprise Cribl.Cloud workspace. The `criblio_search_monitor` and `criblio_search_monitors` data sources read a monitor by ID and list monitors, respectively. Existing monitors support Terraform import and CLI export.
 
 ### Changed
+- Regenerated the provider and documentation from the Cribl 4.21.2 OpenAPI specification.
 - Split acceptance runs into serial resource tests and read-only data source tests with configurable concurrency (default four). `make acceptance-test` runs both phases simultaneously by default. Removed repeated lifecycle collection reads while retaining initial collection checks and by-ID, update, drift, and import coverage.
 - Updated generated collection reads to follow offset/limit pagination automatically, respect server page-size caps, and return known empty collections. Reads reject incomplete or inconsistent pagination and stop with an error after 1,000 pages instead of returning partial results.
 - Shared successful Pack ID listings per REST client and Worker Group for one minute, deduplicating concurrent lookups while preserving legacy mixed-case IDs. Failed lookups are not cached.
@@ -56,6 +57,10 @@ commit history, and tag-to-tag diffs.
 - Changing go max procs.
 
 ### Fixed
+- OpenTelemetry Stream and Pack sources now round-trip boolean `capture_headers`. Saved-query chart fields preserve mixed observed types in `observed_types` and single types in `type`.
+- The import CLI reports and skips OpenTelemetry Search sources whose authentication cannot be reproduced in HCL, preventing a later apply from removing authentication methods.
+- Fixed recurring updates to Search sources when Cribl.Cloud supplies default listener TLS settings.
+- Fixed HTTP 400 errors when creating or updating an OpenTelemetry Search source with bearer tokens configured through `auth_tokens`.
 - Fixed `criblio_collector` and `criblio_pack_collector` state upgrades failing with `unsupported attribute` when prior state holds an attribute that a later schema removed, which blocked upgrades from 1.23.x to 1.25.54 and later for REST collectors carrying `scheduling` (#271). State upgraders now skip undefined attributes, matching the plugin framework's own upgrade path. `criblio_pack` received the same hardening.
 - Fixed the first `criblio_collector` apply after upgrading state written before 1.23.x failing with `Provider produced inconsistent result after apply`. Those providers stored `input.type` as null, which the plan pinned and the apply then contradicted with the API's only permitted value. The upgrade now normalizes it to `collection`.
 - Fixed `criblio_pack` file installs and upgrades to use the version from the archive's `package.json` when `version` is omitted. An explicit `version` still overrides the archive.

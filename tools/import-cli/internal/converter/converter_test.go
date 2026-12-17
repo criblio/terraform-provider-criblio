@@ -18,6 +18,34 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestSearchSourceExportAuthentication(t *testing.T) {
+	entry := registry.Entry{TypeName: "criblio_search_source", ModelTypeName: "SearchSourceResourceModel"}
+	for _, tc := range []struct {
+		name, auth string
+		skip       bool
+	}{
+		{"bearer", `"authMethodsExt":[{"authType":"token","token":"test"}]`, false},
+		{"mixed methods", `"authMethodsExt":[{"authType":"token","token":"test"},{"authType":"basic","password":"private-value"}]`, true},
+		{"legacy secret", `"authType":"textSecret","textSecret":"private-value"`, true},
+		{"bearer metadata", `"authMethodsExt":[{"authType":"token","token":"test","metadata":[{"name":"env","value":"prod"}]}]`, true},
+		{"authoritative empty", `"authMethodsExt":[],"authType":"basic"`, false},
+		{"legacy bearer", `"authType":"token","token":"test"`, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := json.RawMessage(`{"id":"otel","type":"open_telemetry",` + tc.auth + `}`)
+			model, err := ConvertRawItemWithIdentifiers(entry, raw, map[string]string{"ID": "otel"})
+			if tc.skip {
+				require.ErrorContains(t, err, "cannot be represented")
+				require.NotContains(t, err.Error(), "private-value")
+				require.Nil(t, model)
+				return
+			}
+			require.NoError(t, err)
+			require.NotNil(t, model)
+		})
+	}
+}
+
 func TestRefreshFromMethodName(t *testing.T) {
 	tests := []struct {
 		getMethod string

@@ -401,7 +401,12 @@ func (d *SearchSavedQueriesDataSource) Schema(_ context.Context, _ datasource.Sc
 															},
 															"type": schema.StringAttribute{
 																Computed:    true,
-																Description: `Value type the field formatter reads.`,
+																Description: `Single value type the field formatter reads. Configure either type or observed_types.`,
+															},
+															"observed_types": schema.ListAttribute{
+																Computed:    true,
+																Description: `Value types observed when rows disagree. Configure either type or observed_types.`,
+																ElementType: types.StringType,
 															},
 														},
 													},
@@ -659,7 +664,7 @@ func (d *SearchSavedQueriesDataSource) Schema(_ context.Context, _ datasource.Sc
 						},
 						"user": schema.StringAttribute{
 							Computed:    true,
-							Description: `Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use .`,
+							Description: `Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use the appOwner field.`,
 						},
 					},
 				},

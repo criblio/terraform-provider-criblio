@@ -698,6 +698,11 @@ func (m {{ .StructName }}Model) MarshalJSON() ([]byte, error) {
 {{- if and (eq $.StructName "MappingRuleset") (eq .TerraformName "conf") }}
 		value = mappingRulesetConfWithDefaults(value)
 {{- end }}
+{{- if and (eq $.StructName "SearchSavedQuery") (eq .APIName "chartConfig") }}
+		if err := savedQueryChartFieldsToAPI(value); err != nil {
+			return nil, err
+		}
+{{- end }}
 		output["{{ .APIName }}"] = value
 	}
 {{- if .EmitEmpty }}
@@ -960,6 +965,9 @@ func (m *{{ .StructName }}Model) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &input); err != nil {
 		return err
 	}
+{{- if eq .StructName "SearchSavedQuery" }}
+	savedQueryChartFieldsFromAPI(input.ChartConfig)
+{{- end }}
 {{- range .Fields }}
 {{- if objectAsJSON . }}
 	if input.{{ .GoName }} != nil {
@@ -3587,6 +3595,8 @@ Each template/target pair must reference existing entities with matching target 
 {{- if eq .StructName "SearchSource" }}
 
 Authentication tokens use the existing list of objects with ` + "`token`" + `, ` + "`description`" + `, and ` + "`enabled`" + ` attributes. For Raw HTTP, ` + "`token`" + ` is an inline value; the provider sends objects through ` + "`authTokensExt`" + ` and clears the legacy token list when configuring tokens. Raw HTTP accepts ` + "`enabled`" + ` omitted or true; remove an entry instead of setting it false. For Raw HTTP or Splunk HEC stored text secrets, configure ` + "`token_secret`" + ` instead of ` + "`token`" + `; the provider sends ` + "`authType: secret`" + ` and preserves the reference on refresh and import. An explicit empty list clears all tokens. For resources created with this provider, removing ` + "`auth_tokens`" + ` or setting it to null also clears tokens. Existing tokens on legacy or imported resources remain API-computed until a configured token list is written by a resource update; a no-change apply does not record ownership. Use an explicit empty list to clear protected credentials. Unrelated updates preserve unconfigured credentials from the current API representation because v1 updates replace the source. Masked credentials that cannot be safely preserved block the update before writing.
+
+For OpenTelemetry, each configured token becomes a bearer token entry in the API’s authMethodsExt array. Configuring this list replaces all OpenTelemetry authentication methods. An empty list permits unauthenticated ingestion. The import CLI skips sources with authentication methods or token metadata that auth_tokens cannot represent and reports the reason.
 
 For Cribl HTTP, ` + "`token`" + ` is a stored text-secret ID sent as ` + "`tokenSecret`" + `. For Splunk HEC it is an inline token sent as ` + "`token`" + `. Masked or encrypted API responses preserve known token values in state. Imported secrets cannot recover plaintext values; configure the desired tokens before applying.
 {{- end }}

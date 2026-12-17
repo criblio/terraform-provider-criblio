@@ -56,6 +56,7 @@ func TestSavedQueryNotificationExportImportCleanPlan(t *testing.T) {
 			}
 			fixture := json.RawMessage(fmt.Sprintf(`{
   "id":"export-notifications", "name":"Scheduled logs", "query":"dataset=\"default_logs\" | limit 1",
+  "chartConfig":{"visualization":{"family":"chart","fieldsConfig":{"fields":[{"name":"mixed","type":["number","string"]},{"name":"text","type":"string"}]}}},
   "schedule":{"cronSchedule":"0 * * * *","enabled":false,"keepLastN":2,"tz":"UTC","jitterPercent":10%s}
 }`, notificationField))
 			ids := map[string]string{"id": "export-notifications"}
@@ -77,6 +78,7 @@ func TestSavedQueryNotificationExportImportCleanPlan(t *testing.T) {
 			file, err := hcl.FileWithResources([]hcl.ResourceInput{{TypeName: item.TypeName, Name: item.Name, Attrs: item.Attrs}}, hcl.DefaultResourceBlockOptions())
 			require.NoError(t, err)
 			config := string(file.Bytes())
+			require.Contains(t, config, "observed_types")
 			if tc.notifications == `{}` || tc.notifications == `{"disabled":null}` {
 				require.Regexp(t, `notifications\s*=\s*\{\}`, config)
 			}

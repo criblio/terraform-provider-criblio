@@ -443,7 +443,7 @@ Optional:
 - `max_active_req` (Number) Maximum number of active requests allowed per Worker Process. Set to 0 for unlimited. Caution: Increasing the limit above the default value, or setting it to unlimited, may degrade performance and reduce throughput.
 - `max_requests_per_socket` (Integer) Maximum number of requests per socket before @{product} instructs the client to close the connection. Default is 0 (unlimited).
 - `enable_proxy_header` (Boolean) Extract the client IP and port from PROXY protocol v1/v2. When enabled, the X-Forwarded-For header is ignored. Disable to use the X-Forwarded-For header for client IP extraction.
-- `capture_headers` (Boolean) Add request headers to events, in the __headers field
+- `capture_headers` (Boolean) Add request headers to events in the field specified by Capture headers field (defaults to __headers)
 - `activity_log_sample_rate` (Number) How often request activity is logged at the `info` level. A value of 1 would log every request, 10 every 10th request, etc.
 - `request_timeout` (Number) How long to wait for an incoming request to complete before aborting it. Use 0 to disable.
 - `socket_timeout` (Number) How long @{product} should wait before assuming that an inactive socket has timed out. To wait forever, set to 0.
@@ -458,6 +458,7 @@ Optional:
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_http--metadata))
 - `auth_tokens_ext` (Attributes List) Shared secrets to be provided by any client (Authorization: <token>). If empty, unauthorized access is permitted. (see [below for nested schema](#nestedatt--input_http--auth_tokens_ext))
 - `description` (String)
+- `capture_headers_field` (String) Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.
 
 Read-Only:
 
@@ -600,6 +601,7 @@ Optional:
 - `access_control_allow_headers` (List of String) Optionally, list HTTP headers that @{product} will send to allowed origins as "Access-Control-Allow-Headers" in a CORS preflight response. Use "*" to allow all headers.
 - `emit_token_metrics` (Boolean) Emit per-token (<prefix>.http.perToken) and summary (<prefix>.http.summary) request metrics
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -728,8 +730,9 @@ Optional:
 - `api_version` (String) The API version to use for communicating with the server
 - `extra_http_headers` (Attributes List) Headers to add to all events (see [below for nested schema](#nestedatt--input_elastic--extra_http_headers))
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_elastic--metadata))
-- `proxy_mode` (Attributes) Proxy mode settings for Elasticsearch requests. (see [below for nested schema](#nestedatt--input_elastic--proxy_mode))
+- `proxy_mode` (Attributes) Proxy mode settings for Elasticsearch requests (see [below for nested schema](#nestedatt--input_elastic--proxy_mode))
 - `description` (String)
+- `capture_headers_field` (String)
 - `username` (String)
 - `password` (String, Sensitive)
 - `credentials_secret` (String)
@@ -826,6 +829,7 @@ Optional:
 - `loki_auth` (Attributes) Authentication settings for Loki requests. (see [below for nested schema](#nestedatt--input_grafana--loki_auth))
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_grafana--metadata))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -868,6 +872,7 @@ Optional:
 - `auth_type` (String) Loki logs authentication type
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_loki--metadata))
 - `description` (String)
+- `capture_headers_field` (String)
 - `username` (String)
 - `password` (String, Sensitive)
 - `token` (String, Sensitive)
@@ -915,6 +920,7 @@ Optional:
 - `auth_type` (String) Remote Write authentication type
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_prometheus_rw--metadata))
 - `description` (String)
+- `capture_headers_field` (String)
 - `username` (String)
 - `password` (String, Sensitive)
 - `token` (String, Sensitive)
@@ -1372,6 +1378,7 @@ Optional:
 - `ip_denylist_regex` (String)
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_firehose--metadata))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -1501,6 +1508,7 @@ Optional:
 - `ip_denylist_regex` (String)
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_cribl_http--metadata))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -1547,6 +1555,7 @@ Optional:
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_cribl_lake_http--metadata))
 - `auth_tokens_ext` (Attributes List) Auth tokens (see [below for nested schema](#nestedatt--input_cribl_lake_http--auth_tokens_ext))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -1837,6 +1846,7 @@ Optional:
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_datadog_agent--metadata))
 - `proxy_mode` (Attributes) Proxy mode settings for Datadog Agent requests. (see [below for nested schema](#nestedatt--input_datadog_agent--proxy_mode))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -1913,6 +1923,7 @@ Optional:
 - `access_control_allow_credentials` (Boolean) Include credentials in cross-origin requests. Cannot be used with wildcard origins.
 - `access_control_max_age` (Number) How long browsers should cache the preflight response
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -2197,6 +2208,7 @@ Optional:
 - `tls` (Attributes) (see [below for nested schema](#nestedatt--input_open_telemetry--tls))
 - `max_active_req` (Number)
 - `max_requests_per_socket` (Integer)
+- `capture_headers` (Boolean)
 - `request_timeout` (Number)
 - `socket_timeout` (Number)
 - `keep_alive_timeout` (Number) After the last response is sent, @{product} will wait this long for additional data before closing the socket connection. Minimum 1 sec.; maximum 600 sec. (10 min.).
@@ -2216,6 +2228,7 @@ Optional:
 - `max_connection_age_sec` (Number) Maximum time a gRPC connection may stay open, including while idle, before @{product} closes it and frees the slot for new clients. Use 0 for unlimited; maximum 86400 sec. (24 hours).
 - `max_connection_age_grace_sec` (Number) After the maximum connection age is reached, how long @{product} waits for in-flight requests to complete before forcibly closing the connection. Only applies when Maximum connection age is not 0. Maximum 3600 sec. (1 hour).
 - `description` (String)
+- `capture_headers_field` (String)
 - `username` (String)
 - `password` (String, Sensitive)
 - `token` (String, Sensitive)
@@ -2944,8 +2957,8 @@ Optional:
 - `tls` (Attributes) mTLS settings (see [below for nested schema](#nestedatt--input_wef--tls))
 - `max_active_req` (Number)
 - `max_requests_per_socket` (Integer)
-- `enable_proxy_header` (Boolean) Preserve the client’s original IP address in the __srcIpPort field when connecting through an HTTP proxy that supports the X-Forwarded-For header. This does not apply to TCP-layer Proxy Protocol v1/v2.
-- `capture_headers` (Boolean) Add request headers to events in the __headers field
+- `enable_proxy_header` (Boolean) Preserve the client's original IP address in the __srcIpPort field when connecting through an HTTP proxy that supports the X-Forwarded-For header. This does not apply to TCP-layer Proxy Protocol v1/v2.
+- `capture_headers` (Boolean) Add request headers to events in the field specified by Capture Headers Field (defaults to __headers)
 - `keep_alive_timeout` (Number)
 - `enable_health_check` (Boolean)
 - `ip_allowlist_regex` (String)
@@ -2958,6 +2971,7 @@ Optional:
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_wef--metadata))
 - `description` (String)
 - `log_fingerprint_mismatch` (Boolean) Log a warning if the client certificate authority (CA) fingerprint does not match the expected value. A mismatch prevents Cribl from receiving events from the Windows Event Forwarder.
+- `capture_headers_field` (String) Capture Headers field
 
 Read-Only:
 
@@ -3193,6 +3207,7 @@ Optional:
 - `allowed_methods` (List of String)
 - `auth_tokens_ext` (Attributes List) (see [below for nested schema](#nestedatt--input_wiz_webhook--auth_tokens_ext))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3485,6 +3500,7 @@ Optional:
 - `emit_token_metrics` (Boolean)
 - `hec_acks` (Boolean) Whether to enable Zscaler HEC acknowledgements
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3532,6 +3548,7 @@ Optional:
 - `breaker_rulesets` (List of String)
 - `stale_channel_flush_ms` (Number)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3577,6 +3594,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3622,6 +3640,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3667,6 +3686,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3745,6 +3765,7 @@ Optional:
 - `ip_denylist_regex` (String)
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_sailpoint_hec--metadata))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3790,6 +3811,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -3835,6 +3857,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4114,6 +4137,7 @@ Optional:
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_akamai_hec--metadata))
 - `hec_acks` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4159,6 +4183,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4204,6 +4229,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4249,6 +4275,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4295,6 +4322,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4339,6 +4367,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4384,6 +4413,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4429,6 +4459,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4474,6 +4505,7 @@ Optional:
 - `access_control_allow_headers` (List of String)
 - `emit_token_metrics` (Boolean)
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4521,6 +4553,7 @@ Optional:
 - `token` (String) Not supported for this Source — the stored text secret is the only credential path.
 - `auth_type` (String) Not supported for this Source — authentication always uses the stored secret token.
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 
@@ -4595,6 +4628,7 @@ Optional:
 - `metadata` (Attributes List) (see [below for nested schema](#nestedatt--input_litellm--metadata))
 - `auth_tokens_ext` (Attributes List) (see [below for nested schema](#nestedatt--input_litellm--auth_tokens_ext))
 - `description` (String)
+- `capture_headers_field` (String)
 
 Read-Only:
 

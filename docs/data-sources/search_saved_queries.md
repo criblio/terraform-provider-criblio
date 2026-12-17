@@ -47,7 +47,7 @@ Read-Only:
 - `search_job_source` (String) Source context that created the job.
 - `table_config` (Map of String) Table layout configuration.
 - `timezone` (String) IANA timezone for scheduled execution.
-- `user` (String) Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use .
+- `user` (String) Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use the appOwner field.
 
 <a id="nestedatt--items--app_owner"></a>
 ### Nested Schema for `items.app_owner`
@@ -215,7 +215,8 @@ Read-Only:
 Read-Only:
 
 - `name` (String) Name of the result field this entry configures.
-- `type` (String) Value type the field formatter reads.
+- `type` (String) Single value type the field formatter reads. Configure either type or observed_types.
+- `observed_types` (List of String) Value types observed when rows disagree. Configure either type or observed_types.
 
 <a id="nestedatt--items--chart_config--visualization--legend_config"></a>
 ### Nested Schema for `items.chart_config.visualization.legend_config`

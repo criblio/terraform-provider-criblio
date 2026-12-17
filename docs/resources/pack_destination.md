@@ -146,6 +146,7 @@ resource "criblio_pack_destination" "my_packdest" {
 - `output_seagate_lyve_cloud_s3` (Attributes) (see [below for nested schema](#nestedatt--output_seagate_lyve_cloud_s3))
 - `output_cloudian_s3` (Attributes) (see [below for nested schema](#nestedatt--output_cloudian_s3))
 - `output_scality_s3` (Attributes) (see [below for nested schema](#nestedatt--output_scality_s3))
+- `output_spectra_blackpearl_s3` (Attributes) (see [below for nested schema](#nestedatt--output_spectra_blackpearl_s3))
 - `output_akamai_object_storage_s3` (Attributes) (see [below for nested schema](#nestedatt--output_akamai_object_storage_s3))
 - `output_alibaba_cloud_s3` (Attributes) (see [below for nested schema](#nestedatt--output_alibaba_cloud_s3))
 - `output_exoscale_sos_s3` (Attributes) (see [below for nested schema](#nestedatt--output_exoscale_sos_s3))
@@ -157,12 +158,33 @@ resource "criblio_pack_destination" "my_packdest" {
 - `output_tencent_cloud_cos_s3` (Attributes) (see [below for nested schema](#nestedatt--output_tencent_cloud_cos_s3))
 - `output_ovhcloud_object_storage_s3` (Attributes) (see [below for nested schema](#nestedatt--output_ovhcloud_object_storage_s3))
 - `output_scaleway_object_storage_s3` (Attributes) (see [below for nested schema](#nestedatt--output_scaleway_object_storage_s3))
+- `output_netapp_storagegrid_s3` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_storagegrid_s3))
 - `output_digitalocean_spaces_s3` (Attributes) (see [below for nested schema](#nestedatt--output_digitalocean_spaces_s3))
 - `output_ibm_cloud_s3` (Attributes) (see [below for nested schema](#nestedatt--output_ibm_cloud_s3))
 - `output_oracle_cloud_s3` (Attributes) (see [below for nested schema](#nestedatt--output_oracle_cloud_s3))
+- `output_hitachi_vsp_one_object_s3` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_vsp_one_object_s3))
 - `output_databricks_zerobus` (Attributes) (see [below for nested schema](#nestedatt--output_databricks_zerobus))
 - `output_securonix` (Attributes) (see [below for nested schema](#nestedatt--output_securonix))
 - `output_fortisiem` (Attributes) (see [below for nested schema](#nestedatt--output_fortisiem))
+- `output_vast_s3` (Attributes) (see [below for nested schema](#nestedatt--output_vast_s3))
+- `output_quantum_activescale_s3` (Attributes) (see [below for nested schema](#nestedatt--output_quantum_activescale_s3))
+- `output_huawei_cloud_obs_s3` (Attributes) (see [below for nested schema](#nestedatt--output_huawei_cloud_obs_s3))
+- `output_open_telekom_cloud_obs_s3` (Attributes) (see [below for nested schema](#nestedatt--output_open_telekom_cloud_obs_s3))
+- `output_cubbit_s3` (Attributes) (see [below for nested schema](#nestedatt--output_cubbit_s3))
+- `output_idrive_e2_s3` (Attributes) (see [below for nested schema](#nestedatt--output_idrive_e2_s3))
+- `output_hpe_alletra_storage_mp_x10000_s3` (Attributes) (see [below for nested schema](#nestedatt--output_hpe_alletra_storage_mp_x10000_s3))
+- `output_qumulo_s3` (Attributes) (see [below for nested schema](#nestedatt--output_qumulo_s3))
+- `output_infinidat_s3` (Attributes) (see [below for nested schema](#nestedatt--output_infinidat_s3))
+- `output_everpure_flashblade_s3` (Attributes) (see [below for nested schema](#nestedatt--output_everpure_flashblade_s3))
+- `output_hetzner_object_storage_s3` (Attributes) (see [below for nested schema](#nestedatt--output_hetzner_object_storage_s3))
+- `output_hitachi_content_platform_s3` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_content_platform_s3))
+- `output_ceph_s3` (Attributes) (see [below for nested schema](#nestedatt--output_ceph_s3))
+- `output_netapp_ontap_s3` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_ontap_s3))
+- `output_vultr_object_storage_s3` (Attributes) (see [below for nested schema](#nestedatt--output_vultr_object_storage_s3))
+- `output_zadara_s3` (Attributes) (see [below for nested schema](#nestedatt--output_zadara_s3))
+- `output_fujitsu_eternus_s3` (Attributes) (see [below for nested schema](#nestedatt--output_fujitsu_eternus_s3))
+- `output_datacore_swarm_s3` (Attributes) (see [below for nested schema](#nestedatt--output_datacore_swarm_s3))
+- `output_xsky_xeos_s3` (Attributes) (see [below for nested schema](#nestedatt--output_xsky_xeos_s3))
 
 <a id="nestedatt--output_default"></a>
 ### Nested Schema for `output_default`
@@ -893,7 +915,7 @@ Optional:
 - `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_azure_blob--orphans))
 - `auth_type` (String) Authentication method
 - `storage_class` (String) Blob access tier
-- `blob_index_tags` (Attributes List) Key-value tags set on each uploaded blob (see [below for nested schema](#nestedatt--output_azure_blob--blob_index_tags))
+- `blob_index_tags` (Attributes List) Key-value tags set on each uploaded blob. Setting blob index tags requires additional permissions beyond standard blob read/write access. See Azure documentation for current role and SAS requirements. (see [below for nested schema](#nestedatt--output_azure_blob--blob_index_tags))
 - `description` (String)
 - `compress` (String)
 - `compression_level` (String)
@@ -4704,6 +4726,68 @@ Optional:
 - `deadletter_path` (String)
 - `max_retry_num` (Number)
 
+<a id="nestedatt--output_spectra_blackpearl_s3"></a>
+### Nested Schema for `output_spectra_blackpearl_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_spectra_blackpearl_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Spectra BlackPearl bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Spectra BlackPearl bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_spectra_blackpearl_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_spectra_blackpearl_s3--orphans))
+- `object_acl` (String)
+- `endpoint` (String) Spectra BlackPearl Object Gateway S3-compatible endpoint URL (example: https://blackpearl.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_spectra_blackpearl_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
 <a id="nestedatt--output_akamai_object_storage_s3"></a>
 ### Nested Schema for `output_akamai_object_storage_s3`
 
@@ -5377,6 +5461,71 @@ Optional:
 - `deadletter_path` (String)
 - `max_retry_num` (Number)
 
+<a id="nestedatt--output_netapp_storagegrid_s3"></a>
+### Nested Schema for `output_netapp_storagegrid_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_storagegrid_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination NetApp StorageGRID bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the NetApp StorageGRID bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_storagegrid_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_storagegrid_s3--orphans))
+- `object_acl` (String)
+- `storage_class` (String)
+- `server_side_encryption` (String)
+- `kms_key_id` (String)
+- `endpoint` (String) NetApp StorageGRID S3-compatible gateway endpoint URL (example: https://s3.storagegrid.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_netapp_storagegrid_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
 <a id="nestedatt--output_digitalocean_spaces_s3"></a>
 ### Nested Schema for `output_digitalocean_spaces_s3`
 
@@ -5557,6 +5706,67 @@ Optional:
 - `deadletter_path` (String)
 - `max_retry_num` (Number)
 
+<a id="nestedatt--output_hitachi_vsp_one_object_s3"></a>
+### Nested Schema for `output_hitachi_vsp_one_object_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_vsp_one_object_s3--schema_monitor_settings))
+- `endpoint` (String) Hitachi VSP One Object S3-compatible endpoint URL (example: https://vsp-one-object.example.com)
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Hitachi VSP One Object bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Hitachi VSP One Object bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_vsp_one_object_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_vsp_one_object_s3--orphans))
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_hitachi_vsp_one_object_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
 <a id="nestedatt--output_databricks_zerobus"></a>
 ### Nested Schema for `output_databricks_zerobus`
 
@@ -5699,6 +5909,1172 @@ Optional:
 - `pq_controls` (Map of String)
 - `credentials_secret` (String)
 
+<a id="nestedatt--output_vast_s3"></a>
+### Nested Schema for `output_vast_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_vast_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination VAST bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the VAST bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_vast_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_vast_s3--orphans))
+- `endpoint` (String) VAST cluster S3-compatible endpoint URL — the cluster virtual IP or DNS name (example: https://vast-cluster.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_vast_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_quantum_activescale_s3"></a>
+### Nested Schema for `output_quantum_activescale_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_quantum_activescale_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Quantum ActiveScale bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Quantum ActiveScale bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_quantum_activescale_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_quantum_activescale_s3--orphans))
+- `endpoint` (String) Quantum ActiveScale S3 endpoint URL. Use the cluster virtual IP or DNS name, for example https://activescale.example.com.
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_quantum_activescale_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_huawei_cloud_obs_s3"></a>
+### Nested Schema for `output_huawei_cloud_obs_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_huawei_cloud_obs_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Huawei Cloud OBS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_huawei_cloud_obs_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_huawei_cloud_obs_s3--orphans))
+- `endpoint` (String) Huawei Cloud OBS S3-compatible endpoint URL for the region where the bucket is located (example: https://obs.ap-southeast-1.myhuaweicloud.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_huawei_cloud_obs_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_open_telekom_cloud_obs_s3"></a>
+### Nested Schema for `output_open_telekom_cloud_obs_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_open_telekom_cloud_obs_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Open Telekom Cloud OBS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_open_telekom_cloud_obs_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_open_telekom_cloud_obs_s3--orphans))
+- `endpoint` (String) Open Telekom Cloud OBS S3-compatible endpoint URL for the region where the bucket is located (example: https://obs.eu-de.otc.t-systems.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_open_telekom_cloud_obs_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_cubbit_s3"></a>
+### Nested Schema for `output_cubbit_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_cubbit_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Cubbit bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Cubbit bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_cubbit_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_cubbit_s3--orphans))
+- `endpoint` (String) Cubbit S3-compatible endpoint gateway URL assigned to your account (example: https://s3.cubbit.eu)
+- `object_acl` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_cubbit_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_idrive_e2_s3"></a>
+### Nested Schema for `output_idrive_e2_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_idrive_e2_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination IDrive e2 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the IDrive e2 bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_idrive_e2_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_idrive_e2_s3--orphans))
+- `endpoint` (String) IDrive e2 S3-compatible endpoint URL. Copy the endpoint for your bucket's region from Dashboard → Enabled regions in IDrive e2 (example: https://s3.us-east-1.idrivee2.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_idrive_e2_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_hpe_alletra_storage_mp_x10000_s3"></a>
+### Nested Schema for `output_hpe_alletra_storage_mp_x10000_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hpe_alletra_storage_mp_x10000_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination HPE Alletra Storage MP X10000 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the HPE Alletra Storage MP X10000 bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hpe_alletra_storage_mp_x10000_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_hpe_alletra_storage_mp_x10000_s3--orphans))
+- `endpoint` (String) S3-compatible endpoint URL of the X10000 cluster (example: https://s3.cluster-1.example.com). Both HTTP and HTTPS are supported.
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_hpe_alletra_storage_mp_x10000_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_qumulo_s3"></a>
+### Nested Schema for `output_qumulo_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_qumulo_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Qumulo bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) SigV4 signing region for the Qumulo S3 API. Qumulo Core has no region concept, so leave this empty unless your environment requires a specific signing region.
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_qumulo_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_qumulo_s3--orphans))
+- `endpoint` (String) Qumulo cluster S3 API endpoint URL, served on TCP port 9000 (example: https://qumulo.example.com:9000)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_qumulo_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_infinidat_s3"></a>
+### Nested Schema for `output_infinidat_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_infinidat_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Infinidat bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Infinidat bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_infinidat_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_infinidat_s3--orphans))
+- `endpoint` (String) InfiniBox InfuzeOS S3 endpoint URL — the S3 service virtual IP or DNS name (example: https://infinibox-s3.example.com)
+- `object_acl` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_infinidat_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_everpure_flashblade_s3"></a>
+### Nested Schema for `output_everpure_flashblade_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_everpure_flashblade_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Everpure FlashBlade bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Everpure FlashBlade bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_everpure_flashblade_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_everpure_flashblade_s3--orphans))
+- `endpoint` (String) FlashBlade Object Store S3 endpoint — the array data VIP or its DNS name (example: https://flashblade-vip.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_everpure_flashblade_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_hetzner_object_storage_s3"></a>
+### Nested Schema for `output_hetzner_object_storage_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hetzner_object_storage_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Hetzner Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hetzner_object_storage_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_hetzner_object_storage_s3--orphans))
+- `endpoint` (String) Hetzner Object Storage endpoint URL for the location where the bucket is located (example: https://fsn1.your-objectstorage.com)
+- `object_acl` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_hetzner_object_storage_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_hitachi_content_platform_s3"></a>
+### Nested Schema for `output_hitachi_content_platform_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_content_platform_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Hitachi Content Platform bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Hitachi Content Platform bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_content_platform_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_hitachi_content_platform_s3--orphans))
+- `object_acl` (String)
+- `endpoint` (String) Hitachi Content Platform (HCP) S3-compatible endpoint URL (example: https://hcp.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_hitachi_content_platform_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_ceph_s3"></a>
+### Nested Schema for `output_ceph_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_ceph_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Ceph bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Ceph bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_ceph_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_ceph_s3--orphans))
+- `endpoint` (String) Ceph RADOS Gateway (RGW) S3 endpoint URL for the cluster where the bucket is located (example: https://rgw.example.com)
+- `object_acl` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_ceph_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_netapp_ontap_s3"></a>
+### Nested Schema for `output_netapp_ontap_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_ontap_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination NetApp ONTAP S3 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the NetApp ONTAP S3 bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_ontap_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_netapp_ontap_s3--orphans))
+- `endpoint` (String) ONTAP S3 server endpoint URL — the FQDN or data LIF of the object store server (example: https://ontap-s3.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_netapp_ontap_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_vultr_object_storage_s3"></a>
+### Nested Schema for `output_vultr_object_storage_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_vultr_object_storage_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Vultr Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_vultr_object_storage_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_vultr_object_storage_s3--orphans))
+- `endpoint` (String) Vultr Object Storage regional S3 endpoint URL, as shown under S3 Credentials in the Vultr Customer Portal (example: https://ewr1.vultrobjects.com)
+- `object_acl` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_vultr_object_storage_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_zadara_s3"></a>
+### Nested Schema for `output_zadara_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_zadara_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Zadara bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Zadara bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_zadara_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_zadara_s3--orphans))
+- `endpoint` (String) Zadara Object Storage endpoint, as shown on the Object Storage page of the Zadara management console (example: https://vsa-00000001-cloud-01.zadara.com)
+- `object_acl` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_zadara_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_fujitsu_eternus_s3"></a>
+### Nested Schema for `output_fujitsu_eternus_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_fujitsu_eternus_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination Fujitsu ETERNUS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the Fujitsu ETERNUS bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_fujitsu_eternus_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_fujitsu_eternus_s3--orphans))
+- `endpoint` (String) Fujitsu ETERNUS S3 endpoint URL — the appliance hostname for CS8000 COSS or AX/HX ONTAP S3 (example: https://eternus-s3.example.com)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_fujitsu_eternus_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_datacore_swarm_s3"></a>
+### Nested Schema for `output_datacore_swarm_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_datacore_swarm_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination DataCore Swarm bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the DataCore Swarm bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_datacore_swarm_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_datacore_swarm_s3--orphans))
+- `object_acl` (String)
+- `endpoint` (String) DataCore Swarm Content Gateway S3 endpoint URL. Use the Swarm storage domain name, not an Amazon S3 regional hostname (example: https://swarm.example.com).
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_datacore_swarm_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
+<a id="nestedatt--output_xsky_xeos_s3"></a>
+### Nested Schema for `output_xsky_xeos_s3`
+
+Optional:
+
+- `id` (String)
+- `type` (String)
+- `pipeline` (String)
+- `system_fields` (List of String)
+- `environment` (String)
+- `streamtags` (List of String)
+- `schema_monitor_settings` (Attributes) (see [below for nested schema](#nestedatt--output_xsky_xeos_s3--schema_monitor_settings))
+- `aws_authentication_method` (String)
+- `reuse_connections` (Boolean)
+- `reject_unauthorized` (Boolean)
+- `bucket` (String) Name of the destination XSKY XEOS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`
+- `region` (String) Region where the XSKY XEOS bucket is located
+- `dest_path` (String)
+- `max_concurrent_file_parts` (Number)
+- `verify_permissions` (Boolean)
+- `max_closing_files_to_backpressure` (Number)
+- `stage_path` (String)
+- `add_id_to_stage_path` (Boolean)
+- `remove_empty_dirs` (Boolean)
+- `partition_expr` (String)
+- `format` (String)
+- `base_file_name` (String)
+- `file_name_suffix` (String)
+- `max_file_size_mb` (Number)
+- `max_file_open_time_sec` (Number)
+- `max_file_idle_time_sec` (Number)
+- `max_open_files` (Number)
+- `header_line` (String)
+- `write_high_water_mark` (Number)
+- `on_backpressure` (String)
+- `deadletter_enabled` (Boolean)
+- `on_disk_full_backpressure` (String)
+- `force_close_on_shutdown` (Boolean)
+- `retry_settings` (Attributes) (see [below for nested schema](#nestedatt--output_xsky_xeos_s3--retry_settings))
+- `orphans` (Attributes) (see [below for nested schema](#nestedatt--output_xsky_xeos_s3--orphans))
+- `endpoint` (String) XSKY XEOS object storage gateway endpoint URL (example: https://xeos.example.com)
+- `object_acl` (String)
+- `server_side_encryption` (String)
+- `kms_key_id` (String)
+- `description` (String)
+- `aws_secret` (String)
+- `compress` (String)
+- `compression_level` (String)
+- `automatic_schema` (Boolean)
+- `parquet_schema` (String)
+- `parquet_version` (String)
+- `parquet_data_page_version` (String)
+- `parquet_row_group_length` (Number)
+- `parquet_page_size` (String)
+- `should_log_invalid_rows` (Boolean)
+- `key_value_metadata` (Attributes List) (see [below for nested schema](#nestedatt--output_xsky_xeos_s3--key_value_metadata))
+- `enable_statistics` (Boolean)
+- `enable_write_page_index` (Boolean)
+- `enable_page_checksum` (Boolean)
+- `empty_dir_cleanup_sec` (Number)
+- `directory_batch_size` (Number)
+- `deadletter_path` (String)
+- `max_retry_num` (Number)
+
 <a id="nestedatt--output_default--schema_monitor_settings"></a>
 <a id="nestedatt--output_webhook--schema_monitor_settings"></a>
 <a id="nestedatt--output_sentinel--schema_monitor_settings"></a>
@@ -5786,6 +7162,7 @@ Optional:
 <a id="nestedatt--output_seagate_lyve_cloud_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_cloudian_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_scality_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_spectra_blackpearl_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_akamai_object_storage_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_alibaba_cloud_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_exoscale_sos_s3--schema_monitor_settings"></a>
@@ -5797,12 +7174,33 @@ Optional:
 <a id="nestedatt--output_tencent_cloud_cos_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_ovhcloud_object_storage_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_scaleway_object_storage_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_netapp_storagegrid_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_digitalocean_spaces_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_ibm_cloud_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_oracle_cloud_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_hitachi_vsp_one_object_s3--schema_monitor_settings"></a>
 <a id="nestedatt--output_databricks_zerobus--schema_monitor_settings"></a>
 <a id="nestedatt--output_securonix--schema_monitor_settings"></a>
 <a id="nestedatt--output_fortisiem--schema_monitor_settings"></a>
+<a id="nestedatt--output_vast_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_quantum_activescale_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_huawei_cloud_obs_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_open_telekom_cloud_obs_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_cubbit_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_idrive_e2_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_hpe_alletra_storage_mp_x10000_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_qumulo_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_infinidat_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_everpure_flashblade_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_hetzner_object_storage_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_hitachi_content_platform_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_ceph_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_netapp_ontap_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_vultr_object_storage_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_zadara_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_fujitsu_eternus_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_datacore_swarm_s3--schema_monitor_settings"></a>
+<a id="nestedatt--output_xsky_xeos_s3--schema_monitor_settings"></a>
 ### Nested Schema for `output_default.schema_monitor_settings`
 
 Optional:
@@ -5897,6 +7295,7 @@ Optional:
 <a id="nestedatt--output_seagate_lyve_cloud_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_cloudian_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_scality_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_spectra_blackpearl_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_akamai_object_storage_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_alibaba_cloud_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_exoscale_sos_s3--schema_monitor_settings--target_schemas"></a>
@@ -5908,12 +7307,33 @@ Optional:
 <a id="nestedatt--output_tencent_cloud_cos_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_ovhcloud_object_storage_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_scaleway_object_storage_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_netapp_storagegrid_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_digitalocean_spaces_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_ibm_cloud_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_oracle_cloud_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_hitachi_vsp_one_object_s3--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_databricks_zerobus--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_securonix--schema_monitor_settings--target_schemas"></a>
 <a id="nestedatt--output_fortisiem--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_vast_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_quantum_activescale_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_huawei_cloud_obs_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_open_telekom_cloud_obs_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_cubbit_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_idrive_e2_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_hpe_alletra_storage_mp_x10000_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_qumulo_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_infinidat_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_everpure_flashblade_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_hetzner_object_storage_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_hitachi_content_platform_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_ceph_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_netapp_ontap_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_vultr_object_storage_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_zadara_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_fujitsu_eternus_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_datacore_swarm_s3--schema_monitor_settings--target_schemas"></a>
+<a id="nestedatt--output_xsky_xeos_s3--schema_monitor_settings--target_schemas"></a>
 ### Nested Schema for `output_default.schema_monitor_settings.target_schemas`
 
 Optional:
@@ -6228,6 +7648,7 @@ Optional:
 <a id="nestedatt--output_seagate_lyve_cloud_s3--retry_settings"></a>
 <a id="nestedatt--output_cloudian_s3--retry_settings"></a>
 <a id="nestedatt--output_scality_s3--retry_settings"></a>
+<a id="nestedatt--output_spectra_blackpearl_s3--retry_settings"></a>
 <a id="nestedatt--output_akamai_object_storage_s3--retry_settings"></a>
 <a id="nestedatt--output_alibaba_cloud_s3--retry_settings"></a>
 <a id="nestedatt--output_exoscale_sos_s3--retry_settings"></a>
@@ -6239,9 +7660,30 @@ Optional:
 <a id="nestedatt--output_tencent_cloud_cos_s3--retry_settings"></a>
 <a id="nestedatt--output_ovhcloud_object_storage_s3--retry_settings"></a>
 <a id="nestedatt--output_scaleway_object_storage_s3--retry_settings"></a>
+<a id="nestedatt--output_netapp_storagegrid_s3--retry_settings"></a>
 <a id="nestedatt--output_digitalocean_spaces_s3--retry_settings"></a>
 <a id="nestedatt--output_ibm_cloud_s3--retry_settings"></a>
 <a id="nestedatt--output_oracle_cloud_s3--retry_settings"></a>
+<a id="nestedatt--output_hitachi_vsp_one_object_s3--retry_settings"></a>
+<a id="nestedatt--output_vast_s3--retry_settings"></a>
+<a id="nestedatt--output_quantum_activescale_s3--retry_settings"></a>
+<a id="nestedatt--output_huawei_cloud_obs_s3--retry_settings"></a>
+<a id="nestedatt--output_open_telekom_cloud_obs_s3--retry_settings"></a>
+<a id="nestedatt--output_cubbit_s3--retry_settings"></a>
+<a id="nestedatt--output_idrive_e2_s3--retry_settings"></a>
+<a id="nestedatt--output_hpe_alletra_storage_mp_x10000_s3--retry_settings"></a>
+<a id="nestedatt--output_qumulo_s3--retry_settings"></a>
+<a id="nestedatt--output_infinidat_s3--retry_settings"></a>
+<a id="nestedatt--output_everpure_flashblade_s3--retry_settings"></a>
+<a id="nestedatt--output_hetzner_object_storage_s3--retry_settings"></a>
+<a id="nestedatt--output_hitachi_content_platform_s3--retry_settings"></a>
+<a id="nestedatt--output_ceph_s3--retry_settings"></a>
+<a id="nestedatt--output_netapp_ontap_s3--retry_settings"></a>
+<a id="nestedatt--output_vultr_object_storage_s3--retry_settings"></a>
+<a id="nestedatt--output_zadara_s3--retry_settings"></a>
+<a id="nestedatt--output_fujitsu_eternus_s3--retry_settings"></a>
+<a id="nestedatt--output_datacore_swarm_s3--retry_settings"></a>
+<a id="nestedatt--output_xsky_xeos_s3--retry_settings"></a>
 ### Nested Schema for `output_filesystem.retry_settings`
 
 Optional:
@@ -6273,6 +7715,7 @@ Optional:
 <a id="nestedatt--output_seagate_lyve_cloud_s3--orphans"></a>
 <a id="nestedatt--output_cloudian_s3--orphans"></a>
 <a id="nestedatt--output_scality_s3--orphans"></a>
+<a id="nestedatt--output_spectra_blackpearl_s3--orphans"></a>
 <a id="nestedatt--output_akamai_object_storage_s3--orphans"></a>
 <a id="nestedatt--output_alibaba_cloud_s3--orphans"></a>
 <a id="nestedatt--output_exoscale_sos_s3--orphans"></a>
@@ -6284,9 +7727,30 @@ Optional:
 <a id="nestedatt--output_tencent_cloud_cos_s3--orphans"></a>
 <a id="nestedatt--output_ovhcloud_object_storage_s3--orphans"></a>
 <a id="nestedatt--output_scaleway_object_storage_s3--orphans"></a>
+<a id="nestedatt--output_netapp_storagegrid_s3--orphans"></a>
 <a id="nestedatt--output_digitalocean_spaces_s3--orphans"></a>
 <a id="nestedatt--output_ibm_cloud_s3--orphans"></a>
 <a id="nestedatt--output_oracle_cloud_s3--orphans"></a>
+<a id="nestedatt--output_hitachi_vsp_one_object_s3--orphans"></a>
+<a id="nestedatt--output_vast_s3--orphans"></a>
+<a id="nestedatt--output_quantum_activescale_s3--orphans"></a>
+<a id="nestedatt--output_huawei_cloud_obs_s3--orphans"></a>
+<a id="nestedatt--output_open_telekom_cloud_obs_s3--orphans"></a>
+<a id="nestedatt--output_cubbit_s3--orphans"></a>
+<a id="nestedatt--output_idrive_e2_s3--orphans"></a>
+<a id="nestedatt--output_hpe_alletra_storage_mp_x10000_s3--orphans"></a>
+<a id="nestedatt--output_qumulo_s3--orphans"></a>
+<a id="nestedatt--output_infinidat_s3--orphans"></a>
+<a id="nestedatt--output_everpure_flashblade_s3--orphans"></a>
+<a id="nestedatt--output_hetzner_object_storage_s3--orphans"></a>
+<a id="nestedatt--output_hitachi_content_platform_s3--orphans"></a>
+<a id="nestedatt--output_ceph_s3--orphans"></a>
+<a id="nestedatt--output_netapp_ontap_s3--orphans"></a>
+<a id="nestedatt--output_vultr_object_storage_s3--orphans"></a>
+<a id="nestedatt--output_zadara_s3--orphans"></a>
+<a id="nestedatt--output_fujitsu_eternus_s3--orphans"></a>
+<a id="nestedatt--output_datacore_swarm_s3--orphans"></a>
+<a id="nestedatt--output_xsky_xeos_s3--orphans"></a>
 ### Nested Schema for `output_filesystem.orphans`
 
 Optional:
@@ -6321,6 +7785,7 @@ Optional:
 <a id="nestedatt--output_seagate_lyve_cloud_s3--key_value_metadata"></a>
 <a id="nestedatt--output_cloudian_s3--key_value_metadata"></a>
 <a id="nestedatt--output_scality_s3--key_value_metadata"></a>
+<a id="nestedatt--output_spectra_blackpearl_s3--key_value_metadata"></a>
 <a id="nestedatt--output_akamai_object_storage_s3--key_value_metadata"></a>
 <a id="nestedatt--output_alibaba_cloud_s3--key_value_metadata"></a>
 <a id="nestedatt--output_exoscale_sos_s3--key_value_metadata"></a>
@@ -6332,9 +7797,30 @@ Optional:
 <a id="nestedatt--output_tencent_cloud_cos_s3--key_value_metadata"></a>
 <a id="nestedatt--output_ovhcloud_object_storage_s3--key_value_metadata"></a>
 <a id="nestedatt--output_scaleway_object_storage_s3--key_value_metadata"></a>
+<a id="nestedatt--output_netapp_storagegrid_s3--key_value_metadata"></a>
 <a id="nestedatt--output_digitalocean_spaces_s3--key_value_metadata"></a>
 <a id="nestedatt--output_ibm_cloud_s3--key_value_metadata"></a>
 <a id="nestedatt--output_oracle_cloud_s3--key_value_metadata"></a>
+<a id="nestedatt--output_hitachi_vsp_one_object_s3--key_value_metadata"></a>
+<a id="nestedatt--output_vast_s3--key_value_metadata"></a>
+<a id="nestedatt--output_quantum_activescale_s3--key_value_metadata"></a>
+<a id="nestedatt--output_huawei_cloud_obs_s3--key_value_metadata"></a>
+<a id="nestedatt--output_open_telekom_cloud_obs_s3--key_value_metadata"></a>
+<a id="nestedatt--output_cubbit_s3--key_value_metadata"></a>
+<a id="nestedatt--output_idrive_e2_s3--key_value_metadata"></a>
+<a id="nestedatt--output_hpe_alletra_storage_mp_x10000_s3--key_value_metadata"></a>
+<a id="nestedatt--output_qumulo_s3--key_value_metadata"></a>
+<a id="nestedatt--output_infinidat_s3--key_value_metadata"></a>
+<a id="nestedatt--output_everpure_flashblade_s3--key_value_metadata"></a>
+<a id="nestedatt--output_hetzner_object_storage_s3--key_value_metadata"></a>
+<a id="nestedatt--output_hitachi_content_platform_s3--key_value_metadata"></a>
+<a id="nestedatt--output_ceph_s3--key_value_metadata"></a>
+<a id="nestedatt--output_netapp_ontap_s3--key_value_metadata"></a>
+<a id="nestedatt--output_vultr_object_storage_s3--key_value_metadata"></a>
+<a id="nestedatt--output_zadara_s3--key_value_metadata"></a>
+<a id="nestedatt--output_fujitsu_eternus_s3--key_value_metadata"></a>
+<a id="nestedatt--output_datacore_swarm_s3--key_value_metadata"></a>
+<a id="nestedatt--output_xsky_xeos_s3--key_value_metadata"></a>
 ### Nested Schema for `output_filesystem.key_value_metadata`
 
 Optional:

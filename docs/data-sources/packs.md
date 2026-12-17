@@ -33,6 +33,7 @@ data "criblio_packs" "example" {
 
 Read-Only:
 
+- `auth_type` (String) Scheme the <code>secret</code> is presented with: <code>basic</code> for HTTP Basic from a <code>credentials</code> secret, <code>bearer</code> for a bearer token from a <code>text</code> secret. Present whenever <code>secret</code> is.
 - `author` (String) Name or identifier of the Pack author.
 - `collectors` (Number) Number of Collectors (saved jobs) configured within the Pack.
 - `dependencies` (Map of String) Map of Pack dependency identifiers to their version constraints.
@@ -44,6 +45,7 @@ Read-Only:
 - `is_disabled` (Boolean) If <code>true</code>, the Pack is disabled. Otherwise, <code>false</code>.
 - `min_log_stream_version` (String) Minimum version of Cribl Stream required to run this Pack.
 - `outputs` (Number) Number of Destinations configured within the Pack.
+- `secret` (String) Id of the global secret used to authenticate to the Pack's source, as <code>folderId/secretId</code>. Absent when the source needs no authentication, or embeds its own credentials.
 - `settings` (Map of String) Pack-specific settings object. Contents vary by Pack.
 - `source` (String) Source of the Pack — a file path, URL, or Git URL from which the Pack was installed.
 - `spec` (String) Semver range constraint that was applied when the Pack was installed.

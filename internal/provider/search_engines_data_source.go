@@ -111,7 +111,7 @@ func (d *SearchEnginesDataSource) Schema(_ context.Context, _ datasource.SchemaR
 						},
 						"tier_size": schema.StringAttribute{
 							Computed:    true,
-							Description: `Storage and compute [tier size](https://docs.cribl.io/search/engine-setup/#sizes-list) for the lakehouse engine. Configuring sizes <code>3xlarge</code> through <code>10xlarge</code> requires the <code>cribl_operator</code> role. <code>2xlarge-plus</code> additionally requires the <code>feature-search-2xlarge-plus</code> feature flag, and is limited to a single engine node.`,
+							Description: `Storage and compute [tier size](https://docs.cribl.io/search/engine-setup/#sizes-list) for the lakehouse engine. Configuring sizes <code>7xlarge</code> through <code>22xlarge</code> requires the <code>cribl_operator</code> role. <code>2xlarge-plus</code> additionally requires the <code>feature-search-2xlarge-plus</code> feature flag, and is limited to a single engine node.`,
 						},
 					},
 				},

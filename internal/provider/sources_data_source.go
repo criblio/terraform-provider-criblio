@@ -1462,7 +1462,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -1544,6 +1544,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -2416,7 +2420,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -2517,6 +2521,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -3202,7 +3210,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -3282,7 +3290,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"proxy_mode": schema.SingleNestedAttribute{
 									Computed:    true,
-									Description: `Proxy mode settings for Elasticsearch requests.`,
+									Description: `Proxy mode settings for Elasticsearch requests`,
 									Attributes: map[string]schema.Attribute{
 										"enabled": schema.BoolAttribute{
 											Computed:    true,
@@ -3327,6 +3335,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 								"username": schema.StringAttribute{
 									Computed:    true,
@@ -4084,7 +4096,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -4209,6 +4221,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -4414,7 +4430,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -4475,6 +4491,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 								"username": schema.StringAttribute{
 									Computed:    true,
@@ -4702,7 +4722,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -4763,6 +4783,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 								"username": schema.StringAttribute{
 									Computed:    true,
@@ -7765,7 +7789,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -7818,6 +7842,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -8661,7 +8689,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -8714,6 +8742,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -8925,7 +8957,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -9007,6 +9039,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -11461,7 +11497,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -11556,6 +11592,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -11934,7 +11974,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -12079,6 +12119,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -13851,6 +13895,9 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 									Computed:    true,
 									Description: `Maximum number of requests per socket before @{product} instructs the client to close the connection. Default is 0 (unlimited).`,
 								},
+								"capture_headers": schema.BoolAttribute{
+									Computed: true,
+								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
 									Description: `Warning displayed when request-header capture is enabled.`,
@@ -14013,6 +14060,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 								"username": schema.StringAttribute{
 									Computed:    true,
@@ -18906,11 +18957,11 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"enable_proxy_header": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Preserve the client’s original IP address in the __srcIpPort field when connecting through an HTTP proxy that supports the X-Forwarded-For header. This does not apply to TCP-layer Proxy Protocol v1/v2.`,
+									Description: `Preserve the client's original IP address in the __srcIpPort field when connecting through an HTTP proxy that supports the X-Forwarded-For header. This does not apply to TCP-layer Proxy Protocol v1/v2.`,
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture Headers Field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -19064,6 +19115,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"log_fingerprint_mismatch": schema.BoolAttribute{
 									Computed:    true,
 									Description: `Log a warning if the client certificate authority (CA) fingerprint does not match the expected value. A mismatch prevents Cribl from receiving events from the Windows Event Forwarder.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Capture Headers field`,
 								},
 							},
 						},
@@ -20675,7 +20730,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -20788,6 +20843,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -22494,7 +22553,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -22570,6 +22629,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -22825,7 +22888,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -22906,6 +22969,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -23161,7 +23228,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -23233,6 +23300,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -23488,7 +23559,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -23560,6 +23631,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -23815,7 +23890,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -23887,6 +23962,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -24455,7 +24534,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -24508,6 +24587,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -24763,7 +24846,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -24835,6 +24918,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -25086,7 +25173,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -25162,6 +25249,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -27386,7 +27477,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -27443,6 +27534,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -27698,7 +27793,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -27770,6 +27865,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -28025,7 +28124,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -28097,6 +28196,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -28352,7 +28455,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -28424,6 +28527,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -28679,7 +28786,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -28755,6 +28862,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -29010,7 +29121,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -29077,6 +29188,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -29332,7 +29447,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -29404,6 +29519,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -29659,7 +29778,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -29731,6 +29850,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -29986,7 +30109,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -30058,6 +30181,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -30263,7 +30390,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -30347,6 +30474,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -30812,7 +30943,7 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								},
 								"capture_headers": schema.BoolAttribute{
 									Computed:    true,
-									Description: `Add request headers to events, in the __headers field`,
+									Description: `Add request headers to events in the field specified by Capture headers field (defaults to __headers)`,
 								},
 								"capture_headers_warning": schema.StringAttribute{
 									Computed:    true,
@@ -30909,6 +31040,10 @@ func (d *SourcesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest
 								"description": schema.StringAttribute{
 									Computed:    true,
 									Description: `Optional description for this configuration.`,
+								},
+								"capture_headers_field": schema.StringAttribute{
+									Computed:    true,
+									Description: `Event field that receives the captured request headers. Defaults to __headers. Reserved fields such as _raw, _time and __srcIpPort are not allowed. This field is assigned directly on the event and will override any existing field with the same name. Fields not prefixed with __ are included in default serialization (e.g., JSON output) and may contain sensitive header data.`,
 								},
 							},
 						},
@@ -32062,6 +32197,7 @@ func SourcesInputHttpObjectValue(item *InputHttpModel) attr.Value {
 		"metadata":                 item.Metadata,
 		"auth_tokens_ext":          item.AuthTokensExt,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -32198,6 +32334,7 @@ func SourcesInputSplunkHecObjectValue(item *InputSplunkHecModel) attr.Value {
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -32322,6 +32459,7 @@ func SourcesInputElasticObjectValue(item *InputElasticModel) attr.Value {
 		"metadata":                 item.Metadata,
 		"proxy_mode":               item.ProxyMode,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 		"username":                 item.Username,
 		"password":                 item.Password,
 		"credentials_secret":       item.CredentialsSecret,
@@ -32413,6 +32551,7 @@ func SourcesInputGrafanaObjectValue(item *InputGrafanaModel) attr.Value {
 		"loki_auth":                item.LokiAuth,
 		"metadata":                 item.Metadata,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -32451,6 +32590,7 @@ func SourcesInputLokiObjectValue(item *InputLokiModel) attr.Value {
 		"auth_type":                item.AuthType,
 		"metadata":                 item.Metadata,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 		"username":                 item.Username,
 		"password":                 item.Password,
 		"token":                    item.Token,
@@ -32494,6 +32634,7 @@ func SourcesInputPrometheusRwObjectValue(item *InputPrometheusRwModel) attr.Valu
 		"auth_type":                item.AuthType,
 		"metadata":                 item.Metadata,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 		"username":                 item.Username,
 		"password":                 item.Password,
 		"token":                    item.Token,
@@ -32938,6 +33079,7 @@ func SourcesInputFirehoseObjectValue(item *InputFirehoseModel) attr.Value {
 		"ip_denylist_regex":        item.IpDenylistRegex,
 		"metadata":                 item.Metadata,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -33063,6 +33205,7 @@ func SourcesInputCriblHttpObjectValue(item *InputCriblHttpModel) attr.Value {
 		"ip_denylist_regex":        item.IpDenylistRegex,
 		"metadata":                 item.Metadata,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -33105,6 +33248,7 @@ func SourcesInputCriblLakeHttpObjectValue(item *InputCriblLakeHttpModel) attr.Va
 		"metadata":                 item.Metadata,
 		"auth_tokens_ext":          item.AuthTokensExt,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -33398,6 +33542,7 @@ func SourcesInputDatadogAgentObjectValue(item *InputDatadogAgentModel) attr.Valu
 		"metadata":                 item.Metadata,
 		"proxy_mode":               item.ProxyMode,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -33469,6 +33614,7 @@ func SourcesInputHttpRawObjectValue(item *InputHttpRawModel) attr.Value {
 		"access_control_allow_credentials": item.AccessControlAllowCredentials,
 		"access_control_max_age":           item.AccessControlMaxAge,
 		"description":                      item.Description,
+		"capture_headers_field":            item.CaptureHeadersField,
 	})
 }
 
@@ -33745,6 +33891,7 @@ func SourcesInputOpenTelemetryObjectValue(item *InputOpenTelemetryModel) attr.Va
 		"tls":                              item.TLS,
 		"max_active_req":                   item.MaxActiveReq,
 		"max_requests_per_socket":          item.MaxRequestsPerSocket,
+		"capture_headers":                  item.CaptureHeaders,
 		"capture_headers_warning":          item.CaptureHeadersWarning,
 		"request_timeout":                  item.RequestTimeout,
 		"socket_timeout":                   item.SocketTimeout,
@@ -33765,6 +33912,7 @@ func SourcesInputOpenTelemetryObjectValue(item *InputOpenTelemetryModel) attr.Va
 		"max_connection_age_sec":           item.MaxConnectionAgeSec,
 		"max_connection_age_grace_sec":     item.MaxConnectionAgeGraceSec,
 		"description":                      item.Description,
+		"capture_headers_field":            item.CaptureHeadersField,
 		"username":                         item.Username,
 		"password":                         item.Password,
 		"token":                            item.Token,
@@ -34492,6 +34640,7 @@ func SourcesInputWefObjectValue(item *InputWefModel) attr.Value {
 		"metadata":                  item.Metadata,
 		"description":               item.Description,
 		"log_fingerprint_mismatch":  item.LogFingerprintMismatch,
+		"capture_headers_field":     item.CaptureHeadersField,
 	})
 }
 
@@ -34717,6 +34866,7 @@ func SourcesInputWizWebhookObjectValue(item *InputWizWebhookModel) attr.Value {
 		"allowed_methods":          item.AllowedMethods,
 		"auth_tokens_ext":          item.AuthTokensExt,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -35000,6 +35150,7 @@ func SourcesInputZscalerHecObjectValue(item *InputZscalerHecModel) attr.Value {
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"hec_acks":                     item.HecAcks,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35043,6 +35194,7 @@ func SourcesInputCloudflareHecObjectValue(item *InputCloudflareHecModel) attr.Va
 		"breaker_rulesets":             item.BreakerRulesets,
 		"stale_channel_flush_ms":       item.StaleChannelFlushMs,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35084,6 +35236,7 @@ func SourcesInputSysdigHecObjectValue(item *InputSysdigHecModel) attr.Value {
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35125,6 +35278,7 @@ func SourcesInputUpwindHecObjectValue(item *InputUpwindHecModel) attr.Value {
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35166,6 +35320,7 @@ func SourcesInputTrellixHecObjectValue(item *InputTrellixHecModel) attr.Value {
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35239,6 +35394,7 @@ func SourcesInputSailpointHecObjectValue(item *InputSailpointHecModel) attr.Valu
 		"hec_api":                  item.HecAPI,
 		"metadata":                 item.Metadata,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -35280,6 +35436,7 @@ func SourcesInputExtrahopRevealx360ObjectValue(item *InputExtrahopRevealx360Mode
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35321,6 +35478,7 @@ func SourcesInputAquaSecurityHecObjectValue(item *InputAquaSecurityHecModel) att
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35590,6 +35748,7 @@ func SourcesInputAkamaiHecObjectValue(item *InputAkamaiHecModel) attr.Value {
 		"metadata":                 item.Metadata,
 		"hec_acks":                 item.HecAcks,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -35631,6 +35790,7 @@ func SourcesInputPingIDentityPingoneObjectValue(item *InputPingIDentityPingoneMo
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35672,6 +35832,7 @@ func SourcesInputGigamonHecObjectValue(item *InputGigamonHecModel) attr.Value {
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35713,6 +35874,7 @@ func SourcesInputVectraAiHecObjectValue(item *InputVectraAiHecModel) attr.Value 
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35755,6 +35917,7 @@ func SourcesInputF5BigIpObjectValue(item *InputF5BigIpModel) attr.Value {
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35795,6 +35958,7 @@ func SourcesInputBeyondtrustHecObjectValue(item *InputBeyondtrustHecModel) attr.
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35836,6 +36000,7 @@ func SourcesInputHashicorpHcpVaultDedicatedObjectValue(item *InputHashicorpHcpVa
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35877,6 +36042,7 @@ func SourcesInputMimecastHecObjectValue(item *InputMimecastHecModel) attr.Value 
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35918,6 +36084,7 @@ func SourcesInputTrendMicroVisionOneObjectValue(item *InputTrendMicroVisionOneMo
 		"access_control_allow_headers": item.AccessControlAllowHeaders,
 		"emit_token_metrics":           item.EmitTokenMetrics,
 		"description":                  item.Description,
+		"capture_headers_field":        item.CaptureHeadersField,
 	})
 }
 
@@ -35961,6 +36128,7 @@ func SourcesInputZoomWebhookObjectValue(item *InputZoomWebhookModel) attr.Value 
 		"auth_type":                item.AuthType,
 		"text_secret":              item.TextSecret,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
@@ -36030,6 +36198,7 @@ func SourcesInputLitellmObjectValue(item *InputLitellmModel) attr.Value {
 		"metadata":                 item.Metadata,
 		"auth_tokens_ext":          item.AuthTokensExt,
 		"description":              item.Description,
+		"capture_headers_field":    item.CaptureHeadersField,
 	})
 }
 
