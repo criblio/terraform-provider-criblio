@@ -195,6 +195,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4.2.2
 
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.13.5"
+          terraform_wrapper: false
+
       - uses: actions/setup-go@v7.1.0
         with:
           go-version-file: 'go.mod'
@@ -207,6 +212,7 @@ jobs:
 
       - name: Run Remaining Go Tests
         run: |
+          export TF_ACC_TERRAFORM_PATH="$(command -v terraform)"
           go list ./... \
             | grep -Ev '/(tests/acceptance|internal/auth|internal/restclient|tools/import-cli|tools/merge-spec|tools/sync-openapi)($|/)' \
             | xargs go test -v
@@ -215,6 +221,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4.2.2
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.13.5"
+          terraform_wrapper: false
 
       - uses: actions/setup-go@v7.1.0
         with:
@@ -227,7 +238,9 @@ jobs:
         timeout-minutes: 11
 
       - name: Run import-cli Unit Tests
-        run: make unit-test-import-cli
+        run: |
+          export TF_ACC_TERRAFORM_PATH="$(command -v terraform)"
+          make unit-test-import-cli
 
   integration_test_import_cli:
     runs-on: ubuntu-latest

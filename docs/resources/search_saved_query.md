@@ -47,7 +47,7 @@ resource "criblio_search_saved_query" "my_search_saved_query" {
 - `sample_rate` (Number) Sampling rate that is applied to events, between 0 and 1.
 - `schedule` (Attributes) Cron schedule and Notification settings for the saved search when it runs on a schedule. (see [below for nested schema](#nestedatt--schedule))
 - `timezone` (String) IANA timezone for scheduled execution.
-- `user` (String) Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use .
+- `user` (String) Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use the appOwner field.
 
 ### Read-Only
 
@@ -233,7 +233,8 @@ Required:
 
 Optional:
 
-- `type` (String) Value type the field formatter reads.
+- `type` (String) Single value type the field formatter reads. Configure either type or observed_types.
+- `observed_types` (List of String) Value types observed when rows disagree. Configure either type or observed_types.
 
 <a id="nestedatt--chart_config--visualization--legend_config"></a>
 ### Nested Schema for `chart_config.visualization.legend_config`

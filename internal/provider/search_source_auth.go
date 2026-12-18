@@ -35,6 +35,12 @@ func searchSourceAuthTokensToAPI(body map[string]any) error {
 		}
 	}
 	switch body["type"] {
+	case "open_telemetry":
+		for _, item := range tokens {
+			item.(map[string]any)["authType"] = "token"
+		}
+		body["authMethodsExt"] = tokens
+		delete(body, "authTokens")
 	case "cribl_http":
 		for _, item := range tokens {
 			token := item.(map[string]any)
@@ -88,6 +94,20 @@ func validateSearchSourceAuthToken(token map[string]any, protocol string) error 
 // searchSourceAuthTokensFromAPI exposes legacy Raw HTTP strings and extended
 // objects through the existing Terraform list-of-objects attribute.
 func searchSourceAuthTokensFromAPI(body map[string]any) error {
+	if body["type"] == "open_telemetry" {
+		if methods, ok := body["authMethodsExt"].([]any); ok {
+			tokens := make([]any, 0, len(methods))
+			for _, method := range methods {
+				entry, ok := method.(map[string]any)
+				if ok && entry["authType"] == "token" {
+					tokens = append(tokens, entry)
+				}
+			}
+			body["authTokens"] = tokens
+		} else if body["authType"] == "token" {
+			body["authTokens"] = []any{map[string]any{"token": body["token"]}}
+		}
+	}
 	if body["type"] == "http_raw" {
 		legacy, hasLegacy := body["authTokens"].([]any)
 		extended, hasExtended := body["authTokensExt"].([]any)
@@ -343,7 +363,15 @@ func (a SearchSourceAPI) updateWithPreservedAuth(ctx context.Context, model Sear
 	if err := json.Unmarshal(encoded, &body); err != nil {
 		return nil, err
 	}
-	for _, field := range []string{"authTokens", "authTokensExt"} {
+	fields := []string{"authTokens", "authTokensExt"}
+	if model.Type.ValueString() == "open_telemetry" {
+		if _, ok := (*existing)["authMethodsExt"].([]any); ok {
+			fields = []string{"authMethodsExt"}
+		} else {
+			fields = []string{"authType", "token", "textSecret", "username", "password", "credentialsSecret"}
+		}
+	}
+	for _, field := range fields {
 		if tokens, ok := (*existing)[field]; ok {
 			if field == "authTokens" && model.Type.ValueString() == "http_raw" && (*existing)["authTokensExt"] != nil {
 				body[field] = []any{}
@@ -383,7 +411,7 @@ func validatePreservedSearchSourceAuth(value any) error {
 			}
 		}
 	case map[string]any:
-		for _, field := range []string{"token", "tokenSecret"} {
+		for _, field := range []string{"token", "tokenSecret", "password", "credentialsSecret"} {
 			if err := validatePreservedSearchSourceAuth(value[field]); err != nil {
 				return err
 			}

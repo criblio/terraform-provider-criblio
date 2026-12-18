@@ -4026,7 +4026,7 @@ func (d *PackDestinationDataSource) Schema(_ context.Context, _ datasource.Schem
 					},
 					"blob_index_tags": schema.ListNestedAttribute{
 						Computed:    true,
-						Description: `Key-value tags set on each uploaded blob`,
+						Description: `Key-value tags set on each uploaded blob. Setting blob index tags requires additional permissions beyond standard blob read/write access. See Azure documentation for current role and SAS requirements.`,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"key": schema.StringAttribute{
@@ -24360,6 +24360,303 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					},
 				},
 			},
+			"output_spectra_blackpearl_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Spectra BlackPearl bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Spectra BlackPearl bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Spectra BlackPearl Object Gateway S3-compatible endpoint URL (example: https://blackpearl.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
 			"output_akamai_object_storage_s3": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
@@ -27591,6 +27888,315 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					},
 				},
 			},
+			"output_netapp_storagegrid_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination NetApp StorageGRID bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the NetApp StorageGRID bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"storage_class": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage class to select for uploaded objects`,
+					},
+					"server_side_encryption": schema.StringAttribute{
+						Computed:    true,
+						Description: `Server-side encryption to use for uploaded objects`,
+					},
+					"kms_key_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `ID or ARN of the KMS customer-managed key to use for encryption`,
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `NetApp StorageGRID S3-compatible gateway endpoint URL (example: https://s3.storagegrid.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
 			"output_digitalocean_spaces_s3": schema.SingleNestedAttribute{
 				Computed: true,
 				Attributes: map[string]schema.Attribute{
@@ -28243,6 +28849,299 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					"bucket": schema.StringAttribute{
 						Computed:    true,
 						Description: "Name of the destination Oracle Cloud Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_hitachi_vsp_one_object_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Hitachi VSP One Object S3-compatible endpoint URL (example: https://vsp-one-object.example.com)`,
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Hitachi VSP One Object bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Hitachi VSP One Object bucket is located`,
 					},
 					"dest_path": schema.StringAttribute{
 						Computed:    true,
@@ -29227,6 +30126,5601 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					"credentials_secret": schema.StringAttribute{
 						Computed:    true,
 						Description: `Select or create a secret that references your credentials`,
+					},
+				},
+			},
+			"output_vast_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination VAST bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the VAST bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `VAST cluster S3-compatible endpoint URL — the cluster virtual IP or DNS name (example: https://vast-cluster.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_quantum_activescale_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Quantum ActiveScale bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Quantum ActiveScale bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Quantum ActiveScale S3 endpoint URL. Use the cluster virtual IP or DNS name, for example https://activescale.example.com.`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_huawei_cloud_obs_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Huawei Cloud OBS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Huawei Cloud OBS S3-compatible endpoint URL for the region where the bucket is located (example: https://obs.ap-southeast-1.myhuaweicloud.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_open_telekom_cloud_obs_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Open Telekom Cloud OBS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Open Telekom Cloud OBS S3-compatible endpoint URL for the region where the bucket is located (example: https://obs.eu-de.otc.t-systems.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_cubbit_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Cubbit bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Cubbit bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Cubbit S3-compatible endpoint gateway URL assigned to your account (example: https://s3.cubbit.eu)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_idrive_e2_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination IDrive e2 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the IDrive e2 bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `IDrive e2 S3-compatible endpoint URL. Copy the endpoint for your bucket's region from Dashboard → Enabled regions in IDrive e2 (example: https://s3.us-east-1.idrivee2.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_hpe_alletra_storage_mp_x10000_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination HPE Alletra Storage MP X10000 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the HPE Alletra Storage MP X10000 bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `S3-compatible endpoint URL of the X10000 cluster (example: https://s3.cluster-1.example.com). Both HTTP and HTTPS are supported.`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_qumulo_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Qumulo bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `SigV4 signing region for the Qumulo S3 API. Qumulo Core has no region concept, so leave this empty unless your environment requires a specific signing region.`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Qumulo cluster S3 API endpoint URL, served on TCP port 9000 (example: https://qumulo.example.com:9000)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_infinidat_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Infinidat bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Infinidat bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `InfiniBox InfuzeOS S3 endpoint URL — the S3 service virtual IP or DNS name (example: https://infinibox-s3.example.com)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_everpure_flashblade_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Everpure FlashBlade bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Everpure FlashBlade bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `FlashBlade Object Store S3 endpoint — the array data VIP or its DNS name (example: https://flashblade-vip.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_hetzner_object_storage_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Hetzner Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Hetzner Object Storage endpoint URL for the location where the bucket is located (example: https://fsn1.your-objectstorage.com)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_hitachi_content_platform_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Hitachi Content Platform bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Hitachi Content Platform bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Hitachi Content Platform (HCP) S3-compatible endpoint URL (example: https://hcp.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_ceph_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Ceph bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Ceph bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Ceph RADOS Gateway (RGW) S3 endpoint URL for the cluster where the bucket is located (example: https://rgw.example.com)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_netapp_ontap_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination NetApp ONTAP S3 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the NetApp ONTAP S3 bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `ONTAP S3 server endpoint URL — the FQDN or data LIF of the object store server (example: https://ontap-s3.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_vultr_object_storage_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Vultr Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Vultr Object Storage regional S3 endpoint URL, as shown under S3 Credentials in the Vultr Customer Portal (example: https://ewr1.vultrobjects.com)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_zadara_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Zadara bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Zadara bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Zadara Object Storage endpoint, as shown on the Object Storage page of the Zadara management console (example: https://vsa-00000001-cloud-01.zadara.com)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_fujitsu_eternus_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination Fujitsu ETERNUS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the Fujitsu ETERNUS bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `Fujitsu ETERNUS S3 endpoint URL — the appliance hostname for CS8000 COSS or AX/HX ONTAP S3 (example: https://eternus-s3.example.com)`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_datacore_swarm_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination DataCore Swarm bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the DataCore Swarm bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `DataCore Swarm Content Gateway S3 endpoint URL. Use the Swarm storage domain name, not an Amazon S3 regional hostname (example: https://swarm.example.com).`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+					},
+				},
+			},
+			"output_xsky_xeos_s3": schema.SingleNestedAttribute{
+				Computed: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Computed:    true,
+						Description: `Connector type identifier.`,
+					},
+					"pipeline": schema.StringAttribute{
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Computed:    true,
+						Description: "Name of the destination XSKY XEOS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Computed:    true,
+						Description: `Region where the XSKY XEOS bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+					},
+					"stage_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+					},
+					"max_open_files": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+					},
+					"header_line": schema.StringAttribute{
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+					},
+					"on_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Computed:    true,
+						Description: `XSKY XEOS object storage gateway endpoint URL (example: https://xeos.example.com)`,
+					},
+					"object_acl": schema.StringAttribute{
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"server_side_encryption": schema.StringAttribute{
+						Computed:    true,
+						Description: `Server-side encryption to use for uploaded objects`,
+					},
+					"kms_key_id": schema.StringAttribute{
+						Computed:    true,
+						Description: `ID or ARN of the KMS customer-managed key to use for encryption`,
+					},
+					"description": schema.StringAttribute{
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+					},
+					"parquet_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
 					},
 				},
 			},

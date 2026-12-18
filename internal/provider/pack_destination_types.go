@@ -17,342 +17,408 @@ var _ = context.Background
 var _ = jsontypes.NormalizedType{}
 
 type PackDestinationModel struct {
-	Environment                    types.String                         `tfsdk:"environment" json:"environment,omitempty"`
-	GroupID                        types.String                         `tfsdk:"group_id" json:"groupId,omitempty"`
-	ID                             types.String                         `tfsdk:"id" json:"id,omitempty"`
-	Pack                           types.String                         `tfsdk:"pack" json:"pack,omitempty"`
-	Pipeline                       types.String                         `tfsdk:"pipeline" json:"pipeline,omitempty"`
-	Type                           types.String                         `tfsdk:"type" json:"type,omitempty"`
-	OutputDefault                  *OutputDefaultModel                  `tfsdk:"output_default" json:"OutputDefault,omitempty"`
-	OutputWebhook                  *OutputWebhookModel                  `tfsdk:"output_webhook" json:"OutputWebhook,omitempty"`
-	OutputSentinel                 *OutputSentinelModel                 `tfsdk:"output_sentinel" json:"OutputSentinel,omitempty"`
-	OutputDevnull                  *OutputDevnullModel                  `tfsdk:"output_devnull" json:"OutputDevnull,omitempty"`
-	OutputSyslog                   *OutputSyslogModel                   `tfsdk:"output_syslog" json:"OutputSyslog,omitempty"`
-	OutputSplunk                   *OutputSplunkModel                   `tfsdk:"output_splunk" json:"OutputSplunk,omitempty"`
-	OutputSplunkLb                 *OutputSplunkLbModel                 `tfsdk:"output_splunk_lb" json:"OutputSplunkLb,omitempty"`
-	OutputSplunkHec                *OutputSplunkHecModel                `tfsdk:"output_splunk_hec" json:"OutputSplunkHec,omitempty"`
-	OutputWizHec                   *OutputWizHecModel                   `tfsdk:"output_wiz_hec" json:"OutputWizHec,omitempty"`
-	OutputTcpjson                  *OutputTcpjsonModel                  `tfsdk:"output_tcpjson" json:"OutputTcpjson,omitempty"`
-	OutputWavefront                *OutputWavefrontModel                `tfsdk:"output_wavefront" json:"OutputWavefront,omitempty"`
-	OutputSignalfx                 *OutputSignalfxModel                 `tfsdk:"output_signalfx" json:"OutputSignalfx,omitempty"`
-	OutputFilesystem               *OutputFilesystemModel               `tfsdk:"output_filesystem" json:"OutputFilesystem,omitempty"`
-	OutputS3                       *OutputS3Model                       `tfsdk:"output_s3" json:"OutputS3,omitempty"`
-	OutputAzureBlob                *OutputAzureBlobModel                `tfsdk:"output_azure_blob" json:"OutputAzureBlob,omitempty"`
-	OutputAzureDataExplorer        *OutputAzureDataExplorerModel        `tfsdk:"output_azure_data_explorer" json:"OutputAzureDataExplorer,omitempty"`
-	OutputAzureLogs                *OutputAzureLogsModel                `tfsdk:"output_azure_logs" json:"OutputAzureLogs,omitempty"`
-	OutputKinesis                  *OutputKinesisModel                  `tfsdk:"output_kinesis" json:"OutputKinesis,omitempty"`
-	OutputHoneycomb                *OutputHoneycombModel                `tfsdk:"output_honeycomb" json:"OutputHoneycomb,omitempty"`
-	OutputAzureEventhub            *OutputAzureEventhubModel            `tfsdk:"output_azure_eventhub" json:"OutputAzureEventhub,omitempty"`
-	OutputGoogleBigquery           *OutputGoogleBigqueryModel           `tfsdk:"output_google_bigquery" json:"OutputGoogleBigquery,omitempty"`
-	OutputGoogleChronicle          *OutputGoogleChronicleModel          `tfsdk:"output_google_chronicle" json:"OutputGoogleChronicle,omitempty"`
-	OutputGoogleCloudStorage       *OutputGoogleCloudStorageModel       `tfsdk:"output_google_cloud_storage" json:"OutputGoogleCloudStorage,omitempty"`
-	OutputGoogleCloudLogging       *OutputGoogleCloudLoggingModel       `tfsdk:"output_google_cloud_logging" json:"OutputGoogleCloudLogging,omitempty"`
-	OutputGoogleCloudObservability *OutputGoogleCloudObservabilityModel `tfsdk:"output_google_cloud_observability" json:"OutputGoogleCloudObservability,omitempty"`
-	OutputGooglePubsub             *OutputGooglePubsubModel             `tfsdk:"output_google_pubsub" json:"OutputGooglePubsub,omitempty"`
-	OutputExabeam                  *OutputExabeamModel                  `tfsdk:"output_exabeam" json:"OutputExabeam,omitempty"`
-	OutputKafka                    *OutputKafkaModel                    `tfsdk:"output_kafka" json:"OutputKafka,omitempty"`
-	OutputConfluentCloud           *OutputConfluentCloudModel           `tfsdk:"output_confluent_cloud" json:"OutputConfluentCloud,omitempty"`
-	OutputMsk                      *OutputMskModel                      `tfsdk:"output_msk" json:"OutputMsk,omitempty"`
-	OutputElastic                  *OutputElasticModel                  `tfsdk:"output_elastic" json:"OutputElastic,omitempty"`
-	OutputElasticCloud             *OutputElasticCloudModel             `tfsdk:"output_elastic_cloud" json:"OutputElasticCloud,omitempty"`
-	OutputElasticServerless        *OutputElasticServerlessModel        `tfsdk:"output_elastic_serverless" json:"OutputElasticServerless,omitempty"`
-	OutputNewrelic                 *OutputNewrelicModel                 `tfsdk:"output_newrelic" json:"OutputNewrelic,omitempty"`
-	OutputNewrelicEvents           *OutputNewrelicEventsModel           `tfsdk:"output_newrelic_events" json:"OutputNewrelicEvents,omitempty"`
-	OutputInfluxdb                 *OutputInfluxdbModel                 `tfsdk:"output_influxdb" json:"OutputInfluxdb,omitempty"`
-	OutputCloudwatch               *OutputCloudwatchModel               `tfsdk:"output_cloudwatch" json:"OutputCloudwatch,omitempty"`
-	OutputMinio                    *OutputMinioModel                    `tfsdk:"output_minio" json:"OutputMinio,omitempty"`
-	OutputStatsd                   *OutputStatsdModel                   `tfsdk:"output_statsd" json:"OutputStatsd,omitempty"`
-	OutputStatsdExt                *OutputStatsdExtModel                `tfsdk:"output_statsd_ext" json:"OutputStatsdExt,omitempty"`
-	OutputGraphite                 *OutputGraphiteModel                 `tfsdk:"output_graphite" json:"OutputGraphite,omitempty"`
-	OutputRouter                   *OutputRouterModel                   `tfsdk:"output_router" json:"OutputRouter,omitempty"`
-	OutputSns                      *OutputSnsModel                      `tfsdk:"output_sns" json:"OutputSns,omitempty"`
-	OutputSqs                      *OutputSqsModel                      `tfsdk:"output_sqs" json:"OutputSqs,omitempty"`
-	OutputSnmp                     *OutputSnmpModel                     `tfsdk:"output_snmp" json:"OutputSnmp,omitempty"`
-	OutputSumoLogic                *OutputSumoLogicModel                `tfsdk:"output_sumo_logic" json:"OutputSumoLogic,omitempty"`
-	OutputDatadog                  *OutputDatadogModel                  `tfsdk:"output_datadog" json:"OutputDatadog,omitempty"`
-	OutputGrafanaCloud             *OutputGrafanaCloudModel             `tfsdk:"output_grafana_cloud" json:"OutputGrafanaCloud,omitempty"`
-	OutputLoki                     *OutputLokiModel                     `tfsdk:"output_loki" json:"OutputLoki,omitempty"`
-	OutputAmazonManagedPrometheus  *OutputAmazonManagedPrometheusModel  `tfsdk:"output_amazon_managed_prometheus" json:"OutputAmazonManagedPrometheus,omitempty"`
-	OutputPrometheus               *OutputPrometheusModel               `tfsdk:"output_prometheus" json:"OutputPrometheus,omitempty"`
-	OutputRing                     *OutputRingModel                     `tfsdk:"output_ring" json:"OutputRing,omitempty"`
-	OutputOpenTelemetry            *OutputOpenTelemetryModel            `tfsdk:"output_open_telemetry" json:"OutputOpenTelemetry,omitempty"`
-	OutputServiceNow               *OutputServiceNowModel               `tfsdk:"output_service_now" json:"OutputServiceNow,omitempty"`
-	OutputDataset                  *OutputDatasetModel                  `tfsdk:"output_dataset" json:"OutputDataset,omitempty"`
-	OutputCriblTcp                 *OutputCriblTcpModel                 `tfsdk:"output_cribl_tcp" json:"OutputCriblTcp,omitempty"`
-	OutputCriblHttp                *OutputCriblHttpModel                `tfsdk:"output_cribl_http" json:"OutputCriblHttp,omitempty"`
-	OutputCriblSearchEngine        *OutputCriblSearchEngineModel        `tfsdk:"output_cribl_search_engine" json:"OutputCriblSearchEngine,omitempty"`
-	OutputHumioHec                 *OutputHumioHecModel                 `tfsdk:"output_humio_hec" json:"OutputHumioHec,omitempty"`
-	OutputCrowdstrikeNextGenSiem   *OutputCrowdstrikeNextGenSiemModel   `tfsdk:"output_crowdstrike_next_gen_siem" json:"OutputCrowdstrikeNextGenSiem,omitempty"`
-	OutputDlS3                     *OutputDlS3Model                     `tfsdk:"output_dl_s3" json:"OutputDlS3,omitempty"`
-	OutputSecurityLake             *OutputSecurityLakeModel             `tfsdk:"output_security_lake" json:"OutputSecurityLake,omitempty"`
-	OutputCriblLake                *OutputCriblLakeModel                `tfsdk:"output_cribl_lake" json:"OutputCriblLake,omitempty"`
-	OutputDiskSpool                *OutputDiskSpoolModel                `tfsdk:"output_disk_spool" json:"OutputDiskSpool,omitempty"`
-	OutputClickHouse               *OutputClickHouseModel               `tfsdk:"output_click_house" json:"OutputClickHouse,omitempty"`
-	OutputCustomerMetricsStorage   *OutputCustomerMetricsStorageModel   `tfsdk:"output_customer_metrics_storage" json:"OutputCustomerMetricsStorage,omitempty"`
-	OutputLocalSearchStorage       *OutputLocalSearchStorageModel       `tfsdk:"output_local_search_storage" json:"OutputLocalSearchStorage,omitempty"`
-	OutputXsiam                    *OutputXsiamModel                    `tfsdk:"output_xsiam" json:"OutputXsiam,omitempty"`
-	OutputNetflow                  *OutputNetflowModel                  `tfsdk:"output_netflow" json:"OutputNetflow,omitempty"`
-	OutputDynatraceHttp            *OutputDynatraceHttpModel            `tfsdk:"output_dynatrace_http" json:"OutputDynatraceHttp,omitempty"`
-	OutputDynatraceOtlp            *OutputDynatraceOtlpModel            `tfsdk:"output_dynatrace_otlp" json:"OutputDynatraceOtlp,omitempty"`
-	OutputTraversalOtlp            *OutputTraversalOtlpModel            `tfsdk:"output_traversal_otlp" json:"OutputTraversalOtlp,omitempty"`
-	OutputSentinelOneAiSiem        *OutputSentinelOneAiSiemModel        `tfsdk:"output_sentinel_one_ai_siem" json:"OutputSentinelOneAiSiem,omitempty"`
-	OutputChronicle                *OutputChronicleModel                `tfsdk:"output_chronicle" json:"OutputChronicle,omitempty"`
-	OutputDatabricks               *OutputDatabricksModel               `tfsdk:"output_databricks" json:"OutputDatabricks,omitempty"`
-	OutputSnowflakeStreaming       *OutputSnowflakeStreamingModel       `tfsdk:"output_snowflake_streaming" json:"OutputSnowflakeStreaming,omitempty"`
-	OutputMicrosoftFabric          *OutputMicrosoftFabricModel          `tfsdk:"output_microsoft_fabric" json:"OutputMicrosoftFabric,omitempty"`
-	OutputCloudflareR2             *OutputCloudflareR2Model             `tfsdk:"output_cloudflare_r2" json:"OutputCloudflareR2,omitempty"`
-	OutputNutanixObjects           *OutputNutanixObjectsModel           `tfsdk:"output_nutanix_objects" json:"OutputNutanixObjects,omitempty"`
-	OutputBackblazeB2              *OutputBackblazeB2Model              `tfsdk:"output_backblaze_b2" json:"OutputBackblazeB2,omitempty"`
-	OutputStorjS3                  *OutputStorjS3Model                  `tfsdk:"output_storj_s3" json:"OutputStorjS3,omitempty"`
-	OutputAlphasocS3               *OutputAlphasocS3Model               `tfsdk:"output_alphasoc_s3" json:"OutputAlphasocS3,omitempty"`
-	OutputDellS3                   *OutputDellS3Model                   `tfsdk:"output_dell_s3" json:"OutputDellS3,omitempty"`
-	OutputWasabi                   *OutputWasabiModel                   `tfsdk:"output_wasabi" json:"OutputWasabi,omitempty"`
-	OutputSeagateLyveCloudS3       *OutputSeagateLyveCloudS3Model       `tfsdk:"output_seagate_lyve_cloud_s3" json:"OutputSeagateLyveCloudS3,omitempty"`
-	OutputCloudianS3               *OutputCloudianS3Model               `tfsdk:"output_cloudian_s3" json:"OutputCloudianS3,omitempty"`
-	OutputScalityS3                *OutputScalityS3Model                `tfsdk:"output_scality_s3" json:"OutputScalityS3,omitempty"`
-	OutputAkamaiObjectStorageS3    *OutputAkamaiObjectStorageS3Model    `tfsdk:"output_akamai_object_storage_s3" json:"OutputAkamaiObjectStorageS3,omitempty"`
-	OutputAlibabaCloudS3           *OutputAlibabaCloudS3Model           `tfsdk:"output_alibaba_cloud_s3" json:"OutputAlibabaCloudS3,omitempty"`
-	OutputExoscaleSosS3            *OutputExoscaleSosS3Model            `tfsdk:"output_exoscale_sos_s3" json:"OutputExoscaleSosS3,omitempty"`
-	OutputIonosS3ObjectStorage     *OutputIonosS3ObjectStorageModel     `tfsdk:"output_ionos_s3_object_storage" json:"OutputIonosS3ObjectStorage,omitempty"`
-	OutputFastlyObjectStorageS3    *OutputFastlyObjectStorageS3Model    `tfsdk:"output_fastly_object_storage_s3" json:"OutputFastlyObjectStorageS3,omitempty"`
-	OutputImpossibleCloudS3        *OutputImpossibleCloudS3Model        `tfsdk:"output_impossible_cloud_s3" json:"OutputImpossibleCloudS3,omitempty"`
-	OutputDreamobjectsS3           *OutputDreamobjectsS3Model           `tfsdk:"output_dreamobjects_s3" json:"OutputDreamobjectsS3,omitempty"`
-	OutputFilebaseS3               *OutputFilebaseS3Model               `tfsdk:"output_filebase_s3" json:"OutputFilebaseS3,omitempty"`
-	OutputTencentCloudCosS3        *OutputTencentCloudCosS3Model        `tfsdk:"output_tencent_cloud_cos_s3" json:"OutputTencentCloudCosS3,omitempty"`
-	OutputOvhcloudObjectStorageS3  *OutputOvhcloudObjectStorageS3Model  `tfsdk:"output_ovhcloud_object_storage_s3" json:"OutputOvhcloudObjectStorageS3,omitempty"`
-	OutputScalewayObjectStorageS3  *OutputScalewayObjectStorageS3Model  `tfsdk:"output_scaleway_object_storage_s3" json:"OutputScalewayObjectStorageS3,omitempty"`
-	OutputDigitaloceanSpacesS3     *OutputDigitaloceanSpacesS3Model     `tfsdk:"output_digitalocean_spaces_s3" json:"OutputDigitaloceanSpacesS3,omitempty"`
-	OutputIbmCloudS3               *OutputIbmCloudS3Model               `tfsdk:"output_ibm_cloud_s3" json:"OutputIbmCloudS3,omitempty"`
-	OutputOracleCloudS3            *OutputOracleCloudS3Model            `tfsdk:"output_oracle_cloud_s3" json:"OutputOracleCloudS3,omitempty"`
-	OutputDatabricksZerobus        *OutputDatabricksZerobusModel        `tfsdk:"output_databricks_zerobus" json:"OutputDatabricksZerobus,omitempty"`
-	OutputSecuronix                *OutputSecuronixModel                `tfsdk:"output_securonix" json:"OutputSecuronix,omitempty"`
-	OutputFortisiem                *OutputFortisiemModel                `tfsdk:"output_fortisiem" json:"OutputFortisiem,omitempty"`
+	Environment                       types.String                            `tfsdk:"environment" json:"environment,omitempty"`
+	GroupID                           types.String                            `tfsdk:"group_id" json:"groupId,omitempty"`
+	ID                                types.String                            `tfsdk:"id" json:"id,omitempty"`
+	Pack                              types.String                            `tfsdk:"pack" json:"pack,omitempty"`
+	Pipeline                          types.String                            `tfsdk:"pipeline" json:"pipeline,omitempty"`
+	Type                              types.String                            `tfsdk:"type" json:"type,omitempty"`
+	OutputDefault                     *OutputDefaultModel                     `tfsdk:"output_default" json:"OutputDefault,omitempty"`
+	OutputWebhook                     *OutputWebhookModel                     `tfsdk:"output_webhook" json:"OutputWebhook,omitempty"`
+	OutputSentinel                    *OutputSentinelModel                    `tfsdk:"output_sentinel" json:"OutputSentinel,omitempty"`
+	OutputDevnull                     *OutputDevnullModel                     `tfsdk:"output_devnull" json:"OutputDevnull,omitempty"`
+	OutputSyslog                      *OutputSyslogModel                      `tfsdk:"output_syslog" json:"OutputSyslog,omitempty"`
+	OutputSplunk                      *OutputSplunkModel                      `tfsdk:"output_splunk" json:"OutputSplunk,omitempty"`
+	OutputSplunkLb                    *OutputSplunkLbModel                    `tfsdk:"output_splunk_lb" json:"OutputSplunkLb,omitempty"`
+	OutputSplunkHec                   *OutputSplunkHecModel                   `tfsdk:"output_splunk_hec" json:"OutputSplunkHec,omitempty"`
+	OutputWizHec                      *OutputWizHecModel                      `tfsdk:"output_wiz_hec" json:"OutputWizHec,omitempty"`
+	OutputTcpjson                     *OutputTcpjsonModel                     `tfsdk:"output_tcpjson" json:"OutputTcpjson,omitempty"`
+	OutputWavefront                   *OutputWavefrontModel                   `tfsdk:"output_wavefront" json:"OutputWavefront,omitempty"`
+	OutputSignalfx                    *OutputSignalfxModel                    `tfsdk:"output_signalfx" json:"OutputSignalfx,omitempty"`
+	OutputFilesystem                  *OutputFilesystemModel                  `tfsdk:"output_filesystem" json:"OutputFilesystem,omitempty"`
+	OutputS3                          *OutputS3Model                          `tfsdk:"output_s3" json:"OutputS3,omitempty"`
+	OutputAzureBlob                   *OutputAzureBlobModel                   `tfsdk:"output_azure_blob" json:"OutputAzureBlob,omitempty"`
+	OutputAzureDataExplorer           *OutputAzureDataExplorerModel           `tfsdk:"output_azure_data_explorer" json:"OutputAzureDataExplorer,omitempty"`
+	OutputAzureLogs                   *OutputAzureLogsModel                   `tfsdk:"output_azure_logs" json:"OutputAzureLogs,omitempty"`
+	OutputKinesis                     *OutputKinesisModel                     `tfsdk:"output_kinesis" json:"OutputKinesis,omitempty"`
+	OutputHoneycomb                   *OutputHoneycombModel                   `tfsdk:"output_honeycomb" json:"OutputHoneycomb,omitempty"`
+	OutputAzureEventhub               *OutputAzureEventhubModel               `tfsdk:"output_azure_eventhub" json:"OutputAzureEventhub,omitempty"`
+	OutputGoogleBigquery              *OutputGoogleBigqueryModel              `tfsdk:"output_google_bigquery" json:"OutputGoogleBigquery,omitempty"`
+	OutputGoogleChronicle             *OutputGoogleChronicleModel             `tfsdk:"output_google_chronicle" json:"OutputGoogleChronicle,omitempty"`
+	OutputGoogleCloudStorage          *OutputGoogleCloudStorageModel          `tfsdk:"output_google_cloud_storage" json:"OutputGoogleCloudStorage,omitempty"`
+	OutputGoogleCloudLogging          *OutputGoogleCloudLoggingModel          `tfsdk:"output_google_cloud_logging" json:"OutputGoogleCloudLogging,omitempty"`
+	OutputGoogleCloudObservability    *OutputGoogleCloudObservabilityModel    `tfsdk:"output_google_cloud_observability" json:"OutputGoogleCloudObservability,omitempty"`
+	OutputGooglePubsub                *OutputGooglePubsubModel                `tfsdk:"output_google_pubsub" json:"OutputGooglePubsub,omitempty"`
+	OutputExabeam                     *OutputExabeamModel                     `tfsdk:"output_exabeam" json:"OutputExabeam,omitempty"`
+	OutputKafka                       *OutputKafkaModel                       `tfsdk:"output_kafka" json:"OutputKafka,omitempty"`
+	OutputConfluentCloud              *OutputConfluentCloudModel              `tfsdk:"output_confluent_cloud" json:"OutputConfluentCloud,omitempty"`
+	OutputMsk                         *OutputMskModel                         `tfsdk:"output_msk" json:"OutputMsk,omitempty"`
+	OutputElastic                     *OutputElasticModel                     `tfsdk:"output_elastic" json:"OutputElastic,omitempty"`
+	OutputElasticCloud                *OutputElasticCloudModel                `tfsdk:"output_elastic_cloud" json:"OutputElasticCloud,omitempty"`
+	OutputElasticServerless           *OutputElasticServerlessModel           `tfsdk:"output_elastic_serverless" json:"OutputElasticServerless,omitempty"`
+	OutputNewrelic                    *OutputNewrelicModel                    `tfsdk:"output_newrelic" json:"OutputNewrelic,omitempty"`
+	OutputNewrelicEvents              *OutputNewrelicEventsModel              `tfsdk:"output_newrelic_events" json:"OutputNewrelicEvents,omitempty"`
+	OutputInfluxdb                    *OutputInfluxdbModel                    `tfsdk:"output_influxdb" json:"OutputInfluxdb,omitempty"`
+	OutputCloudwatch                  *OutputCloudwatchModel                  `tfsdk:"output_cloudwatch" json:"OutputCloudwatch,omitempty"`
+	OutputMinio                       *OutputMinioModel                       `tfsdk:"output_minio" json:"OutputMinio,omitempty"`
+	OutputStatsd                      *OutputStatsdModel                      `tfsdk:"output_statsd" json:"OutputStatsd,omitempty"`
+	OutputStatsdExt                   *OutputStatsdExtModel                   `tfsdk:"output_statsd_ext" json:"OutputStatsdExt,omitempty"`
+	OutputGraphite                    *OutputGraphiteModel                    `tfsdk:"output_graphite" json:"OutputGraphite,omitempty"`
+	OutputRouter                      *OutputRouterModel                      `tfsdk:"output_router" json:"OutputRouter,omitempty"`
+	OutputSns                         *OutputSnsModel                         `tfsdk:"output_sns" json:"OutputSns,omitempty"`
+	OutputSqs                         *OutputSqsModel                         `tfsdk:"output_sqs" json:"OutputSqs,omitempty"`
+	OutputSnmp                        *OutputSnmpModel                        `tfsdk:"output_snmp" json:"OutputSnmp,omitempty"`
+	OutputSumoLogic                   *OutputSumoLogicModel                   `tfsdk:"output_sumo_logic" json:"OutputSumoLogic,omitempty"`
+	OutputDatadog                     *OutputDatadogModel                     `tfsdk:"output_datadog" json:"OutputDatadog,omitempty"`
+	OutputGrafanaCloud                *OutputGrafanaCloudModel                `tfsdk:"output_grafana_cloud" json:"OutputGrafanaCloud,omitempty"`
+	OutputLoki                        *OutputLokiModel                        `tfsdk:"output_loki" json:"OutputLoki,omitempty"`
+	OutputAmazonManagedPrometheus     *OutputAmazonManagedPrometheusModel     `tfsdk:"output_amazon_managed_prometheus" json:"OutputAmazonManagedPrometheus,omitempty"`
+	OutputPrometheus                  *OutputPrometheusModel                  `tfsdk:"output_prometheus" json:"OutputPrometheus,omitempty"`
+	OutputRing                        *OutputRingModel                        `tfsdk:"output_ring" json:"OutputRing,omitempty"`
+	OutputOpenTelemetry               *OutputOpenTelemetryModel               `tfsdk:"output_open_telemetry" json:"OutputOpenTelemetry,omitempty"`
+	OutputServiceNow                  *OutputServiceNowModel                  `tfsdk:"output_service_now" json:"OutputServiceNow,omitempty"`
+	OutputDataset                     *OutputDatasetModel                     `tfsdk:"output_dataset" json:"OutputDataset,omitempty"`
+	OutputCriblTcp                    *OutputCriblTcpModel                    `tfsdk:"output_cribl_tcp" json:"OutputCriblTcp,omitempty"`
+	OutputCriblHttp                   *OutputCriblHttpModel                   `tfsdk:"output_cribl_http" json:"OutputCriblHttp,omitempty"`
+	OutputCriblSearchEngine           *OutputCriblSearchEngineModel           `tfsdk:"output_cribl_search_engine" json:"OutputCriblSearchEngine,omitempty"`
+	OutputHumioHec                    *OutputHumioHecModel                    `tfsdk:"output_humio_hec" json:"OutputHumioHec,omitempty"`
+	OutputCrowdstrikeNextGenSiem      *OutputCrowdstrikeNextGenSiemModel      `tfsdk:"output_crowdstrike_next_gen_siem" json:"OutputCrowdstrikeNextGenSiem,omitempty"`
+	OutputDlS3                        *OutputDlS3Model                        `tfsdk:"output_dl_s3" json:"OutputDlS3,omitempty"`
+	OutputSecurityLake                *OutputSecurityLakeModel                `tfsdk:"output_security_lake" json:"OutputSecurityLake,omitempty"`
+	OutputCriblLake                   *OutputCriblLakeModel                   `tfsdk:"output_cribl_lake" json:"OutputCriblLake,omitempty"`
+	OutputDiskSpool                   *OutputDiskSpoolModel                   `tfsdk:"output_disk_spool" json:"OutputDiskSpool,omitempty"`
+	OutputClickHouse                  *OutputClickHouseModel                  `tfsdk:"output_click_house" json:"OutputClickHouse,omitempty"`
+	OutputCustomerMetricsStorage      *OutputCustomerMetricsStorageModel      `tfsdk:"output_customer_metrics_storage" json:"OutputCustomerMetricsStorage,omitempty"`
+	OutputLocalSearchStorage          *OutputLocalSearchStorageModel          `tfsdk:"output_local_search_storage" json:"OutputLocalSearchStorage,omitempty"`
+	OutputXsiam                       *OutputXsiamModel                       `tfsdk:"output_xsiam" json:"OutputXsiam,omitempty"`
+	OutputNetflow                     *OutputNetflowModel                     `tfsdk:"output_netflow" json:"OutputNetflow,omitempty"`
+	OutputDynatraceHttp               *OutputDynatraceHttpModel               `tfsdk:"output_dynatrace_http" json:"OutputDynatraceHttp,omitempty"`
+	OutputDynatraceOtlp               *OutputDynatraceOtlpModel               `tfsdk:"output_dynatrace_otlp" json:"OutputDynatraceOtlp,omitempty"`
+	OutputTraversalOtlp               *OutputTraversalOtlpModel               `tfsdk:"output_traversal_otlp" json:"OutputTraversalOtlp,omitempty"`
+	OutputSentinelOneAiSiem           *OutputSentinelOneAiSiemModel           `tfsdk:"output_sentinel_one_ai_siem" json:"OutputSentinelOneAiSiem,omitempty"`
+	OutputChronicle                   *OutputChronicleModel                   `tfsdk:"output_chronicle" json:"OutputChronicle,omitempty"`
+	OutputDatabricks                  *OutputDatabricksModel                  `tfsdk:"output_databricks" json:"OutputDatabricks,omitempty"`
+	OutputSnowflakeStreaming          *OutputSnowflakeStreamingModel          `tfsdk:"output_snowflake_streaming" json:"OutputSnowflakeStreaming,omitempty"`
+	OutputMicrosoftFabric             *OutputMicrosoftFabricModel             `tfsdk:"output_microsoft_fabric" json:"OutputMicrosoftFabric,omitempty"`
+	OutputCloudflareR2                *OutputCloudflareR2Model                `tfsdk:"output_cloudflare_r2" json:"OutputCloudflareR2,omitempty"`
+	OutputNutanixObjects              *OutputNutanixObjectsModel              `tfsdk:"output_nutanix_objects" json:"OutputNutanixObjects,omitempty"`
+	OutputBackblazeB2                 *OutputBackblazeB2Model                 `tfsdk:"output_backblaze_b2" json:"OutputBackblazeB2,omitempty"`
+	OutputStorjS3                     *OutputStorjS3Model                     `tfsdk:"output_storj_s3" json:"OutputStorjS3,omitempty"`
+	OutputAlphasocS3                  *OutputAlphasocS3Model                  `tfsdk:"output_alphasoc_s3" json:"OutputAlphasocS3,omitempty"`
+	OutputDellS3                      *OutputDellS3Model                      `tfsdk:"output_dell_s3" json:"OutputDellS3,omitempty"`
+	OutputWasabi                      *OutputWasabiModel                      `tfsdk:"output_wasabi" json:"OutputWasabi,omitempty"`
+	OutputSeagateLyveCloudS3          *OutputSeagateLyveCloudS3Model          `tfsdk:"output_seagate_lyve_cloud_s3" json:"OutputSeagateLyveCloudS3,omitempty"`
+	OutputCloudianS3                  *OutputCloudianS3Model                  `tfsdk:"output_cloudian_s3" json:"OutputCloudianS3,omitempty"`
+	OutputScalityS3                   *OutputScalityS3Model                   `tfsdk:"output_scality_s3" json:"OutputScalityS3,omitempty"`
+	OutputSpectraBlackpearlS3         *OutputSpectraBlackpearlS3Model         `tfsdk:"output_spectra_blackpearl_s3" json:"OutputSpectraBlackpearlS3,omitempty"`
+	OutputAkamaiObjectStorageS3       *OutputAkamaiObjectStorageS3Model       `tfsdk:"output_akamai_object_storage_s3" json:"OutputAkamaiObjectStorageS3,omitempty"`
+	OutputAlibabaCloudS3              *OutputAlibabaCloudS3Model              `tfsdk:"output_alibaba_cloud_s3" json:"OutputAlibabaCloudS3,omitempty"`
+	OutputExoscaleSosS3               *OutputExoscaleSosS3Model               `tfsdk:"output_exoscale_sos_s3" json:"OutputExoscaleSosS3,omitempty"`
+	OutputIonosS3ObjectStorage        *OutputIonosS3ObjectStorageModel        `tfsdk:"output_ionos_s3_object_storage" json:"OutputIonosS3ObjectStorage,omitempty"`
+	OutputFastlyObjectStorageS3       *OutputFastlyObjectStorageS3Model       `tfsdk:"output_fastly_object_storage_s3" json:"OutputFastlyObjectStorageS3,omitempty"`
+	OutputImpossibleCloudS3           *OutputImpossibleCloudS3Model           `tfsdk:"output_impossible_cloud_s3" json:"OutputImpossibleCloudS3,omitempty"`
+	OutputDreamobjectsS3              *OutputDreamobjectsS3Model              `tfsdk:"output_dreamobjects_s3" json:"OutputDreamobjectsS3,omitempty"`
+	OutputFilebaseS3                  *OutputFilebaseS3Model                  `tfsdk:"output_filebase_s3" json:"OutputFilebaseS3,omitempty"`
+	OutputTencentCloudCosS3           *OutputTencentCloudCosS3Model           `tfsdk:"output_tencent_cloud_cos_s3" json:"OutputTencentCloudCosS3,omitempty"`
+	OutputOvhcloudObjectStorageS3     *OutputOvhcloudObjectStorageS3Model     `tfsdk:"output_ovhcloud_object_storage_s3" json:"OutputOvhcloudObjectStorageS3,omitempty"`
+	OutputScalewayObjectStorageS3     *OutputScalewayObjectStorageS3Model     `tfsdk:"output_scaleway_object_storage_s3" json:"OutputScalewayObjectStorageS3,omitempty"`
+	OutputNetappStoragegridS3         *OutputNetappStoragegridS3Model         `tfsdk:"output_netapp_storagegrid_s3" json:"OutputNetappStoragegridS3,omitempty"`
+	OutputDigitaloceanSpacesS3        *OutputDigitaloceanSpacesS3Model        `tfsdk:"output_digitalocean_spaces_s3" json:"OutputDigitaloceanSpacesS3,omitempty"`
+	OutputIbmCloudS3                  *OutputIbmCloudS3Model                  `tfsdk:"output_ibm_cloud_s3" json:"OutputIbmCloudS3,omitempty"`
+	OutputOracleCloudS3               *OutputOracleCloudS3Model               `tfsdk:"output_oracle_cloud_s3" json:"OutputOracleCloudS3,omitempty"`
+	OutputHitachiVspOneObjectS3       *OutputHitachiVspOneObjectS3Model       `tfsdk:"output_hitachi_vsp_one_object_s3" json:"OutputHitachiVspOneObjectS3,omitempty"`
+	OutputDatabricksZerobus           *OutputDatabricksZerobusModel           `tfsdk:"output_databricks_zerobus" json:"OutputDatabricksZerobus,omitempty"`
+	OutputSecuronix                   *OutputSecuronixModel                   `tfsdk:"output_securonix" json:"OutputSecuronix,omitempty"`
+	OutputFortisiem                   *OutputFortisiemModel                   `tfsdk:"output_fortisiem" json:"OutputFortisiem,omitempty"`
+	OutputVastS3                      *OutputVastS3Model                      `tfsdk:"output_vast_s3" json:"OutputVastS3,omitempty"`
+	OutputQuantumActivescaleS3        *OutputQuantumActivescaleS3Model        `tfsdk:"output_quantum_activescale_s3" json:"OutputQuantumActivescaleS3,omitempty"`
+	OutputHuaweiCloudObsS3            *OutputHuaweiCloudObsS3Model            `tfsdk:"output_huawei_cloud_obs_s3" json:"OutputHuaweiCloudObsS3,omitempty"`
+	OutputOpenTelekomCloudObsS3       *OutputOpenTelekomCloudObsS3Model       `tfsdk:"output_open_telekom_cloud_obs_s3" json:"OutputOpenTelekomCloudObsS3,omitempty"`
+	OutputCubbitS3                    *OutputCubbitS3Model                    `tfsdk:"output_cubbit_s3" json:"OutputCubbitS3,omitempty"`
+	OutputIDriveE2S3                  *OutputIDriveE2S3Model                  `tfsdk:"output_idrive_e2_s3" json:"OutputIdriveE2S3,omitempty"`
+	OutputHpeAlletraStorageMpX10000S3 *OutputHpeAlletraStorageMpX10000S3Model `tfsdk:"output_hpe_alletra_storage_mp_x10000_s3" json:"OutputHpeAlletraStorageMpX10000S3,omitempty"`
+	OutputQumuloS3                    *OutputQumuloS3Model                    `tfsdk:"output_qumulo_s3" json:"OutputQumuloS3,omitempty"`
+	OutputInfinidatS3                 *OutputInfinidatS3Model                 `tfsdk:"output_infinidat_s3" json:"OutputInfinidatS3,omitempty"`
+	OutputEverpureFlashbladeS3        *OutputEverpureFlashbladeS3Model        `tfsdk:"output_everpure_flashblade_s3" json:"OutputEverpureFlashbladeS3,omitempty"`
+	OutputHetznerObjectStorageS3      *OutputHetznerObjectStorageS3Model      `tfsdk:"output_hetzner_object_storage_s3" json:"OutputHetznerObjectStorageS3,omitempty"`
+	OutputHitachiContentPlatformS3    *OutputHitachiContentPlatformS3Model    `tfsdk:"output_hitachi_content_platform_s3" json:"OutputHitachiContentPlatformS3,omitempty"`
+	OutputCephS3                      *OutputCephS3Model                      `tfsdk:"output_ceph_s3" json:"OutputCephS3,omitempty"`
+	OutputNetappOntapS3               *OutputNetappOntapS3Model               `tfsdk:"output_netapp_ontap_s3" json:"OutputNetappOntapS3,omitempty"`
+	OutputVultrObjectStorageS3        *OutputVultrObjectStorageS3Model        `tfsdk:"output_vultr_object_storage_s3" json:"OutputVultrObjectStorageS3,omitempty"`
+	OutputZadaraS3                    *OutputZadaraS3Model                    `tfsdk:"output_zadara_s3" json:"OutputZadaraS3,omitempty"`
+	OutputFujitsuEternusS3            *OutputFujitsuEternusS3Model            `tfsdk:"output_fujitsu_eternus_s3" json:"OutputFujitsuEternusS3,omitempty"`
+	OutputDatacoreSwarmS3             *OutputDatacoreSwarmS3Model             `tfsdk:"output_datacore_swarm_s3" json:"OutputDatacoreSwarmS3,omitempty"`
+	OutputXskyXeosS3                  *OutputXskyXeosS3Model                  `tfsdk:"output_xsky_xeos_s3" json:"OutputXskyXeosS3,omitempty"`
 }
 
 type PackDestinationResourceModel struct {
-	Environment                    types.String                         `tfsdk:"environment" json:"environment,omitempty"`
-	GroupID                        types.String                         `tfsdk:"group_id" json:"groupId,omitempty"`
-	ID                             types.String                         `tfsdk:"id" json:"id,omitempty"`
-	Pack                           types.String                         `tfsdk:"pack" json:"pack,omitempty"`
-	Pipeline                       types.String                         `tfsdk:"pipeline" json:"pipeline,omitempty"`
-	Type                           types.String                         `tfsdk:"type" json:"type,omitempty"`
-	OutputDefault                  *OutputDefaultModel                  `tfsdk:"output_default" json:"OutputDefault,omitempty"`
-	OutputWebhook                  *OutputWebhookModel                  `tfsdk:"output_webhook" json:"OutputWebhook,omitempty"`
-	OutputSentinel                 *OutputSentinelModel                 `tfsdk:"output_sentinel" json:"OutputSentinel,omitempty"`
-	OutputDevnull                  *OutputDevnullModel                  `tfsdk:"output_devnull" json:"OutputDevnull,omitempty"`
-	OutputSyslog                   *OutputSyslogModel                   `tfsdk:"output_syslog" json:"OutputSyslog,omitempty"`
-	OutputSplunk                   *OutputSplunkModel                   `tfsdk:"output_splunk" json:"OutputSplunk,omitempty"`
-	OutputSplunkLb                 *OutputSplunkLbModel                 `tfsdk:"output_splunk_lb" json:"OutputSplunkLb,omitempty"`
-	OutputSplunkHec                *OutputSplunkHecModel                `tfsdk:"output_splunk_hec" json:"OutputSplunkHec,omitempty"`
-	OutputWizHec                   *OutputWizHecModel                   `tfsdk:"output_wiz_hec" json:"OutputWizHec,omitempty"`
-	OutputTcpjson                  *OutputTcpjsonModel                  `tfsdk:"output_tcpjson" json:"OutputTcpjson,omitempty"`
-	OutputWavefront                *OutputWavefrontModel                `tfsdk:"output_wavefront" json:"OutputWavefront,omitempty"`
-	OutputSignalfx                 *OutputSignalfxModel                 `tfsdk:"output_signalfx" json:"OutputSignalfx,omitempty"`
-	OutputFilesystem               *OutputFilesystemModel               `tfsdk:"output_filesystem" json:"OutputFilesystem,omitempty"`
-	OutputS3                       *OutputS3Model                       `tfsdk:"output_s3" json:"OutputS3,omitempty"`
-	OutputAzureBlob                *OutputAzureBlobModel                `tfsdk:"output_azure_blob" json:"OutputAzureBlob,omitempty"`
-	OutputAzureDataExplorer        *OutputAzureDataExplorerModel        `tfsdk:"output_azure_data_explorer" json:"OutputAzureDataExplorer,omitempty"`
-	OutputAzureLogs                *OutputAzureLogsModel                `tfsdk:"output_azure_logs" json:"OutputAzureLogs,omitempty"`
-	OutputKinesis                  *OutputKinesisModel                  `tfsdk:"output_kinesis" json:"OutputKinesis,omitempty"`
-	OutputHoneycomb                *OutputHoneycombModel                `tfsdk:"output_honeycomb" json:"OutputHoneycomb,omitempty"`
-	OutputAzureEventhub            *OutputAzureEventhubModel            `tfsdk:"output_azure_eventhub" json:"OutputAzureEventhub,omitempty"`
-	OutputGoogleBigquery           *OutputGoogleBigqueryModel           `tfsdk:"output_google_bigquery" json:"OutputGoogleBigquery,omitempty"`
-	OutputGoogleChronicle          *OutputGoogleChronicleModel          `tfsdk:"output_google_chronicle" json:"OutputGoogleChronicle,omitempty"`
-	OutputGoogleCloudStorage       *OutputGoogleCloudStorageModel       `tfsdk:"output_google_cloud_storage" json:"OutputGoogleCloudStorage,omitempty"`
-	OutputGoogleCloudLogging       *OutputGoogleCloudLoggingModel       `tfsdk:"output_google_cloud_logging" json:"OutputGoogleCloudLogging,omitempty"`
-	OutputGoogleCloudObservability *OutputGoogleCloudObservabilityModel `tfsdk:"output_google_cloud_observability" json:"OutputGoogleCloudObservability,omitempty"`
-	OutputGooglePubsub             *OutputGooglePubsubModel             `tfsdk:"output_google_pubsub" json:"OutputGooglePubsub,omitempty"`
-	OutputExabeam                  *OutputExabeamModel                  `tfsdk:"output_exabeam" json:"OutputExabeam,omitempty"`
-	OutputKafka                    *OutputKafkaModel                    `tfsdk:"output_kafka" json:"OutputKafka,omitempty"`
-	OutputConfluentCloud           *OutputConfluentCloudModel           `tfsdk:"output_confluent_cloud" json:"OutputConfluentCloud,omitempty"`
-	OutputMsk                      *OutputMskModel                      `tfsdk:"output_msk" json:"OutputMsk,omitempty"`
-	OutputElastic                  *OutputElasticModel                  `tfsdk:"output_elastic" json:"OutputElastic,omitempty"`
-	OutputElasticCloud             *OutputElasticCloudModel             `tfsdk:"output_elastic_cloud" json:"OutputElasticCloud,omitempty"`
-	OutputElasticServerless        *OutputElasticServerlessModel        `tfsdk:"output_elastic_serverless" json:"OutputElasticServerless,omitempty"`
-	OutputNewrelic                 *OutputNewrelicModel                 `tfsdk:"output_newrelic" json:"OutputNewrelic,omitempty"`
-	OutputNewrelicEvents           *OutputNewrelicEventsModel           `tfsdk:"output_newrelic_events" json:"OutputNewrelicEvents,omitempty"`
-	OutputInfluxdb                 *OutputInfluxdbModel                 `tfsdk:"output_influxdb" json:"OutputInfluxdb,omitempty"`
-	OutputCloudwatch               *OutputCloudwatchModel               `tfsdk:"output_cloudwatch" json:"OutputCloudwatch,omitempty"`
-	OutputMinio                    *OutputMinioModel                    `tfsdk:"output_minio" json:"OutputMinio,omitempty"`
-	OutputStatsd                   *OutputStatsdModel                   `tfsdk:"output_statsd" json:"OutputStatsd,omitempty"`
-	OutputStatsdExt                *OutputStatsdExtModel                `tfsdk:"output_statsd_ext" json:"OutputStatsdExt,omitempty"`
-	OutputGraphite                 *OutputGraphiteModel                 `tfsdk:"output_graphite" json:"OutputGraphite,omitempty"`
-	OutputRouter                   *OutputRouterModel                   `tfsdk:"output_router" json:"OutputRouter,omitempty"`
-	OutputSns                      *OutputSnsModel                      `tfsdk:"output_sns" json:"OutputSns,omitempty"`
-	OutputSqs                      *OutputSqsModel                      `tfsdk:"output_sqs" json:"OutputSqs,omitempty"`
-	OutputSnmp                     *OutputSnmpModel                     `tfsdk:"output_snmp" json:"OutputSnmp,omitempty"`
-	OutputSumoLogic                *OutputSumoLogicModel                `tfsdk:"output_sumo_logic" json:"OutputSumoLogic,omitempty"`
-	OutputDatadog                  *OutputDatadogModel                  `tfsdk:"output_datadog" json:"OutputDatadog,omitempty"`
-	OutputGrafanaCloud             *OutputGrafanaCloudModel             `tfsdk:"output_grafana_cloud" json:"OutputGrafanaCloud,omitempty"`
-	OutputLoki                     *OutputLokiModel                     `tfsdk:"output_loki" json:"OutputLoki,omitempty"`
-	OutputAmazonManagedPrometheus  *OutputAmazonManagedPrometheusModel  `tfsdk:"output_amazon_managed_prometheus" json:"OutputAmazonManagedPrometheus,omitempty"`
-	OutputPrometheus               *OutputPrometheusModel               `tfsdk:"output_prometheus" json:"OutputPrometheus,omitempty"`
-	OutputRing                     *OutputRingModel                     `tfsdk:"output_ring" json:"OutputRing,omitempty"`
-	OutputOpenTelemetry            *OutputOpenTelemetryModel            `tfsdk:"output_open_telemetry" json:"OutputOpenTelemetry,omitempty"`
-	OutputServiceNow               *OutputServiceNowModel               `tfsdk:"output_service_now" json:"OutputServiceNow,omitempty"`
-	OutputDataset                  *OutputDatasetModel                  `tfsdk:"output_dataset" json:"OutputDataset,omitempty"`
-	OutputCriblTcp                 *OutputCriblTcpModel                 `tfsdk:"output_cribl_tcp" json:"OutputCriblTcp,omitempty"`
-	OutputCriblHttp                *OutputCriblHttpModel                `tfsdk:"output_cribl_http" json:"OutputCriblHttp,omitempty"`
-	OutputCriblSearchEngine        *OutputCriblSearchEngineModel        `tfsdk:"output_cribl_search_engine" json:"OutputCriblSearchEngine,omitempty"`
-	OutputHumioHec                 *OutputHumioHecModel                 `tfsdk:"output_humio_hec" json:"OutputHumioHec,omitempty"`
-	OutputCrowdstrikeNextGenSiem   *OutputCrowdstrikeNextGenSiemModel   `tfsdk:"output_crowdstrike_next_gen_siem" json:"OutputCrowdstrikeNextGenSiem,omitempty"`
-	OutputDlS3                     *OutputDlS3Model                     `tfsdk:"output_dl_s3" json:"OutputDlS3,omitempty"`
-	OutputSecurityLake             *OutputSecurityLakeModel             `tfsdk:"output_security_lake" json:"OutputSecurityLake,omitempty"`
-	OutputCriblLake                *OutputCriblLakeModel                `tfsdk:"output_cribl_lake" json:"OutputCriblLake,omitempty"`
-	OutputDiskSpool                *OutputDiskSpoolModel                `tfsdk:"output_disk_spool" json:"OutputDiskSpool,omitempty"`
-	OutputClickHouse               *OutputClickHouseModel               `tfsdk:"output_click_house" json:"OutputClickHouse,omitempty"`
-	OutputCustomerMetricsStorage   *OutputCustomerMetricsStorageModel   `tfsdk:"output_customer_metrics_storage" json:"OutputCustomerMetricsStorage,omitempty"`
-	OutputLocalSearchStorage       *OutputLocalSearchStorageModel       `tfsdk:"output_local_search_storage" json:"OutputLocalSearchStorage,omitempty"`
-	OutputXsiam                    *OutputXsiamModel                    `tfsdk:"output_xsiam" json:"OutputXsiam,omitempty"`
-	OutputNetflow                  *OutputNetflowModel                  `tfsdk:"output_netflow" json:"OutputNetflow,omitempty"`
-	OutputDynatraceHttp            *OutputDynatraceHttpModel            `tfsdk:"output_dynatrace_http" json:"OutputDynatraceHttp,omitempty"`
-	OutputDynatraceOtlp            *OutputDynatraceOtlpModel            `tfsdk:"output_dynatrace_otlp" json:"OutputDynatraceOtlp,omitempty"`
-	OutputTraversalOtlp            *OutputTraversalOtlpModel            `tfsdk:"output_traversal_otlp" json:"OutputTraversalOtlp,omitempty"`
-	OutputSentinelOneAiSiem        *OutputSentinelOneAiSiemModel        `tfsdk:"output_sentinel_one_ai_siem" json:"OutputSentinelOneAiSiem,omitempty"`
-	OutputChronicle                *OutputChronicleModel                `tfsdk:"output_chronicle" json:"OutputChronicle,omitempty"`
-	OutputDatabricks               *OutputDatabricksModel               `tfsdk:"output_databricks" json:"OutputDatabricks,omitempty"`
-	OutputSnowflakeStreaming       *OutputSnowflakeStreamingModel       `tfsdk:"output_snowflake_streaming" json:"OutputSnowflakeStreaming,omitempty"`
-	OutputMicrosoftFabric          *OutputMicrosoftFabricModel          `tfsdk:"output_microsoft_fabric" json:"OutputMicrosoftFabric,omitempty"`
-	OutputCloudflareR2             *OutputCloudflareR2Model             `tfsdk:"output_cloudflare_r2" json:"OutputCloudflareR2,omitempty"`
-	OutputNutanixObjects           *OutputNutanixObjectsModel           `tfsdk:"output_nutanix_objects" json:"OutputNutanixObjects,omitempty"`
-	OutputBackblazeB2              *OutputBackblazeB2Model              `tfsdk:"output_backblaze_b2" json:"OutputBackblazeB2,omitempty"`
-	OutputStorjS3                  *OutputStorjS3Model                  `tfsdk:"output_storj_s3" json:"OutputStorjS3,omitempty"`
-	OutputAlphasocS3               *OutputAlphasocS3Model               `tfsdk:"output_alphasoc_s3" json:"OutputAlphasocS3,omitempty"`
-	OutputDellS3                   *OutputDellS3Model                   `tfsdk:"output_dell_s3" json:"OutputDellS3,omitempty"`
-	OutputWasabi                   *OutputWasabiModel                   `tfsdk:"output_wasabi" json:"OutputWasabi,omitempty"`
-	OutputSeagateLyveCloudS3       *OutputSeagateLyveCloudS3Model       `tfsdk:"output_seagate_lyve_cloud_s3" json:"OutputSeagateLyveCloudS3,omitempty"`
-	OutputCloudianS3               *OutputCloudianS3Model               `tfsdk:"output_cloudian_s3" json:"OutputCloudianS3,omitempty"`
-	OutputScalityS3                *OutputScalityS3Model                `tfsdk:"output_scality_s3" json:"OutputScalityS3,omitempty"`
-	OutputAkamaiObjectStorageS3    *OutputAkamaiObjectStorageS3Model    `tfsdk:"output_akamai_object_storage_s3" json:"OutputAkamaiObjectStorageS3,omitempty"`
-	OutputAlibabaCloudS3           *OutputAlibabaCloudS3Model           `tfsdk:"output_alibaba_cloud_s3" json:"OutputAlibabaCloudS3,omitempty"`
-	OutputExoscaleSosS3            *OutputExoscaleSosS3Model            `tfsdk:"output_exoscale_sos_s3" json:"OutputExoscaleSosS3,omitempty"`
-	OutputIonosS3ObjectStorage     *OutputIonosS3ObjectStorageModel     `tfsdk:"output_ionos_s3_object_storage" json:"OutputIonosS3ObjectStorage,omitempty"`
-	OutputFastlyObjectStorageS3    *OutputFastlyObjectStorageS3Model    `tfsdk:"output_fastly_object_storage_s3" json:"OutputFastlyObjectStorageS3,omitempty"`
-	OutputImpossibleCloudS3        *OutputImpossibleCloudS3Model        `tfsdk:"output_impossible_cloud_s3" json:"OutputImpossibleCloudS3,omitempty"`
-	OutputDreamobjectsS3           *OutputDreamobjectsS3Model           `tfsdk:"output_dreamobjects_s3" json:"OutputDreamobjectsS3,omitempty"`
-	OutputFilebaseS3               *OutputFilebaseS3Model               `tfsdk:"output_filebase_s3" json:"OutputFilebaseS3,omitempty"`
-	OutputTencentCloudCosS3        *OutputTencentCloudCosS3Model        `tfsdk:"output_tencent_cloud_cos_s3" json:"OutputTencentCloudCosS3,omitempty"`
-	OutputOvhcloudObjectStorageS3  *OutputOvhcloudObjectStorageS3Model  `tfsdk:"output_ovhcloud_object_storage_s3" json:"OutputOvhcloudObjectStorageS3,omitempty"`
-	OutputScalewayObjectStorageS3  *OutputScalewayObjectStorageS3Model  `tfsdk:"output_scaleway_object_storage_s3" json:"OutputScalewayObjectStorageS3,omitempty"`
-	OutputDigitaloceanSpacesS3     *OutputDigitaloceanSpacesS3Model     `tfsdk:"output_digitalocean_spaces_s3" json:"OutputDigitaloceanSpacesS3,omitempty"`
-	OutputIbmCloudS3               *OutputIbmCloudS3Model               `tfsdk:"output_ibm_cloud_s3" json:"OutputIbmCloudS3,omitempty"`
-	OutputOracleCloudS3            *OutputOracleCloudS3Model            `tfsdk:"output_oracle_cloud_s3" json:"OutputOracleCloudS3,omitempty"`
-	OutputDatabricksZerobus        *OutputDatabricksZerobusModel        `tfsdk:"output_databricks_zerobus" json:"OutputDatabricksZerobus,omitempty"`
-	OutputSecuronix                *OutputSecuronixModel                `tfsdk:"output_securonix" json:"OutputSecuronix,omitempty"`
-	OutputFortisiem                *OutputFortisiemModel                `tfsdk:"output_fortisiem" json:"OutputFortisiem,omitempty"`
+	Environment                       types.String                            `tfsdk:"environment" json:"environment,omitempty"`
+	GroupID                           types.String                            `tfsdk:"group_id" json:"groupId,omitempty"`
+	ID                                types.String                            `tfsdk:"id" json:"id,omitempty"`
+	Pack                              types.String                            `tfsdk:"pack" json:"pack,omitempty"`
+	Pipeline                          types.String                            `tfsdk:"pipeline" json:"pipeline,omitempty"`
+	Type                              types.String                            `tfsdk:"type" json:"type,omitempty"`
+	OutputDefault                     *OutputDefaultModel                     `tfsdk:"output_default" json:"OutputDefault,omitempty"`
+	OutputWebhook                     *OutputWebhookModel                     `tfsdk:"output_webhook" json:"OutputWebhook,omitempty"`
+	OutputSentinel                    *OutputSentinelModel                    `tfsdk:"output_sentinel" json:"OutputSentinel,omitempty"`
+	OutputDevnull                     *OutputDevnullModel                     `tfsdk:"output_devnull" json:"OutputDevnull,omitempty"`
+	OutputSyslog                      *OutputSyslogModel                      `tfsdk:"output_syslog" json:"OutputSyslog,omitempty"`
+	OutputSplunk                      *OutputSplunkModel                      `tfsdk:"output_splunk" json:"OutputSplunk,omitempty"`
+	OutputSplunkLb                    *OutputSplunkLbModel                    `tfsdk:"output_splunk_lb" json:"OutputSplunkLb,omitempty"`
+	OutputSplunkHec                   *OutputSplunkHecModel                   `tfsdk:"output_splunk_hec" json:"OutputSplunkHec,omitempty"`
+	OutputWizHec                      *OutputWizHecModel                      `tfsdk:"output_wiz_hec" json:"OutputWizHec,omitempty"`
+	OutputTcpjson                     *OutputTcpjsonModel                     `tfsdk:"output_tcpjson" json:"OutputTcpjson,omitempty"`
+	OutputWavefront                   *OutputWavefrontModel                   `tfsdk:"output_wavefront" json:"OutputWavefront,omitempty"`
+	OutputSignalfx                    *OutputSignalfxModel                    `tfsdk:"output_signalfx" json:"OutputSignalfx,omitempty"`
+	OutputFilesystem                  *OutputFilesystemModel                  `tfsdk:"output_filesystem" json:"OutputFilesystem,omitempty"`
+	OutputS3                          *OutputS3Model                          `tfsdk:"output_s3" json:"OutputS3,omitempty"`
+	OutputAzureBlob                   *OutputAzureBlobModel                   `tfsdk:"output_azure_blob" json:"OutputAzureBlob,omitempty"`
+	OutputAzureDataExplorer           *OutputAzureDataExplorerModel           `tfsdk:"output_azure_data_explorer" json:"OutputAzureDataExplorer,omitempty"`
+	OutputAzureLogs                   *OutputAzureLogsModel                   `tfsdk:"output_azure_logs" json:"OutputAzureLogs,omitempty"`
+	OutputKinesis                     *OutputKinesisModel                     `tfsdk:"output_kinesis" json:"OutputKinesis,omitempty"`
+	OutputHoneycomb                   *OutputHoneycombModel                   `tfsdk:"output_honeycomb" json:"OutputHoneycomb,omitempty"`
+	OutputAzureEventhub               *OutputAzureEventhubModel               `tfsdk:"output_azure_eventhub" json:"OutputAzureEventhub,omitempty"`
+	OutputGoogleBigquery              *OutputGoogleBigqueryModel              `tfsdk:"output_google_bigquery" json:"OutputGoogleBigquery,omitempty"`
+	OutputGoogleChronicle             *OutputGoogleChronicleModel             `tfsdk:"output_google_chronicle" json:"OutputGoogleChronicle,omitempty"`
+	OutputGoogleCloudStorage          *OutputGoogleCloudStorageModel          `tfsdk:"output_google_cloud_storage" json:"OutputGoogleCloudStorage,omitempty"`
+	OutputGoogleCloudLogging          *OutputGoogleCloudLoggingModel          `tfsdk:"output_google_cloud_logging" json:"OutputGoogleCloudLogging,omitempty"`
+	OutputGoogleCloudObservability    *OutputGoogleCloudObservabilityModel    `tfsdk:"output_google_cloud_observability" json:"OutputGoogleCloudObservability,omitempty"`
+	OutputGooglePubsub                *OutputGooglePubsubModel                `tfsdk:"output_google_pubsub" json:"OutputGooglePubsub,omitempty"`
+	OutputExabeam                     *OutputExabeamModel                     `tfsdk:"output_exabeam" json:"OutputExabeam,omitempty"`
+	OutputKafka                       *OutputKafkaModel                       `tfsdk:"output_kafka" json:"OutputKafka,omitempty"`
+	OutputConfluentCloud              *OutputConfluentCloudModel              `tfsdk:"output_confluent_cloud" json:"OutputConfluentCloud,omitempty"`
+	OutputMsk                         *OutputMskModel                         `tfsdk:"output_msk" json:"OutputMsk,omitempty"`
+	OutputElastic                     *OutputElasticModel                     `tfsdk:"output_elastic" json:"OutputElastic,omitempty"`
+	OutputElasticCloud                *OutputElasticCloudModel                `tfsdk:"output_elastic_cloud" json:"OutputElasticCloud,omitempty"`
+	OutputElasticServerless           *OutputElasticServerlessModel           `tfsdk:"output_elastic_serverless" json:"OutputElasticServerless,omitempty"`
+	OutputNewrelic                    *OutputNewrelicModel                    `tfsdk:"output_newrelic" json:"OutputNewrelic,omitempty"`
+	OutputNewrelicEvents              *OutputNewrelicEventsModel              `tfsdk:"output_newrelic_events" json:"OutputNewrelicEvents,omitempty"`
+	OutputInfluxdb                    *OutputInfluxdbModel                    `tfsdk:"output_influxdb" json:"OutputInfluxdb,omitempty"`
+	OutputCloudwatch                  *OutputCloudwatchModel                  `tfsdk:"output_cloudwatch" json:"OutputCloudwatch,omitempty"`
+	OutputMinio                       *OutputMinioModel                       `tfsdk:"output_minio" json:"OutputMinio,omitempty"`
+	OutputStatsd                      *OutputStatsdModel                      `tfsdk:"output_statsd" json:"OutputStatsd,omitempty"`
+	OutputStatsdExt                   *OutputStatsdExtModel                   `tfsdk:"output_statsd_ext" json:"OutputStatsdExt,omitempty"`
+	OutputGraphite                    *OutputGraphiteModel                    `tfsdk:"output_graphite" json:"OutputGraphite,omitempty"`
+	OutputRouter                      *OutputRouterModel                      `tfsdk:"output_router" json:"OutputRouter,omitempty"`
+	OutputSns                         *OutputSnsModel                         `tfsdk:"output_sns" json:"OutputSns,omitempty"`
+	OutputSqs                         *OutputSqsModel                         `tfsdk:"output_sqs" json:"OutputSqs,omitempty"`
+	OutputSnmp                        *OutputSnmpModel                        `tfsdk:"output_snmp" json:"OutputSnmp,omitempty"`
+	OutputSumoLogic                   *OutputSumoLogicModel                   `tfsdk:"output_sumo_logic" json:"OutputSumoLogic,omitempty"`
+	OutputDatadog                     *OutputDatadogModel                     `tfsdk:"output_datadog" json:"OutputDatadog,omitempty"`
+	OutputGrafanaCloud                *OutputGrafanaCloudModel                `tfsdk:"output_grafana_cloud" json:"OutputGrafanaCloud,omitempty"`
+	OutputLoki                        *OutputLokiModel                        `tfsdk:"output_loki" json:"OutputLoki,omitempty"`
+	OutputAmazonManagedPrometheus     *OutputAmazonManagedPrometheusModel     `tfsdk:"output_amazon_managed_prometheus" json:"OutputAmazonManagedPrometheus,omitempty"`
+	OutputPrometheus                  *OutputPrometheusModel                  `tfsdk:"output_prometheus" json:"OutputPrometheus,omitempty"`
+	OutputRing                        *OutputRingModel                        `tfsdk:"output_ring" json:"OutputRing,omitempty"`
+	OutputOpenTelemetry               *OutputOpenTelemetryModel               `tfsdk:"output_open_telemetry" json:"OutputOpenTelemetry,omitempty"`
+	OutputServiceNow                  *OutputServiceNowModel                  `tfsdk:"output_service_now" json:"OutputServiceNow,omitempty"`
+	OutputDataset                     *OutputDatasetModel                     `tfsdk:"output_dataset" json:"OutputDataset,omitempty"`
+	OutputCriblTcp                    *OutputCriblTcpModel                    `tfsdk:"output_cribl_tcp" json:"OutputCriblTcp,omitempty"`
+	OutputCriblHttp                   *OutputCriblHttpModel                   `tfsdk:"output_cribl_http" json:"OutputCriblHttp,omitempty"`
+	OutputCriblSearchEngine           *OutputCriblSearchEngineModel           `tfsdk:"output_cribl_search_engine" json:"OutputCriblSearchEngine,omitempty"`
+	OutputHumioHec                    *OutputHumioHecModel                    `tfsdk:"output_humio_hec" json:"OutputHumioHec,omitempty"`
+	OutputCrowdstrikeNextGenSiem      *OutputCrowdstrikeNextGenSiemModel      `tfsdk:"output_crowdstrike_next_gen_siem" json:"OutputCrowdstrikeNextGenSiem,omitempty"`
+	OutputDlS3                        *OutputDlS3Model                        `tfsdk:"output_dl_s3" json:"OutputDlS3,omitempty"`
+	OutputSecurityLake                *OutputSecurityLakeModel                `tfsdk:"output_security_lake" json:"OutputSecurityLake,omitempty"`
+	OutputCriblLake                   *OutputCriblLakeModel                   `tfsdk:"output_cribl_lake" json:"OutputCriblLake,omitempty"`
+	OutputDiskSpool                   *OutputDiskSpoolModel                   `tfsdk:"output_disk_spool" json:"OutputDiskSpool,omitempty"`
+	OutputClickHouse                  *OutputClickHouseModel                  `tfsdk:"output_click_house" json:"OutputClickHouse,omitempty"`
+	OutputCustomerMetricsStorage      *OutputCustomerMetricsStorageModel      `tfsdk:"output_customer_metrics_storage" json:"OutputCustomerMetricsStorage,omitempty"`
+	OutputLocalSearchStorage          *OutputLocalSearchStorageModel          `tfsdk:"output_local_search_storage" json:"OutputLocalSearchStorage,omitempty"`
+	OutputXsiam                       *OutputXsiamModel                       `tfsdk:"output_xsiam" json:"OutputXsiam,omitempty"`
+	OutputNetflow                     *OutputNetflowModel                     `tfsdk:"output_netflow" json:"OutputNetflow,omitempty"`
+	OutputDynatraceHttp               *OutputDynatraceHttpModel               `tfsdk:"output_dynatrace_http" json:"OutputDynatraceHttp,omitempty"`
+	OutputDynatraceOtlp               *OutputDynatraceOtlpModel               `tfsdk:"output_dynatrace_otlp" json:"OutputDynatraceOtlp,omitempty"`
+	OutputTraversalOtlp               *OutputTraversalOtlpModel               `tfsdk:"output_traversal_otlp" json:"OutputTraversalOtlp,omitempty"`
+	OutputSentinelOneAiSiem           *OutputSentinelOneAiSiemModel           `tfsdk:"output_sentinel_one_ai_siem" json:"OutputSentinelOneAiSiem,omitempty"`
+	OutputChronicle                   *OutputChronicleModel                   `tfsdk:"output_chronicle" json:"OutputChronicle,omitempty"`
+	OutputDatabricks                  *OutputDatabricksModel                  `tfsdk:"output_databricks" json:"OutputDatabricks,omitempty"`
+	OutputSnowflakeStreaming          *OutputSnowflakeStreamingModel          `tfsdk:"output_snowflake_streaming" json:"OutputSnowflakeStreaming,omitempty"`
+	OutputMicrosoftFabric             *OutputMicrosoftFabricModel             `tfsdk:"output_microsoft_fabric" json:"OutputMicrosoftFabric,omitempty"`
+	OutputCloudflareR2                *OutputCloudflareR2Model                `tfsdk:"output_cloudflare_r2" json:"OutputCloudflareR2,omitempty"`
+	OutputNutanixObjects              *OutputNutanixObjectsModel              `tfsdk:"output_nutanix_objects" json:"OutputNutanixObjects,omitempty"`
+	OutputBackblazeB2                 *OutputBackblazeB2Model                 `tfsdk:"output_backblaze_b2" json:"OutputBackblazeB2,omitempty"`
+	OutputStorjS3                     *OutputStorjS3Model                     `tfsdk:"output_storj_s3" json:"OutputStorjS3,omitempty"`
+	OutputAlphasocS3                  *OutputAlphasocS3Model                  `tfsdk:"output_alphasoc_s3" json:"OutputAlphasocS3,omitempty"`
+	OutputDellS3                      *OutputDellS3Model                      `tfsdk:"output_dell_s3" json:"OutputDellS3,omitempty"`
+	OutputWasabi                      *OutputWasabiModel                      `tfsdk:"output_wasabi" json:"OutputWasabi,omitempty"`
+	OutputSeagateLyveCloudS3          *OutputSeagateLyveCloudS3Model          `tfsdk:"output_seagate_lyve_cloud_s3" json:"OutputSeagateLyveCloudS3,omitempty"`
+	OutputCloudianS3                  *OutputCloudianS3Model                  `tfsdk:"output_cloudian_s3" json:"OutputCloudianS3,omitempty"`
+	OutputScalityS3                   *OutputScalityS3Model                   `tfsdk:"output_scality_s3" json:"OutputScalityS3,omitempty"`
+	OutputSpectraBlackpearlS3         *OutputSpectraBlackpearlS3Model         `tfsdk:"output_spectra_blackpearl_s3" json:"OutputSpectraBlackpearlS3,omitempty"`
+	OutputAkamaiObjectStorageS3       *OutputAkamaiObjectStorageS3Model       `tfsdk:"output_akamai_object_storage_s3" json:"OutputAkamaiObjectStorageS3,omitempty"`
+	OutputAlibabaCloudS3              *OutputAlibabaCloudS3Model              `tfsdk:"output_alibaba_cloud_s3" json:"OutputAlibabaCloudS3,omitempty"`
+	OutputExoscaleSosS3               *OutputExoscaleSosS3Model               `tfsdk:"output_exoscale_sos_s3" json:"OutputExoscaleSosS3,omitempty"`
+	OutputIonosS3ObjectStorage        *OutputIonosS3ObjectStorageModel        `tfsdk:"output_ionos_s3_object_storage" json:"OutputIonosS3ObjectStorage,omitempty"`
+	OutputFastlyObjectStorageS3       *OutputFastlyObjectStorageS3Model       `tfsdk:"output_fastly_object_storage_s3" json:"OutputFastlyObjectStorageS3,omitempty"`
+	OutputImpossibleCloudS3           *OutputImpossibleCloudS3Model           `tfsdk:"output_impossible_cloud_s3" json:"OutputImpossibleCloudS3,omitempty"`
+	OutputDreamobjectsS3              *OutputDreamobjectsS3Model              `tfsdk:"output_dreamobjects_s3" json:"OutputDreamobjectsS3,omitempty"`
+	OutputFilebaseS3                  *OutputFilebaseS3Model                  `tfsdk:"output_filebase_s3" json:"OutputFilebaseS3,omitempty"`
+	OutputTencentCloudCosS3           *OutputTencentCloudCosS3Model           `tfsdk:"output_tencent_cloud_cos_s3" json:"OutputTencentCloudCosS3,omitempty"`
+	OutputOvhcloudObjectStorageS3     *OutputOvhcloudObjectStorageS3Model     `tfsdk:"output_ovhcloud_object_storage_s3" json:"OutputOvhcloudObjectStorageS3,omitempty"`
+	OutputScalewayObjectStorageS3     *OutputScalewayObjectStorageS3Model     `tfsdk:"output_scaleway_object_storage_s3" json:"OutputScalewayObjectStorageS3,omitempty"`
+	OutputNetappStoragegridS3         *OutputNetappStoragegridS3Model         `tfsdk:"output_netapp_storagegrid_s3" json:"OutputNetappStoragegridS3,omitempty"`
+	OutputDigitaloceanSpacesS3        *OutputDigitaloceanSpacesS3Model        `tfsdk:"output_digitalocean_spaces_s3" json:"OutputDigitaloceanSpacesS3,omitempty"`
+	OutputIbmCloudS3                  *OutputIbmCloudS3Model                  `tfsdk:"output_ibm_cloud_s3" json:"OutputIbmCloudS3,omitempty"`
+	OutputOracleCloudS3               *OutputOracleCloudS3Model               `tfsdk:"output_oracle_cloud_s3" json:"OutputOracleCloudS3,omitempty"`
+	OutputHitachiVspOneObjectS3       *OutputHitachiVspOneObjectS3Model       `tfsdk:"output_hitachi_vsp_one_object_s3" json:"OutputHitachiVspOneObjectS3,omitempty"`
+	OutputDatabricksZerobus           *OutputDatabricksZerobusModel           `tfsdk:"output_databricks_zerobus" json:"OutputDatabricksZerobus,omitempty"`
+	OutputSecuronix                   *OutputSecuronixModel                   `tfsdk:"output_securonix" json:"OutputSecuronix,omitempty"`
+	OutputFortisiem                   *OutputFortisiemModel                   `tfsdk:"output_fortisiem" json:"OutputFortisiem,omitempty"`
+	OutputVastS3                      *OutputVastS3Model                      `tfsdk:"output_vast_s3" json:"OutputVastS3,omitempty"`
+	OutputQuantumActivescaleS3        *OutputQuantumActivescaleS3Model        `tfsdk:"output_quantum_activescale_s3" json:"OutputQuantumActivescaleS3,omitempty"`
+	OutputHuaweiCloudObsS3            *OutputHuaweiCloudObsS3Model            `tfsdk:"output_huawei_cloud_obs_s3" json:"OutputHuaweiCloudObsS3,omitempty"`
+	OutputOpenTelekomCloudObsS3       *OutputOpenTelekomCloudObsS3Model       `tfsdk:"output_open_telekom_cloud_obs_s3" json:"OutputOpenTelekomCloudObsS3,omitempty"`
+	OutputCubbitS3                    *OutputCubbitS3Model                    `tfsdk:"output_cubbit_s3" json:"OutputCubbitS3,omitempty"`
+	OutputIDriveE2S3                  *OutputIDriveE2S3Model                  `tfsdk:"output_idrive_e2_s3" json:"OutputIdriveE2S3,omitempty"`
+	OutputHpeAlletraStorageMpX10000S3 *OutputHpeAlletraStorageMpX10000S3Model `tfsdk:"output_hpe_alletra_storage_mp_x10000_s3" json:"OutputHpeAlletraStorageMpX10000S3,omitempty"`
+	OutputQumuloS3                    *OutputQumuloS3Model                    `tfsdk:"output_qumulo_s3" json:"OutputQumuloS3,omitempty"`
+	OutputInfinidatS3                 *OutputInfinidatS3Model                 `tfsdk:"output_infinidat_s3" json:"OutputInfinidatS3,omitempty"`
+	OutputEverpureFlashbladeS3        *OutputEverpureFlashbladeS3Model        `tfsdk:"output_everpure_flashblade_s3" json:"OutputEverpureFlashbladeS3,omitempty"`
+	OutputHetznerObjectStorageS3      *OutputHetznerObjectStorageS3Model      `tfsdk:"output_hetzner_object_storage_s3" json:"OutputHetznerObjectStorageS3,omitempty"`
+	OutputHitachiContentPlatformS3    *OutputHitachiContentPlatformS3Model    `tfsdk:"output_hitachi_content_platform_s3" json:"OutputHitachiContentPlatformS3,omitempty"`
+	OutputCephS3                      *OutputCephS3Model                      `tfsdk:"output_ceph_s3" json:"OutputCephS3,omitempty"`
+	OutputNetappOntapS3               *OutputNetappOntapS3Model               `tfsdk:"output_netapp_ontap_s3" json:"OutputNetappOntapS3,omitempty"`
+	OutputVultrObjectStorageS3        *OutputVultrObjectStorageS3Model        `tfsdk:"output_vultr_object_storage_s3" json:"OutputVultrObjectStorageS3,omitempty"`
+	OutputZadaraS3                    *OutputZadaraS3Model                    `tfsdk:"output_zadara_s3" json:"OutputZadaraS3,omitempty"`
+	OutputFujitsuEternusS3            *OutputFujitsuEternusS3Model            `tfsdk:"output_fujitsu_eternus_s3" json:"OutputFujitsuEternusS3,omitempty"`
+	OutputDatacoreSwarmS3             *OutputDatacoreSwarmS3Model             `tfsdk:"output_datacore_swarm_s3" json:"OutputDatacoreSwarmS3,omitempty"`
+	OutputXskyXeosS3                  *OutputXskyXeosS3Model                  `tfsdk:"output_xsky_xeos_s3" json:"OutputXskyXeosS3,omitempty"`
 }
 
 type PackDestinationDataSourceModel struct {
-	Environment                    types.String                         `tfsdk:"environment" json:"environment,omitempty"`
-	GroupID                        types.String                         `tfsdk:"group_id" json:"groupId,omitempty"`
-	ID                             types.String                         `tfsdk:"id" json:"id,omitempty"`
-	Pack                           types.String                         `tfsdk:"pack" json:"pack,omitempty"`
-	Pipeline                       types.String                         `tfsdk:"pipeline" json:"pipeline,omitempty"`
-	Type                           types.String                         `tfsdk:"type" json:"type,omitempty"`
-	OutputDefault                  *OutputDefaultModel                  `tfsdk:"output_default" json:"OutputDefault,omitempty"`
-	OutputWebhook                  *OutputWebhookModel                  `tfsdk:"output_webhook" json:"OutputWebhook,omitempty"`
-	OutputSentinel                 *OutputSentinelModel                 `tfsdk:"output_sentinel" json:"OutputSentinel,omitempty"`
-	OutputDevnull                  *OutputDevnullModel                  `tfsdk:"output_devnull" json:"OutputDevnull,omitempty"`
-	OutputSyslog                   *OutputSyslogModel                   `tfsdk:"output_syslog" json:"OutputSyslog,omitempty"`
-	OutputSplunk                   *OutputSplunkModel                   `tfsdk:"output_splunk" json:"OutputSplunk,omitempty"`
-	OutputSplunkLb                 *OutputSplunkLbModel                 `tfsdk:"output_splunk_lb" json:"OutputSplunkLb,omitempty"`
-	OutputSplunkHec                *OutputSplunkHecModel                `tfsdk:"output_splunk_hec" json:"OutputSplunkHec,omitempty"`
-	OutputWizHec                   *OutputWizHecModel                   `tfsdk:"output_wiz_hec" json:"OutputWizHec,omitempty"`
-	OutputTcpjson                  *OutputTcpjsonModel                  `tfsdk:"output_tcpjson" json:"OutputTcpjson,omitempty"`
-	OutputWavefront                *OutputWavefrontModel                `tfsdk:"output_wavefront" json:"OutputWavefront,omitempty"`
-	OutputSignalfx                 *OutputSignalfxModel                 `tfsdk:"output_signalfx" json:"OutputSignalfx,omitempty"`
-	OutputFilesystem               *OutputFilesystemModel               `tfsdk:"output_filesystem" json:"OutputFilesystem,omitempty"`
-	OutputS3                       *OutputS3Model                       `tfsdk:"output_s3" json:"OutputS3,omitempty"`
-	OutputAzureBlob                *OutputAzureBlobModel                `tfsdk:"output_azure_blob" json:"OutputAzureBlob,omitempty"`
-	OutputAzureDataExplorer        *OutputAzureDataExplorerModel        `tfsdk:"output_azure_data_explorer" json:"OutputAzureDataExplorer,omitempty"`
-	OutputAzureLogs                *OutputAzureLogsModel                `tfsdk:"output_azure_logs" json:"OutputAzureLogs,omitempty"`
-	OutputKinesis                  *OutputKinesisModel                  `tfsdk:"output_kinesis" json:"OutputKinesis,omitempty"`
-	OutputHoneycomb                *OutputHoneycombModel                `tfsdk:"output_honeycomb" json:"OutputHoneycomb,omitempty"`
-	OutputAzureEventhub            *OutputAzureEventhubModel            `tfsdk:"output_azure_eventhub" json:"OutputAzureEventhub,omitempty"`
-	OutputGoogleBigquery           *OutputGoogleBigqueryModel           `tfsdk:"output_google_bigquery" json:"OutputGoogleBigquery,omitempty"`
-	OutputGoogleChronicle          *OutputGoogleChronicleModel          `tfsdk:"output_google_chronicle" json:"OutputGoogleChronicle,omitempty"`
-	OutputGoogleCloudStorage       *OutputGoogleCloudStorageModel       `tfsdk:"output_google_cloud_storage" json:"OutputGoogleCloudStorage,omitempty"`
-	OutputGoogleCloudLogging       *OutputGoogleCloudLoggingModel       `tfsdk:"output_google_cloud_logging" json:"OutputGoogleCloudLogging,omitempty"`
-	OutputGoogleCloudObservability *OutputGoogleCloudObservabilityModel `tfsdk:"output_google_cloud_observability" json:"OutputGoogleCloudObservability,omitempty"`
-	OutputGooglePubsub             *OutputGooglePubsubModel             `tfsdk:"output_google_pubsub" json:"OutputGooglePubsub,omitempty"`
-	OutputExabeam                  *OutputExabeamModel                  `tfsdk:"output_exabeam" json:"OutputExabeam,omitempty"`
-	OutputKafka                    *OutputKafkaModel                    `tfsdk:"output_kafka" json:"OutputKafka,omitempty"`
-	OutputConfluentCloud           *OutputConfluentCloudModel           `tfsdk:"output_confluent_cloud" json:"OutputConfluentCloud,omitempty"`
-	OutputMsk                      *OutputMskModel                      `tfsdk:"output_msk" json:"OutputMsk,omitempty"`
-	OutputElastic                  *OutputElasticModel                  `tfsdk:"output_elastic" json:"OutputElastic,omitempty"`
-	OutputElasticCloud             *OutputElasticCloudModel             `tfsdk:"output_elastic_cloud" json:"OutputElasticCloud,omitempty"`
-	OutputElasticServerless        *OutputElasticServerlessModel        `tfsdk:"output_elastic_serverless" json:"OutputElasticServerless,omitempty"`
-	OutputNewrelic                 *OutputNewrelicModel                 `tfsdk:"output_newrelic" json:"OutputNewrelic,omitempty"`
-	OutputNewrelicEvents           *OutputNewrelicEventsModel           `tfsdk:"output_newrelic_events" json:"OutputNewrelicEvents,omitempty"`
-	OutputInfluxdb                 *OutputInfluxdbModel                 `tfsdk:"output_influxdb" json:"OutputInfluxdb,omitempty"`
-	OutputCloudwatch               *OutputCloudwatchModel               `tfsdk:"output_cloudwatch" json:"OutputCloudwatch,omitempty"`
-	OutputMinio                    *OutputMinioModel                    `tfsdk:"output_minio" json:"OutputMinio,omitempty"`
-	OutputStatsd                   *OutputStatsdModel                   `tfsdk:"output_statsd" json:"OutputStatsd,omitempty"`
-	OutputStatsdExt                *OutputStatsdExtModel                `tfsdk:"output_statsd_ext" json:"OutputStatsdExt,omitempty"`
-	OutputGraphite                 *OutputGraphiteModel                 `tfsdk:"output_graphite" json:"OutputGraphite,omitempty"`
-	OutputRouter                   *OutputRouterModel                   `tfsdk:"output_router" json:"OutputRouter,omitempty"`
-	OutputSns                      *OutputSnsModel                      `tfsdk:"output_sns" json:"OutputSns,omitempty"`
-	OutputSqs                      *OutputSqsModel                      `tfsdk:"output_sqs" json:"OutputSqs,omitempty"`
-	OutputSnmp                     *OutputSnmpModel                     `tfsdk:"output_snmp" json:"OutputSnmp,omitempty"`
-	OutputSumoLogic                *OutputSumoLogicModel                `tfsdk:"output_sumo_logic" json:"OutputSumoLogic,omitempty"`
-	OutputDatadog                  *OutputDatadogModel                  `tfsdk:"output_datadog" json:"OutputDatadog,omitempty"`
-	OutputGrafanaCloud             *OutputGrafanaCloudModel             `tfsdk:"output_grafana_cloud" json:"OutputGrafanaCloud,omitempty"`
-	OutputLoki                     *OutputLokiModel                     `tfsdk:"output_loki" json:"OutputLoki,omitempty"`
-	OutputAmazonManagedPrometheus  *OutputAmazonManagedPrometheusModel  `tfsdk:"output_amazon_managed_prometheus" json:"OutputAmazonManagedPrometheus,omitempty"`
-	OutputPrometheus               *OutputPrometheusModel               `tfsdk:"output_prometheus" json:"OutputPrometheus,omitempty"`
-	OutputRing                     *OutputRingModel                     `tfsdk:"output_ring" json:"OutputRing,omitempty"`
-	OutputOpenTelemetry            *OutputOpenTelemetryModel            `tfsdk:"output_open_telemetry" json:"OutputOpenTelemetry,omitempty"`
-	OutputServiceNow               *OutputServiceNowModel               `tfsdk:"output_service_now" json:"OutputServiceNow,omitempty"`
-	OutputDataset                  *OutputDatasetModel                  `tfsdk:"output_dataset" json:"OutputDataset,omitempty"`
-	OutputCriblTcp                 *OutputCriblTcpModel                 `tfsdk:"output_cribl_tcp" json:"OutputCriblTcp,omitempty"`
-	OutputCriblHttp                *OutputCriblHttpModel                `tfsdk:"output_cribl_http" json:"OutputCriblHttp,omitempty"`
-	OutputCriblSearchEngine        *OutputCriblSearchEngineModel        `tfsdk:"output_cribl_search_engine" json:"OutputCriblSearchEngine,omitempty"`
-	OutputHumioHec                 *OutputHumioHecModel                 `tfsdk:"output_humio_hec" json:"OutputHumioHec,omitempty"`
-	OutputCrowdstrikeNextGenSiem   *OutputCrowdstrikeNextGenSiemModel   `tfsdk:"output_crowdstrike_next_gen_siem" json:"OutputCrowdstrikeNextGenSiem,omitempty"`
-	OutputDlS3                     *OutputDlS3Model                     `tfsdk:"output_dl_s3" json:"OutputDlS3,omitempty"`
-	OutputSecurityLake             *OutputSecurityLakeModel             `tfsdk:"output_security_lake" json:"OutputSecurityLake,omitempty"`
-	OutputCriblLake                *OutputCriblLakeModel                `tfsdk:"output_cribl_lake" json:"OutputCriblLake,omitempty"`
-	OutputDiskSpool                *OutputDiskSpoolModel                `tfsdk:"output_disk_spool" json:"OutputDiskSpool,omitempty"`
-	OutputClickHouse               *OutputClickHouseModel               `tfsdk:"output_click_house" json:"OutputClickHouse,omitempty"`
-	OutputCustomerMetricsStorage   *OutputCustomerMetricsStorageModel   `tfsdk:"output_customer_metrics_storage" json:"OutputCustomerMetricsStorage,omitempty"`
-	OutputLocalSearchStorage       *OutputLocalSearchStorageModel       `tfsdk:"output_local_search_storage" json:"OutputLocalSearchStorage,omitempty"`
-	OutputXsiam                    *OutputXsiamModel                    `tfsdk:"output_xsiam" json:"OutputXsiam,omitempty"`
-	OutputNetflow                  *OutputNetflowModel                  `tfsdk:"output_netflow" json:"OutputNetflow,omitempty"`
-	OutputDynatraceHttp            *OutputDynatraceHttpModel            `tfsdk:"output_dynatrace_http" json:"OutputDynatraceHttp,omitempty"`
-	OutputDynatraceOtlp            *OutputDynatraceOtlpModel            `tfsdk:"output_dynatrace_otlp" json:"OutputDynatraceOtlp,omitempty"`
-	OutputTraversalOtlp            *OutputTraversalOtlpModel            `tfsdk:"output_traversal_otlp" json:"OutputTraversalOtlp,omitempty"`
-	OutputSentinelOneAiSiem        *OutputSentinelOneAiSiemModel        `tfsdk:"output_sentinel_one_ai_siem" json:"OutputSentinelOneAiSiem,omitempty"`
-	OutputChronicle                *OutputChronicleModel                `tfsdk:"output_chronicle" json:"OutputChronicle,omitempty"`
-	OutputDatabricks               *OutputDatabricksModel               `tfsdk:"output_databricks" json:"OutputDatabricks,omitempty"`
-	OutputSnowflakeStreaming       *OutputSnowflakeStreamingModel       `tfsdk:"output_snowflake_streaming" json:"OutputSnowflakeStreaming,omitempty"`
-	OutputMicrosoftFabric          *OutputMicrosoftFabricModel          `tfsdk:"output_microsoft_fabric" json:"OutputMicrosoftFabric,omitempty"`
-	OutputCloudflareR2             *OutputCloudflareR2Model             `tfsdk:"output_cloudflare_r2" json:"OutputCloudflareR2,omitempty"`
-	OutputNutanixObjects           *OutputNutanixObjectsModel           `tfsdk:"output_nutanix_objects" json:"OutputNutanixObjects,omitempty"`
-	OutputBackblazeB2              *OutputBackblazeB2Model              `tfsdk:"output_backblaze_b2" json:"OutputBackblazeB2,omitempty"`
-	OutputStorjS3                  *OutputStorjS3Model                  `tfsdk:"output_storj_s3" json:"OutputStorjS3,omitempty"`
-	OutputAlphasocS3               *OutputAlphasocS3Model               `tfsdk:"output_alphasoc_s3" json:"OutputAlphasocS3,omitempty"`
-	OutputDellS3                   *OutputDellS3Model                   `tfsdk:"output_dell_s3" json:"OutputDellS3,omitempty"`
-	OutputWasabi                   *OutputWasabiModel                   `tfsdk:"output_wasabi" json:"OutputWasabi,omitempty"`
-	OutputSeagateLyveCloudS3       *OutputSeagateLyveCloudS3Model       `tfsdk:"output_seagate_lyve_cloud_s3" json:"OutputSeagateLyveCloudS3,omitempty"`
-	OutputCloudianS3               *OutputCloudianS3Model               `tfsdk:"output_cloudian_s3" json:"OutputCloudianS3,omitempty"`
-	OutputScalityS3                *OutputScalityS3Model                `tfsdk:"output_scality_s3" json:"OutputScalityS3,omitempty"`
-	OutputAkamaiObjectStorageS3    *OutputAkamaiObjectStorageS3Model    `tfsdk:"output_akamai_object_storage_s3" json:"OutputAkamaiObjectStorageS3,omitempty"`
-	OutputAlibabaCloudS3           *OutputAlibabaCloudS3Model           `tfsdk:"output_alibaba_cloud_s3" json:"OutputAlibabaCloudS3,omitempty"`
-	OutputExoscaleSosS3            *OutputExoscaleSosS3Model            `tfsdk:"output_exoscale_sos_s3" json:"OutputExoscaleSosS3,omitempty"`
-	OutputIonosS3ObjectStorage     *OutputIonosS3ObjectStorageModel     `tfsdk:"output_ionos_s3_object_storage" json:"OutputIonosS3ObjectStorage,omitempty"`
-	OutputFastlyObjectStorageS3    *OutputFastlyObjectStorageS3Model    `tfsdk:"output_fastly_object_storage_s3" json:"OutputFastlyObjectStorageS3,omitempty"`
-	OutputImpossibleCloudS3        *OutputImpossibleCloudS3Model        `tfsdk:"output_impossible_cloud_s3" json:"OutputImpossibleCloudS3,omitempty"`
-	OutputDreamobjectsS3           *OutputDreamobjectsS3Model           `tfsdk:"output_dreamobjects_s3" json:"OutputDreamobjectsS3,omitempty"`
-	OutputFilebaseS3               *OutputFilebaseS3Model               `tfsdk:"output_filebase_s3" json:"OutputFilebaseS3,omitempty"`
-	OutputTencentCloudCosS3        *OutputTencentCloudCosS3Model        `tfsdk:"output_tencent_cloud_cos_s3" json:"OutputTencentCloudCosS3,omitempty"`
-	OutputOvhcloudObjectStorageS3  *OutputOvhcloudObjectStorageS3Model  `tfsdk:"output_ovhcloud_object_storage_s3" json:"OutputOvhcloudObjectStorageS3,omitempty"`
-	OutputScalewayObjectStorageS3  *OutputScalewayObjectStorageS3Model  `tfsdk:"output_scaleway_object_storage_s3" json:"OutputScalewayObjectStorageS3,omitempty"`
-	OutputDigitaloceanSpacesS3     *OutputDigitaloceanSpacesS3Model     `tfsdk:"output_digitalocean_spaces_s3" json:"OutputDigitaloceanSpacesS3,omitempty"`
-	OutputIbmCloudS3               *OutputIbmCloudS3Model               `tfsdk:"output_ibm_cloud_s3" json:"OutputIbmCloudS3,omitempty"`
-	OutputOracleCloudS3            *OutputOracleCloudS3Model            `tfsdk:"output_oracle_cloud_s3" json:"OutputOracleCloudS3,omitempty"`
-	OutputDatabricksZerobus        *OutputDatabricksZerobusModel        `tfsdk:"output_databricks_zerobus" json:"OutputDatabricksZerobus,omitempty"`
-	OutputSecuronix                *OutputSecuronixModel                `tfsdk:"output_securonix" json:"OutputSecuronix,omitempty"`
-	OutputFortisiem                *OutputFortisiemModel                `tfsdk:"output_fortisiem" json:"OutputFortisiem,omitempty"`
+	Environment                       types.String                            `tfsdk:"environment" json:"environment,omitempty"`
+	GroupID                           types.String                            `tfsdk:"group_id" json:"groupId,omitempty"`
+	ID                                types.String                            `tfsdk:"id" json:"id,omitempty"`
+	Pack                              types.String                            `tfsdk:"pack" json:"pack,omitempty"`
+	Pipeline                          types.String                            `tfsdk:"pipeline" json:"pipeline,omitempty"`
+	Type                              types.String                            `tfsdk:"type" json:"type,omitempty"`
+	OutputDefault                     *OutputDefaultModel                     `tfsdk:"output_default" json:"OutputDefault,omitempty"`
+	OutputWebhook                     *OutputWebhookModel                     `tfsdk:"output_webhook" json:"OutputWebhook,omitempty"`
+	OutputSentinel                    *OutputSentinelModel                    `tfsdk:"output_sentinel" json:"OutputSentinel,omitempty"`
+	OutputDevnull                     *OutputDevnullModel                     `tfsdk:"output_devnull" json:"OutputDevnull,omitempty"`
+	OutputSyslog                      *OutputSyslogModel                      `tfsdk:"output_syslog" json:"OutputSyslog,omitempty"`
+	OutputSplunk                      *OutputSplunkModel                      `tfsdk:"output_splunk" json:"OutputSplunk,omitempty"`
+	OutputSplunkLb                    *OutputSplunkLbModel                    `tfsdk:"output_splunk_lb" json:"OutputSplunkLb,omitempty"`
+	OutputSplunkHec                   *OutputSplunkHecModel                   `tfsdk:"output_splunk_hec" json:"OutputSplunkHec,omitempty"`
+	OutputWizHec                      *OutputWizHecModel                      `tfsdk:"output_wiz_hec" json:"OutputWizHec,omitempty"`
+	OutputTcpjson                     *OutputTcpjsonModel                     `tfsdk:"output_tcpjson" json:"OutputTcpjson,omitempty"`
+	OutputWavefront                   *OutputWavefrontModel                   `tfsdk:"output_wavefront" json:"OutputWavefront,omitempty"`
+	OutputSignalfx                    *OutputSignalfxModel                    `tfsdk:"output_signalfx" json:"OutputSignalfx,omitempty"`
+	OutputFilesystem                  *OutputFilesystemModel                  `tfsdk:"output_filesystem" json:"OutputFilesystem,omitempty"`
+	OutputS3                          *OutputS3Model                          `tfsdk:"output_s3" json:"OutputS3,omitempty"`
+	OutputAzureBlob                   *OutputAzureBlobModel                   `tfsdk:"output_azure_blob" json:"OutputAzureBlob,omitempty"`
+	OutputAzureDataExplorer           *OutputAzureDataExplorerModel           `tfsdk:"output_azure_data_explorer" json:"OutputAzureDataExplorer,omitempty"`
+	OutputAzureLogs                   *OutputAzureLogsModel                   `tfsdk:"output_azure_logs" json:"OutputAzureLogs,omitempty"`
+	OutputKinesis                     *OutputKinesisModel                     `tfsdk:"output_kinesis" json:"OutputKinesis,omitempty"`
+	OutputHoneycomb                   *OutputHoneycombModel                   `tfsdk:"output_honeycomb" json:"OutputHoneycomb,omitempty"`
+	OutputAzureEventhub               *OutputAzureEventhubModel               `tfsdk:"output_azure_eventhub" json:"OutputAzureEventhub,omitempty"`
+	OutputGoogleBigquery              *OutputGoogleBigqueryModel              `tfsdk:"output_google_bigquery" json:"OutputGoogleBigquery,omitempty"`
+	OutputGoogleChronicle             *OutputGoogleChronicleModel             `tfsdk:"output_google_chronicle" json:"OutputGoogleChronicle,omitempty"`
+	OutputGoogleCloudStorage          *OutputGoogleCloudStorageModel          `tfsdk:"output_google_cloud_storage" json:"OutputGoogleCloudStorage,omitempty"`
+	OutputGoogleCloudLogging          *OutputGoogleCloudLoggingModel          `tfsdk:"output_google_cloud_logging" json:"OutputGoogleCloudLogging,omitempty"`
+	OutputGoogleCloudObservability    *OutputGoogleCloudObservabilityModel    `tfsdk:"output_google_cloud_observability" json:"OutputGoogleCloudObservability,omitempty"`
+	OutputGooglePubsub                *OutputGooglePubsubModel                `tfsdk:"output_google_pubsub" json:"OutputGooglePubsub,omitempty"`
+	OutputExabeam                     *OutputExabeamModel                     `tfsdk:"output_exabeam" json:"OutputExabeam,omitempty"`
+	OutputKafka                       *OutputKafkaModel                       `tfsdk:"output_kafka" json:"OutputKafka,omitempty"`
+	OutputConfluentCloud              *OutputConfluentCloudModel              `tfsdk:"output_confluent_cloud" json:"OutputConfluentCloud,omitempty"`
+	OutputMsk                         *OutputMskModel                         `tfsdk:"output_msk" json:"OutputMsk,omitempty"`
+	OutputElastic                     *OutputElasticModel                     `tfsdk:"output_elastic" json:"OutputElastic,omitempty"`
+	OutputElasticCloud                *OutputElasticCloudModel                `tfsdk:"output_elastic_cloud" json:"OutputElasticCloud,omitempty"`
+	OutputElasticServerless           *OutputElasticServerlessModel           `tfsdk:"output_elastic_serverless" json:"OutputElasticServerless,omitempty"`
+	OutputNewrelic                    *OutputNewrelicModel                    `tfsdk:"output_newrelic" json:"OutputNewrelic,omitempty"`
+	OutputNewrelicEvents              *OutputNewrelicEventsModel              `tfsdk:"output_newrelic_events" json:"OutputNewrelicEvents,omitempty"`
+	OutputInfluxdb                    *OutputInfluxdbModel                    `tfsdk:"output_influxdb" json:"OutputInfluxdb,omitempty"`
+	OutputCloudwatch                  *OutputCloudwatchModel                  `tfsdk:"output_cloudwatch" json:"OutputCloudwatch,omitempty"`
+	OutputMinio                       *OutputMinioModel                       `tfsdk:"output_minio" json:"OutputMinio,omitempty"`
+	OutputStatsd                      *OutputStatsdModel                      `tfsdk:"output_statsd" json:"OutputStatsd,omitempty"`
+	OutputStatsdExt                   *OutputStatsdExtModel                   `tfsdk:"output_statsd_ext" json:"OutputStatsdExt,omitempty"`
+	OutputGraphite                    *OutputGraphiteModel                    `tfsdk:"output_graphite" json:"OutputGraphite,omitempty"`
+	OutputRouter                      *OutputRouterModel                      `tfsdk:"output_router" json:"OutputRouter,omitempty"`
+	OutputSns                         *OutputSnsModel                         `tfsdk:"output_sns" json:"OutputSns,omitempty"`
+	OutputSqs                         *OutputSqsModel                         `tfsdk:"output_sqs" json:"OutputSqs,omitempty"`
+	OutputSnmp                        *OutputSnmpModel                        `tfsdk:"output_snmp" json:"OutputSnmp,omitempty"`
+	OutputSumoLogic                   *OutputSumoLogicModel                   `tfsdk:"output_sumo_logic" json:"OutputSumoLogic,omitempty"`
+	OutputDatadog                     *OutputDatadogModel                     `tfsdk:"output_datadog" json:"OutputDatadog,omitempty"`
+	OutputGrafanaCloud                *OutputGrafanaCloudModel                `tfsdk:"output_grafana_cloud" json:"OutputGrafanaCloud,omitempty"`
+	OutputLoki                        *OutputLokiModel                        `tfsdk:"output_loki" json:"OutputLoki,omitempty"`
+	OutputAmazonManagedPrometheus     *OutputAmazonManagedPrometheusModel     `tfsdk:"output_amazon_managed_prometheus" json:"OutputAmazonManagedPrometheus,omitempty"`
+	OutputPrometheus                  *OutputPrometheusModel                  `tfsdk:"output_prometheus" json:"OutputPrometheus,omitempty"`
+	OutputRing                        *OutputRingModel                        `tfsdk:"output_ring" json:"OutputRing,omitempty"`
+	OutputOpenTelemetry               *OutputOpenTelemetryModel               `tfsdk:"output_open_telemetry" json:"OutputOpenTelemetry,omitempty"`
+	OutputServiceNow                  *OutputServiceNowModel                  `tfsdk:"output_service_now" json:"OutputServiceNow,omitempty"`
+	OutputDataset                     *OutputDatasetModel                     `tfsdk:"output_dataset" json:"OutputDataset,omitempty"`
+	OutputCriblTcp                    *OutputCriblTcpModel                    `tfsdk:"output_cribl_tcp" json:"OutputCriblTcp,omitempty"`
+	OutputCriblHttp                   *OutputCriblHttpModel                   `tfsdk:"output_cribl_http" json:"OutputCriblHttp,omitempty"`
+	OutputCriblSearchEngine           *OutputCriblSearchEngineModel           `tfsdk:"output_cribl_search_engine" json:"OutputCriblSearchEngine,omitempty"`
+	OutputHumioHec                    *OutputHumioHecModel                    `tfsdk:"output_humio_hec" json:"OutputHumioHec,omitempty"`
+	OutputCrowdstrikeNextGenSiem      *OutputCrowdstrikeNextGenSiemModel      `tfsdk:"output_crowdstrike_next_gen_siem" json:"OutputCrowdstrikeNextGenSiem,omitempty"`
+	OutputDlS3                        *OutputDlS3Model                        `tfsdk:"output_dl_s3" json:"OutputDlS3,omitempty"`
+	OutputSecurityLake                *OutputSecurityLakeModel                `tfsdk:"output_security_lake" json:"OutputSecurityLake,omitempty"`
+	OutputCriblLake                   *OutputCriblLakeModel                   `tfsdk:"output_cribl_lake" json:"OutputCriblLake,omitempty"`
+	OutputDiskSpool                   *OutputDiskSpoolModel                   `tfsdk:"output_disk_spool" json:"OutputDiskSpool,omitempty"`
+	OutputClickHouse                  *OutputClickHouseModel                  `tfsdk:"output_click_house" json:"OutputClickHouse,omitempty"`
+	OutputCustomerMetricsStorage      *OutputCustomerMetricsStorageModel      `tfsdk:"output_customer_metrics_storage" json:"OutputCustomerMetricsStorage,omitempty"`
+	OutputLocalSearchStorage          *OutputLocalSearchStorageModel          `tfsdk:"output_local_search_storage" json:"OutputLocalSearchStorage,omitempty"`
+	OutputXsiam                       *OutputXsiamModel                       `tfsdk:"output_xsiam" json:"OutputXsiam,omitempty"`
+	OutputNetflow                     *OutputNetflowModel                     `tfsdk:"output_netflow" json:"OutputNetflow,omitempty"`
+	OutputDynatraceHttp               *OutputDynatraceHttpModel               `tfsdk:"output_dynatrace_http" json:"OutputDynatraceHttp,omitempty"`
+	OutputDynatraceOtlp               *OutputDynatraceOtlpModel               `tfsdk:"output_dynatrace_otlp" json:"OutputDynatraceOtlp,omitempty"`
+	OutputTraversalOtlp               *OutputTraversalOtlpModel               `tfsdk:"output_traversal_otlp" json:"OutputTraversalOtlp,omitempty"`
+	OutputSentinelOneAiSiem           *OutputSentinelOneAiSiemModel           `tfsdk:"output_sentinel_one_ai_siem" json:"OutputSentinelOneAiSiem,omitempty"`
+	OutputChronicle                   *OutputChronicleModel                   `tfsdk:"output_chronicle" json:"OutputChronicle,omitempty"`
+	OutputDatabricks                  *OutputDatabricksModel                  `tfsdk:"output_databricks" json:"OutputDatabricks,omitempty"`
+	OutputSnowflakeStreaming          *OutputSnowflakeStreamingModel          `tfsdk:"output_snowflake_streaming" json:"OutputSnowflakeStreaming,omitempty"`
+	OutputMicrosoftFabric             *OutputMicrosoftFabricModel             `tfsdk:"output_microsoft_fabric" json:"OutputMicrosoftFabric,omitempty"`
+	OutputCloudflareR2                *OutputCloudflareR2Model                `tfsdk:"output_cloudflare_r2" json:"OutputCloudflareR2,omitempty"`
+	OutputNutanixObjects              *OutputNutanixObjectsModel              `tfsdk:"output_nutanix_objects" json:"OutputNutanixObjects,omitempty"`
+	OutputBackblazeB2                 *OutputBackblazeB2Model                 `tfsdk:"output_backblaze_b2" json:"OutputBackblazeB2,omitempty"`
+	OutputStorjS3                     *OutputStorjS3Model                     `tfsdk:"output_storj_s3" json:"OutputStorjS3,omitempty"`
+	OutputAlphasocS3                  *OutputAlphasocS3Model                  `tfsdk:"output_alphasoc_s3" json:"OutputAlphasocS3,omitempty"`
+	OutputDellS3                      *OutputDellS3Model                      `tfsdk:"output_dell_s3" json:"OutputDellS3,omitempty"`
+	OutputWasabi                      *OutputWasabiModel                      `tfsdk:"output_wasabi" json:"OutputWasabi,omitempty"`
+	OutputSeagateLyveCloudS3          *OutputSeagateLyveCloudS3Model          `tfsdk:"output_seagate_lyve_cloud_s3" json:"OutputSeagateLyveCloudS3,omitempty"`
+	OutputCloudianS3                  *OutputCloudianS3Model                  `tfsdk:"output_cloudian_s3" json:"OutputCloudianS3,omitempty"`
+	OutputScalityS3                   *OutputScalityS3Model                   `tfsdk:"output_scality_s3" json:"OutputScalityS3,omitempty"`
+	OutputSpectraBlackpearlS3         *OutputSpectraBlackpearlS3Model         `tfsdk:"output_spectra_blackpearl_s3" json:"OutputSpectraBlackpearlS3,omitempty"`
+	OutputAkamaiObjectStorageS3       *OutputAkamaiObjectStorageS3Model       `tfsdk:"output_akamai_object_storage_s3" json:"OutputAkamaiObjectStorageS3,omitempty"`
+	OutputAlibabaCloudS3              *OutputAlibabaCloudS3Model              `tfsdk:"output_alibaba_cloud_s3" json:"OutputAlibabaCloudS3,omitempty"`
+	OutputExoscaleSosS3               *OutputExoscaleSosS3Model               `tfsdk:"output_exoscale_sos_s3" json:"OutputExoscaleSosS3,omitempty"`
+	OutputIonosS3ObjectStorage        *OutputIonosS3ObjectStorageModel        `tfsdk:"output_ionos_s3_object_storage" json:"OutputIonosS3ObjectStorage,omitempty"`
+	OutputFastlyObjectStorageS3       *OutputFastlyObjectStorageS3Model       `tfsdk:"output_fastly_object_storage_s3" json:"OutputFastlyObjectStorageS3,omitempty"`
+	OutputImpossibleCloudS3           *OutputImpossibleCloudS3Model           `tfsdk:"output_impossible_cloud_s3" json:"OutputImpossibleCloudS3,omitempty"`
+	OutputDreamobjectsS3              *OutputDreamobjectsS3Model              `tfsdk:"output_dreamobjects_s3" json:"OutputDreamobjectsS3,omitempty"`
+	OutputFilebaseS3                  *OutputFilebaseS3Model                  `tfsdk:"output_filebase_s3" json:"OutputFilebaseS3,omitempty"`
+	OutputTencentCloudCosS3           *OutputTencentCloudCosS3Model           `tfsdk:"output_tencent_cloud_cos_s3" json:"OutputTencentCloudCosS3,omitempty"`
+	OutputOvhcloudObjectStorageS3     *OutputOvhcloudObjectStorageS3Model     `tfsdk:"output_ovhcloud_object_storage_s3" json:"OutputOvhcloudObjectStorageS3,omitempty"`
+	OutputScalewayObjectStorageS3     *OutputScalewayObjectStorageS3Model     `tfsdk:"output_scaleway_object_storage_s3" json:"OutputScalewayObjectStorageS3,omitempty"`
+	OutputNetappStoragegridS3         *OutputNetappStoragegridS3Model         `tfsdk:"output_netapp_storagegrid_s3" json:"OutputNetappStoragegridS3,omitempty"`
+	OutputDigitaloceanSpacesS3        *OutputDigitaloceanSpacesS3Model        `tfsdk:"output_digitalocean_spaces_s3" json:"OutputDigitaloceanSpacesS3,omitempty"`
+	OutputIbmCloudS3                  *OutputIbmCloudS3Model                  `tfsdk:"output_ibm_cloud_s3" json:"OutputIbmCloudS3,omitempty"`
+	OutputOracleCloudS3               *OutputOracleCloudS3Model               `tfsdk:"output_oracle_cloud_s3" json:"OutputOracleCloudS3,omitempty"`
+	OutputHitachiVspOneObjectS3       *OutputHitachiVspOneObjectS3Model       `tfsdk:"output_hitachi_vsp_one_object_s3" json:"OutputHitachiVspOneObjectS3,omitempty"`
+	OutputDatabricksZerobus           *OutputDatabricksZerobusModel           `tfsdk:"output_databricks_zerobus" json:"OutputDatabricksZerobus,omitempty"`
+	OutputSecuronix                   *OutputSecuronixModel                   `tfsdk:"output_securonix" json:"OutputSecuronix,omitempty"`
+	OutputFortisiem                   *OutputFortisiemModel                   `tfsdk:"output_fortisiem" json:"OutputFortisiem,omitempty"`
+	OutputVastS3                      *OutputVastS3Model                      `tfsdk:"output_vast_s3" json:"OutputVastS3,omitempty"`
+	OutputQuantumActivescaleS3        *OutputQuantumActivescaleS3Model        `tfsdk:"output_quantum_activescale_s3" json:"OutputQuantumActivescaleS3,omitempty"`
+	OutputHuaweiCloudObsS3            *OutputHuaweiCloudObsS3Model            `tfsdk:"output_huawei_cloud_obs_s3" json:"OutputHuaweiCloudObsS3,omitempty"`
+	OutputOpenTelekomCloudObsS3       *OutputOpenTelekomCloudObsS3Model       `tfsdk:"output_open_telekom_cloud_obs_s3" json:"OutputOpenTelekomCloudObsS3,omitempty"`
+	OutputCubbitS3                    *OutputCubbitS3Model                    `tfsdk:"output_cubbit_s3" json:"OutputCubbitS3,omitempty"`
+	OutputIDriveE2S3                  *OutputIDriveE2S3Model                  `tfsdk:"output_idrive_e2_s3" json:"OutputIdriveE2S3,omitempty"`
+	OutputHpeAlletraStorageMpX10000S3 *OutputHpeAlletraStorageMpX10000S3Model `tfsdk:"output_hpe_alletra_storage_mp_x10000_s3" json:"OutputHpeAlletraStorageMpX10000S3,omitempty"`
+	OutputQumuloS3                    *OutputQumuloS3Model                    `tfsdk:"output_qumulo_s3" json:"OutputQumuloS3,omitempty"`
+	OutputInfinidatS3                 *OutputInfinidatS3Model                 `tfsdk:"output_infinidat_s3" json:"OutputInfinidatS3,omitempty"`
+	OutputEverpureFlashbladeS3        *OutputEverpureFlashbladeS3Model        `tfsdk:"output_everpure_flashblade_s3" json:"OutputEverpureFlashbladeS3,omitempty"`
+	OutputHetznerObjectStorageS3      *OutputHetznerObjectStorageS3Model      `tfsdk:"output_hetzner_object_storage_s3" json:"OutputHetznerObjectStorageS3,omitempty"`
+	OutputHitachiContentPlatformS3    *OutputHitachiContentPlatformS3Model    `tfsdk:"output_hitachi_content_platform_s3" json:"OutputHitachiContentPlatformS3,omitempty"`
+	OutputCephS3                      *OutputCephS3Model                      `tfsdk:"output_ceph_s3" json:"OutputCephS3,omitempty"`
+	OutputNetappOntapS3               *OutputNetappOntapS3Model               `tfsdk:"output_netapp_ontap_s3" json:"OutputNetappOntapS3,omitempty"`
+	OutputVultrObjectStorageS3        *OutputVultrObjectStorageS3Model        `tfsdk:"output_vultr_object_storage_s3" json:"OutputVultrObjectStorageS3,omitempty"`
+	OutputZadaraS3                    *OutputZadaraS3Model                    `tfsdk:"output_zadara_s3" json:"OutputZadaraS3,omitempty"`
+	OutputFujitsuEternusS3            *OutputFujitsuEternusS3Model            `tfsdk:"output_fujitsu_eternus_s3" json:"OutputFujitsuEternusS3,omitempty"`
+	OutputDatacoreSwarmS3             *OutputDatacoreSwarmS3Model             `tfsdk:"output_datacore_swarm_s3" json:"OutputDatacoreSwarmS3,omitempty"`
+	OutputXskyXeosS3                  *OutputXskyXeosS3Model                  `tfsdk:"output_xsky_xeos_s3" json:"OutputXskyXeosS3,omitempty"`
 }
 
 type PackDestinationAPIModel struct {
@@ -1427,6 +1493,15 @@ func (m PackDestinationModel) MarshalJSON() ([]byte, error) {
 			output[key] = item
 		}
 	}
+	if m.OutputSpectraBlackpearlS3 != nil {
+		value, err := m.OutputSpectraBlackpearlS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
 	if m.OutputAkamaiObjectStorageS3 != nil {
 		value, err := m.OutputAkamaiObjectStorageS3.terraformPayload()
 		if err != nil {
@@ -1526,6 +1601,15 @@ func (m PackDestinationModel) MarshalJSON() ([]byte, error) {
 			output[key] = item
 		}
 	}
+	if m.OutputNetappStoragegridS3 != nil {
+		value, err := m.OutputNetappStoragegridS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
 	if m.OutputDigitaloceanSpacesS3 != nil {
 		value, err := m.OutputDigitaloceanSpacesS3.terraformPayload()
 		if err != nil {
@@ -1553,6 +1637,15 @@ func (m PackDestinationModel) MarshalJSON() ([]byte, error) {
 			output[key] = item
 		}
 	}
+	if m.OutputHitachiVspOneObjectS3 != nil {
+		value, err := m.OutputHitachiVspOneObjectS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
 	if m.OutputDatabricksZerobus != nil {
 		value, err := m.OutputDatabricksZerobus.terraformPayload()
 		if err != nil {
@@ -1573,6 +1666,177 @@ func (m PackDestinationModel) MarshalJSON() ([]byte, error) {
 	}
 	if m.OutputFortisiem != nil {
 		value, err := m.OutputFortisiem.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputVastS3 != nil {
+		value, err := m.OutputVastS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputQuantumActivescaleS3 != nil {
+		value, err := m.OutputQuantumActivescaleS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputHuaweiCloudObsS3 != nil {
+		value, err := m.OutputHuaweiCloudObsS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputOpenTelekomCloudObsS3 != nil {
+		value, err := m.OutputOpenTelekomCloudObsS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputCubbitS3 != nil {
+		value, err := m.OutputCubbitS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputIDriveE2S3 != nil {
+		value, err := m.OutputIDriveE2S3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputHpeAlletraStorageMpX10000S3 != nil {
+		value, err := m.OutputHpeAlletraStorageMpX10000S3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputQumuloS3 != nil {
+		value, err := m.OutputQumuloS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputInfinidatS3 != nil {
+		value, err := m.OutputInfinidatS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputEverpureFlashbladeS3 != nil {
+		value, err := m.OutputEverpureFlashbladeS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputHetznerObjectStorageS3 != nil {
+		value, err := m.OutputHetznerObjectStorageS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputHitachiContentPlatformS3 != nil {
+		value, err := m.OutputHitachiContentPlatformS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputCephS3 != nil {
+		value, err := m.OutputCephS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputNetappOntapS3 != nil {
+		value, err := m.OutputNetappOntapS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputVultrObjectStorageS3 != nil {
+		value, err := m.OutputVultrObjectStorageS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputZadaraS3 != nil {
+		value, err := m.OutputZadaraS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputFujitsuEternusS3 != nil {
+		value, err := m.OutputFujitsuEternusS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputDatacoreSwarmS3 != nil {
+		value, err := m.OutputDatacoreSwarmS3.terraformPayload()
+		if err != nil {
+			return nil, err
+		}
+		for key, item := range value {
+			output[key] = item
+		}
+	}
+	if m.OutputXskyXeosS3 != nil {
+		value, err := m.OutputXskyXeosS3.terraformPayload()
 		if err != nil {
 			return nil, err
 		}
@@ -2058,6 +2322,11 @@ func (m *PackDestinationModel) UnmarshalJSON(data []byte) error {
 		if err := m.OutputScalityS3.unmarshalPayload(raw); err != nil {
 			return err
 		}
+	case "spectra_blackpearl_s3":
+		m.OutputSpectraBlackpearlS3 = &OutputSpectraBlackpearlS3Model{}
+		if err := m.OutputSpectraBlackpearlS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
 	case "akamai_object_storage_s3":
 		m.OutputAkamaiObjectStorageS3 = &OutputAkamaiObjectStorageS3Model{}
 		if err := m.OutputAkamaiObjectStorageS3.unmarshalPayload(raw); err != nil {
@@ -2113,6 +2382,11 @@ func (m *PackDestinationModel) UnmarshalJSON(data []byte) error {
 		if err := m.OutputScalewayObjectStorageS3.unmarshalPayload(raw); err != nil {
 			return err
 		}
+	case "netapp_storagegrid_s3":
+		m.OutputNetappStoragegridS3 = &OutputNetappStoragegridS3Model{}
+		if err := m.OutputNetappStoragegridS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
 	case "digitalocean_spaces_s3":
 		m.OutputDigitaloceanSpacesS3 = &OutputDigitaloceanSpacesS3Model{}
 		if err := m.OutputDigitaloceanSpacesS3.unmarshalPayload(raw); err != nil {
@@ -2128,6 +2402,11 @@ func (m *PackDestinationModel) UnmarshalJSON(data []byte) error {
 		if err := m.OutputOracleCloudS3.unmarshalPayload(raw); err != nil {
 			return err
 		}
+	case "hitachi_vsp_one_object_s3":
+		m.OutputHitachiVspOneObjectS3 = &OutputHitachiVspOneObjectS3Model{}
+		if err := m.OutputHitachiVspOneObjectS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
 	case "databricks_zerobus":
 		m.OutputDatabricksZerobus = &OutputDatabricksZerobusModel{}
 		if err := m.OutputDatabricksZerobus.unmarshalPayload(raw); err != nil {
@@ -2141,6 +2420,101 @@ func (m *PackDestinationModel) UnmarshalJSON(data []byte) error {
 	case "fortisiem":
 		m.OutputFortisiem = &OutputFortisiemModel{}
 		if err := m.OutputFortisiem.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "vast_s3":
+		m.OutputVastS3 = &OutputVastS3Model{}
+		if err := m.OutputVastS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "quantum_activescale_s3":
+		m.OutputQuantumActivescaleS3 = &OutputQuantumActivescaleS3Model{}
+		if err := m.OutputQuantumActivescaleS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "huawei_cloud_obs_s3":
+		m.OutputHuaweiCloudObsS3 = &OutputHuaweiCloudObsS3Model{}
+		if err := m.OutputHuaweiCloudObsS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "open_telekom_cloud_obs_s3":
+		m.OutputOpenTelekomCloudObsS3 = &OutputOpenTelekomCloudObsS3Model{}
+		if err := m.OutputOpenTelekomCloudObsS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "cubbit_s3":
+		m.OutputCubbitS3 = &OutputCubbitS3Model{}
+		if err := m.OutputCubbitS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "idrive_e2_s3":
+		m.OutputIDriveE2S3 = &OutputIDriveE2S3Model{}
+		if err := m.OutputIDriveE2S3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "hpe_alletra_storage_mp_x10000_s3":
+		m.OutputHpeAlletraStorageMpX10000S3 = &OutputHpeAlletraStorageMpX10000S3Model{}
+		if err := m.OutputHpeAlletraStorageMpX10000S3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "qumulo_s3":
+		m.OutputQumuloS3 = &OutputQumuloS3Model{}
+		if err := m.OutputQumuloS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "infinidat_s3":
+		m.OutputInfinidatS3 = &OutputInfinidatS3Model{}
+		if err := m.OutputInfinidatS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "everpure_flashblade_s3":
+		m.OutputEverpureFlashbladeS3 = &OutputEverpureFlashbladeS3Model{}
+		if err := m.OutputEverpureFlashbladeS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "hetzner_object_storage_s3":
+		m.OutputHetznerObjectStorageS3 = &OutputHetznerObjectStorageS3Model{}
+		if err := m.OutputHetznerObjectStorageS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "hitachi_content_platform_s3":
+		m.OutputHitachiContentPlatformS3 = &OutputHitachiContentPlatformS3Model{}
+		if err := m.OutputHitachiContentPlatformS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "ceph_s3":
+		m.OutputCephS3 = &OutputCephS3Model{}
+		if err := m.OutputCephS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "netapp_ontap_s3":
+		m.OutputNetappOntapS3 = &OutputNetappOntapS3Model{}
+		if err := m.OutputNetappOntapS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "vultr_object_storage_s3":
+		m.OutputVultrObjectStorageS3 = &OutputVultrObjectStorageS3Model{}
+		if err := m.OutputVultrObjectStorageS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "zadara_s3":
+		m.OutputZadaraS3 = &OutputZadaraS3Model{}
+		if err := m.OutputZadaraS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "fujitsu_eternus_s3":
+		m.OutputFujitsuEternusS3 = &OutputFujitsuEternusS3Model{}
+		if err := m.OutputFujitsuEternusS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "datacore_swarm_s3":
+		m.OutputDatacoreSwarmS3 = &OutputDatacoreSwarmS3Model{}
+		if err := m.OutputDatacoreSwarmS3.unmarshalPayload(raw); err != nil {
+			return err
+		}
+	case "xsky_xeos_s3":
+		m.OutputXskyXeosS3 = &OutputXskyXeosS3Model{}
+		if err := m.OutputXskyXeosS3.unmarshalPayload(raw); err != nil {
 			return err
 		}
 	}

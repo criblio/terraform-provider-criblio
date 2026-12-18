@@ -6576,7 +6576,7 @@ func (r *DestinationResource) Schema(_ context.Context, _ resource.SchemaRequest
 						Required:    false,
 						Optional:    true,
 						Computed:    true,
-						Description: `Key-value tags set on each uploaded blob`,
+						Description: `Key-value tags set on each uploaded blob. Setting blob index tags requires additional permissions beyond standard blob read/write access. See Azure documentation for current role and SAS requirements.`,
 						NestedObject: schema.NestedAttributeObject{
 							Attributes: map[string]schema.Attribute{
 								"key": schema.StringAttribute{
@@ -40007,6 +40007,489 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					},
 				},
 			},
+			"output_spectra_blackpearl_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("spectra_blackpearl_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Spectra BlackPearl bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Spectra BlackPearl bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Spectra BlackPearl Object Gateway S3-compatible endpoint URL (example: https://blackpearl.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
 			"output_akamai_object_storage_s3": schema.SingleNestedAttribute{
 				Optional: true,
 				Attributes: map[string]schema.Attribute{
@@ -45273,6 +45756,507 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					},
 				},
 			},
+			"output_netapp_storagegrid_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("netapp_storagegrid_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination NetApp StorageGRID bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the NetApp StorageGRID bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"storage_class": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage class to select for uploaded objects`,
+					},
+					"server_side_encryption": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Server-side encryption to use for uploaded objects`,
+					},
+					"kms_key_id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `ID or ARN of the KMS customer-managed key to use for encryption`,
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `NetApp StorageGRID S3-compatible gateway endpoint URL (example: https://s3.storagegrid.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
 			"output_digitalocean_spaces_s3": schema.SingleNestedAttribute{
 				Optional: true,
 				Attributes: map[string]schema.Attribute{
@@ -46327,6 +47311,483 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 						Optional:    true,
 						Computed:    true,
 						Description: "Name of the destination Oracle Cloud Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_hitachi_vsp_one_object_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("hitachi_vsp_one_object_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Hitachi VSP One Object S3-compatible endpoint URL (example: https://vsp-one-object.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Hitachi VSP One Object bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Hitachi VSP One Object bucket is located`,
 					},
 					"dest_path": schema.StringAttribute{
 						Required:    false,
@@ -47989,6 +49450,9111 @@ Example: https://ingest.<region>.crowdstrike.com/api/ingest/hec/<connection-id>/
 					},
 				},
 			},
+			"output_vast_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("vast_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination VAST bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the VAST bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `VAST cluster S3-compatible endpoint URL — the cluster virtual IP or DNS name (example: https://vast-cluster.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_quantum_activescale_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("quantum_activescale_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Quantum ActiveScale bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Quantum ActiveScale bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Quantum ActiveScale S3 endpoint URL. Use the cluster virtual IP or DNS name, for example https://activescale.example.com.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_huawei_cloud_obs_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("huawei_cloud_obs_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Huawei Cloud OBS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Huawei Cloud OBS S3-compatible endpoint URL for the region where the bucket is located (example: https://obs.ap-southeast-1.myhuaweicloud.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_open_telekom_cloud_obs_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("open_telekom_cloud_obs_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Open Telekom Cloud OBS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Open Telekom Cloud OBS S3-compatible endpoint URL for the region where the bucket is located (example: https://obs.eu-de.otc.t-systems.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_cubbit_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("cubbit_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Cubbit bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Cubbit bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Cubbit S3-compatible endpoint gateway URL assigned to your account (example: https://s3.cubbit.eu)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_idrive_e2_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("idrive_e2_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination IDrive e2 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the IDrive e2 bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `IDrive e2 S3-compatible endpoint URL. Copy the endpoint for your bucket's region from Dashboard → Enabled regions in IDrive e2 (example: https://s3.us-east-1.idrivee2.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_hpe_alletra_storage_mp_x10000_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("hpe_alletra_storage_mp_x10000_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination HPE Alletra Storage MP X10000 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the HPE Alletra Storage MP X10000 bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `S3-compatible endpoint URL of the X10000 cluster (example: https://s3.cluster-1.example.com). Both HTTP and HTTPS are supported.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_qumulo_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("qumulo_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Qumulo bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `SigV4 signing region for the Qumulo S3 API. Qumulo Core has no region concept, so leave this empty unless your environment requires a specific signing region.`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Qumulo cluster S3 API endpoint URL, served on TCP port 9000 (example: https://qumulo.example.com:9000)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_infinidat_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("infinidat_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Infinidat bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Infinidat bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `InfiniBox InfuzeOS S3 endpoint URL — the S3 service virtual IP or DNS name (example: https://infinibox-s3.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_everpure_flashblade_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("everpure_flashblade_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Everpure FlashBlade bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Everpure FlashBlade bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `FlashBlade Object Store S3 endpoint — the array data VIP or its DNS name (example: https://flashblade-vip.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_hetzner_object_storage_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("hetzner_object_storage_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Hetzner Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Hetzner Object Storage endpoint URL for the location where the bucket is located (example: https://fsn1.your-objectstorage.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_hitachi_content_platform_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("hitachi_content_platform_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Hitachi Content Platform bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Hitachi Content Platform bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Hitachi Content Platform (HCP) S3-compatible endpoint URL (example: https://hcp.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_ceph_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("ceph_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Ceph bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Ceph bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Ceph RADOS Gateway (RGW) S3 endpoint URL for the cluster where the bucket is located (example: https://rgw.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_netapp_ontap_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("netapp_ontap_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination NetApp ONTAP S3 bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the NetApp ONTAP S3 bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `ONTAP S3 server endpoint URL — the FQDN or data LIF of the object store server (example: https://ontap-s3.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_vultr_object_storage_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("vultr_object_storage_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Vultr Object Storage bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Vultr Object Storage regional S3 endpoint URL, as shown under S3 Credentials in the Vultr Customer Portal (example: https://ewr1.vultrobjects.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_zadara_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("zadara_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Zadara bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Zadara bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Zadara Object Storage endpoint, as shown on the Object Storage page of the Zadara management console (example: https://vsa-00000001-cloud-01.zadara.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_fujitsu_eternus_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("fujitsu_eternus_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination Fujitsu ETERNUS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the Fujitsu ETERNUS bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fujitsu ETERNUS S3 endpoint URL — the appliance hostname for CS8000 COSS or AX/HX ONTAP S3 (example: https://eternus-s3.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_datacore_swarm_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("datacore_swarm_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination DataCore Swarm bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the DataCore Swarm bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `DataCore Swarm Content Gateway S3 endpoint URL. Use the Swarm storage domain name, not an Amazon S3 regional hostname (example: https://swarm.example.com).`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
+			"output_xsky_xeos_s3": schema.SingleNestedAttribute{
+				Optional: true,
+				Attributes: map[string]schema.Attribute{
+					"id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Unique name for this output`,
+					},
+					"type": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Connector type identifier.`,
+						Validators: []validator.String{
+							stringvalidator.OneOf("xsky_xeos_s3"),
+						},
+					},
+					"pipeline": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Pipeline to process data before sending out to this output`,
+					},
+					"system_fields": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Fields to automatically add to events, such as cribl_pipe. Supports wildcards.`,
+						ElementType: types.StringType,
+					},
+					"environment": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optionally, enable this config only on a specified Git branch. If empty, will be enabled everywhere.`,
+					},
+					"streamtags": schema.ListAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Metadata tags used for categorization and filtering.`,
+						ElementType: types.StringType,
+					},
+					"schema_monitor_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Configuration for Schema Monitor on this Destination.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Enable Schema Monitor to detect schema drift for this Destination. Events are sampled after this output's Pipeline runs, immediately before being sent.`,
+							},
+							"target_schemas": schema.ListNestedAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Schema Knowledge Objects that sampled events are acceptable against. An event that matches any listed schema does not count as drift.`,
+								NestedObject: schema.NestedAttributeObject{
+									Attributes: map[string]schema.Attribute{
+										"id": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `ID of the Schema Knowledge Object.`,
+										},
+										"type": schema.StringAttribute{
+											Required:    false,
+											Optional:    true,
+											Computed:    true,
+											Description: `Library that contains the schema: json for Schemas, parquet for Parquet Schemas.`,
+										},
+									},
+								},
+							},
+						},
+					},
+					"aws_authentication_method": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Authentication method.`,
+					},
+					"reuse_connections": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reuse connections between requests, which can improve performance`,
+					},
+					"reject_unauthorized": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Reject certificates that cannot be verified against a valid CA, such as self-signed certificates`,
+					},
+					"bucket": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Name of the destination XSKY XEOS bucket. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at initialization time. Example referencing a Global Variable: `myBucket-${C.vars.myVar}`",
+					},
+					"region": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Region where the XSKY XEOS bucket is located`,
+					},
+					"dest_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "Prefix to prepend to files before uploading. Must be a JavaScript expression (which can evaluate to a constant value), enclosed in quotes or backticks. Can be evaluated only at init time. Example referencing a Global Variable: `myKeyPrefix-${C.vars.myVar}`",
+					},
+					"max_concurrent_file_parts": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of parts to upload in parallel per file. Minimum part size is 5MB.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 10),
+						},
+					},
+					"verify_permissions": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Disable if you can access files within the bucket but not the bucket itself`,
+					},
+					"max_closing_files_to_backpressure": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files that can be waiting for upload before backpressure is applied`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 4200),
+						},
+					},
+					"stage_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Filesystem location in which to buffer files, before compressing and moving to final destination. Use performant and stable storage.`,
+					},
+					"add_id_to_stage_path": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Add the Output ID value to staging location`,
+					},
+					"remove_empty_dirs": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Remove empty staging directories after moving files`,
+					},
+					"partition_expr": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression defining how files are partitioned and organized. Default is date-based. If blank, Stream will fall back to the event's __partition field value – if present – otherwise to each location's root directory.`,
+					},
+					"format": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Format of the output data`,
+					},
+					"base_file_name": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `JavaScript expression to define the output filename prefix (can be constant)`,
+					},
+					"file_name_suffix": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: "JavaScript expression to define the output filename suffix (can be constant).  The `__format` variable refers to the value of the `Data format` field (`json` or `raw`).  The `__compression` field refers to the kind of compression being used (`none` or `gzip`).",
+					},
+					"max_file_size_mb": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum uncompressed output file size. Files of this size will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 1024),
+						},
+					},
+					"max_file_open_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to write to a file. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"max_file_idle_time_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum amount of time to keep inactive files open. Files open for longer than this will be closed and moved to final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(5, 86400),
+						},
+					},
+					"max_open_files": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Maximum number of files to keep open concurrently. When exceeded, @{product} will close the oldest open files and move them to the final output location.`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 2000),
+						},
+					},
+					"header_line": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If set, this line will be written to the beginning of each output file`,
+					},
+					"write_high_water_mark": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Buffer size used to write to a file`,
+						Validators: []validator.Float64{
+							float64validator.Between(16, 4096),
+						},
+					},
+					"on_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when all receivers are exerting backpressure`,
+					},
+					"deadletter_enabled": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `If a file fails to move to its final destination after the maximum number of retries, move it to a designated directory to prevent further errors`,
+					},
+					"on_disk_full_backpressure": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How to handle events when disk space is below the global 'Min free disk space' limit`,
+					},
+					"force_close_on_shutdown": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Force all staged files to close during an orderly Node shutdown. This triggers immediate upload of in-progress data — regardless of idle time, file age, or size thresholds — to minimize data loss.`,
+					},
+					"retry_settings": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Retry settings for failed file uploads.`,
+						Attributes: map[string]schema.Attribute{
+							"enabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Apply exponential backoff with jitter when file uploads fail repeatedly.`,
+							},
+							"initial_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Initial delay before first retry attempt. Valid range: 1s-5min (1000-300000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"backoff_multiplier": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Multiplier applied to backoff delay after each retry. Valid range: 1-10. Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"max_backoff_ms": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Maximum delay between retry attempts. Valid range: 1s-10min (1000-600000ms). Values outside this range will be clamped to the nearest valid value.`,
+							},
+							"jitter_percent": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Random jitter percentage added to backoff delay to prevent thundering herd. Valid range: 0-100. Values outside this range will be clamped to the nearest valid value.`,
+							},
+						},
+					},
+					"orphans": schema.SingleNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Orphan file recovery`,
+						Attributes: map[string]schema.Attribute{
+							"disabled": schema.BoolAttribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Periodically scan the staging directory for files not tracked by any Worker manifest to recover them`,
+							},
+							"period_min": schema.Float64Attribute{
+								Required:    false,
+								Optional:    true,
+								Computed:    true,
+								Description: `Minimum interval between reconciliation runs`,
+								Validators: []validator.Float64{
+									float64validator.Between(5, 1440),
+								},
+							},
+						},
+					},
+					"endpoint": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `XSKY XEOS object storage gateway endpoint URL (example: https://xeos.example.com)`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^https?://.*`), "must match pattern ^https?://.*"),
+						},
+					},
+					"object_acl": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Object ACL to assign to uploaded objects`,
+					},
+					"server_side_encryption": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Server-side encryption to use for uploaded objects`,
+					},
+					"kms_key_id": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `ID or ARN of the KMS customer-managed key to use for encryption`,
+					},
+					"description": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Optional description for this configuration.`,
+					},
+					"aws_secret": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Select or create a stored secret that references your access key and secret key`,
+					},
+					"compress": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Data compression format to apply to HTTP content before it is delivered`,
+					},
+					"compression_level": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Compression level to apply before moving files to final destination`,
+					},
+					"automatic_schema": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Automatically calculate the schema based on the events of each Parquet file generated`,
+					},
+					"parquet_schema": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `To add a new schema, navigate to Processing > Knowledge > Parquet Schemas`,
+						Validators: []validator.String{
+							stringvalidator.UTF8LengthAtLeast(1),
+						},
+					},
+					"parquet_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Determines which data types are supported and how they are represented`,
+					},
+					"parquet_data_page_version": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Serialization format of data pages. Note that some reader implementations use Data page V2's attributes to work more efficiently, while others ignore it.`,
+					},
+					"parquet_row_group_length": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The number of rows that every group will contain. The final group can contain a smaller number of rows.`,
+						Validators: []validator.Float64{
+							float64validator.Between(1, 67108864),
+						},
+					},
+					"parquet_page_size": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Target memory size for page segments, such as 1MB or 128MB. Generally, lower values improve reading speed, while higher values improve compression.`,
+						Validators: []validator.String{
+							stringvalidator.RegexMatches(regexp.MustCompile(`^\d+\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$`), "must match pattern ^\\d+\\s*(?:[kK][bB]|[mM][bB]|[gG][bB]|[tT][bB])?$"),
+						},
+					},
+					"should_log_invalid_rows": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Log up to 3 rows that @{product} skips due to data mismatch`,
+					},
+					"key_value_metadata": schema.ListNestedAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The metadata of files the Destination writes will include the properties you add here as key-value pairs. Useful for tagging. Examples: "key":"OCSF Event Class", "value":"9001"`,
+						Validators: []validator.List{
+							listvalidator.SizeAtLeast(0),
+						},
+						NestedObject: schema.NestedAttributeObject{
+							Attributes: map[string]schema.Attribute{
+								"key": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Key`,
+								},
+								"value": schema.StringAttribute{
+									Required:    false,
+									Optional:    true,
+									Computed:    true,
+									Description: `Value`,
+								},
+							},
+						},
+					},
+					"enable_statistics": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Statistics profile an entire file in terms of minimum/maximum values within data, numbers of nulls, etc. You can use Parquet tools to view statistics.`,
+					},
+					"enable_write_page_index": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `One page index contains statistics for one data page. Parquet readers use statistics to enable page skipping.`,
+					},
+					"enable_page_checksum": schema.BoolAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Parquet tools can use the checksum of a Parquet page to verify data integrity`,
+					},
+					"empty_dir_cleanup_sec": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `How frequently, in seconds, to clean up empty directories`,
+						Validators: []validator.Float64{
+							float64validator.Between(10, 86400),
+						},
+					},
+					"directory_batch_size": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Number of directories to process in each batch during cleanup of empty directories. Minimum is 10, maximum is 10000. Higher values may require more memory.`,
+					},
+					"deadletter_path": schema.StringAttribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `Storage location for files that fail to reach their final destination after maximum retries are exceeded`,
+					},
+					"max_retry_num": schema.Float64Attribute{
+						Required:    false,
+						Optional:    true,
+						Computed:    true,
+						Description: `The maximum number of times a file will attempt to move to its final destination before being dead-lettered`,
+						Validators: []validator.Float64{
+							float64validator.AtLeast(1),
+						},
+					},
+				},
+			},
 		},
 	}
 }
@@ -48390,6 +58956,9 @@ func isDestinationImportState(state *DestinationModel) bool {
 	if state.OutputScalityS3 != nil {
 		return false
 	}
+	if state.OutputSpectraBlackpearlS3 != nil {
+		return false
+	}
 	if state.OutputAkamaiObjectStorageS3 != nil {
 		return false
 	}
@@ -48423,6 +58992,9 @@ func isDestinationImportState(state *DestinationModel) bool {
 	if state.OutputScalewayObjectStorageS3 != nil {
 		return false
 	}
+	if state.OutputNetappStoragegridS3 != nil {
+		return false
+	}
 	if state.OutputDigitaloceanSpacesS3 != nil {
 		return false
 	}
@@ -48432,6 +59004,9 @@ func isDestinationImportState(state *DestinationModel) bool {
 	if state.OutputOracleCloudS3 != nil {
 		return false
 	}
+	if state.OutputHitachiVspOneObjectS3 != nil {
+		return false
+	}
 	if state.OutputDatabricksZerobus != nil {
 		return false
 	}
@@ -48439,6 +59014,63 @@ func isDestinationImportState(state *DestinationModel) bool {
 		return false
 	}
 	if state.OutputFortisiem != nil {
+		return false
+	}
+	if state.OutputVastS3 != nil {
+		return false
+	}
+	if state.OutputQuantumActivescaleS3 != nil {
+		return false
+	}
+	if state.OutputHuaweiCloudObsS3 != nil {
+		return false
+	}
+	if state.OutputOpenTelekomCloudObsS3 != nil {
+		return false
+	}
+	if state.OutputCubbitS3 != nil {
+		return false
+	}
+	if state.OutputIDriveE2S3 != nil {
+		return false
+	}
+	if state.OutputHpeAlletraStorageMpX10000S3 != nil {
+		return false
+	}
+	if state.OutputQumuloS3 != nil {
+		return false
+	}
+	if state.OutputInfinidatS3 != nil {
+		return false
+	}
+	if state.OutputEverpureFlashbladeS3 != nil {
+		return false
+	}
+	if state.OutputHetznerObjectStorageS3 != nil {
+		return false
+	}
+	if state.OutputHitachiContentPlatformS3 != nil {
+		return false
+	}
+	if state.OutputCephS3 != nil {
+		return false
+	}
+	if state.OutputNetappOntapS3 != nil {
+		return false
+	}
+	if state.OutputVultrObjectStorageS3 != nil {
+		return false
+	}
+	if state.OutputZadaraS3 != nil {
+		return false
+	}
+	if state.OutputFujitsuEternusS3 != nil {
+		return false
+	}
+	if state.OutputDatacoreSwarmS3 != nil {
+		return false
+	}
+	if state.OutputXskyXeosS3 != nil {
 		return false
 	}
 	return true
@@ -71032,6 +81664,311 @@ func applyDestinationAPIToState(api *DestinationModel, state *DestinationModel, 
 			state.OutputScalityS3.MaxRetryNum = types.Float64Null()
 		}
 	}
+	if api.OutputSpectraBlackpearlS3 != nil {
+		if state.OutputSpectraBlackpearlS3 == nil {
+			state.OutputSpectraBlackpearlS3 = &OutputSpectraBlackpearlS3Model{}
+		}
+		if !api.OutputSpectraBlackpearlS3.ID.IsNull() && !api.OutputSpectraBlackpearlS3.ID.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ID = api.OutputSpectraBlackpearlS3.ID
+		} else if state.OutputSpectraBlackpearlS3.ID.IsNull() || state.OutputSpectraBlackpearlS3.ID.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ID = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Type.IsNull() && !api.OutputSpectraBlackpearlS3.Type.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Type = api.OutputSpectraBlackpearlS3.Type
+		} else if state.OutputSpectraBlackpearlS3.Type.IsNull() || state.OutputSpectraBlackpearlS3.Type.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Type = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Pipeline.IsNull() && !api.OutputSpectraBlackpearlS3.Pipeline.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Pipeline = api.OutputSpectraBlackpearlS3.Pipeline
+		} else if state.OutputSpectraBlackpearlS3.Pipeline.IsNull() || state.OutputSpectraBlackpearlS3.Pipeline.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.SystemFields.IsNull() && !api.OutputSpectraBlackpearlS3.SystemFields.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.SystemFields = api.OutputSpectraBlackpearlS3.SystemFields
+		} else if state.OutputSpectraBlackpearlS3.SystemFields.IsNull() || state.OutputSpectraBlackpearlS3.SystemFields.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputSpectraBlackpearlS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputSpectraBlackpearlS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputSpectraBlackpearlS3.Environment.IsNull() && !api.OutputSpectraBlackpearlS3.Environment.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Environment = api.OutputSpectraBlackpearlS3.Environment
+		} else if state.OutputSpectraBlackpearlS3.Environment.IsNull() || state.OutputSpectraBlackpearlS3.Environment.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Environment = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Streamtags.IsNull() && !api.OutputSpectraBlackpearlS3.Streamtags.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Streamtags = api.OutputSpectraBlackpearlS3.Streamtags
+		} else if state.OutputSpectraBlackpearlS3.Streamtags.IsNull() || state.OutputSpectraBlackpearlS3.Streamtags.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputSpectraBlackpearlS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputSpectraBlackpearlS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputSpectraBlackpearlS3.SchemaMonitorSettings.IsNull() && !api.OutputSpectraBlackpearlS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.SchemaMonitorSettings = api.OutputSpectraBlackpearlS3.SchemaMonitorSettings
+		} else if state.OutputSpectraBlackpearlS3.SchemaMonitorSettings.IsNull() || state.OutputSpectraBlackpearlS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.SchemaMonitorSettings = types.ObjectNull(OutputSpectraBlackpearlS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputSpectraBlackpearlS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputSpectraBlackpearlS3.SchemaMonitorSettings = types.ObjectNull(OutputSpectraBlackpearlS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputSpectraBlackpearlS3.AwsAuthenticationMethod.IsNull() && !api.OutputSpectraBlackpearlS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AwsAuthenticationMethod = api.OutputSpectraBlackpearlS3.AwsAuthenticationMethod
+		} else if state.OutputSpectraBlackpearlS3.AwsAuthenticationMethod.IsNull() || state.OutputSpectraBlackpearlS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ReuseConnections.IsNull() && !api.OutputSpectraBlackpearlS3.ReuseConnections.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ReuseConnections = api.OutputSpectraBlackpearlS3.ReuseConnections
+		} else if state.OutputSpectraBlackpearlS3.ReuseConnections.IsNull() || state.OutputSpectraBlackpearlS3.ReuseConnections.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.RejectUnauthorized.IsNull() && !api.OutputSpectraBlackpearlS3.RejectUnauthorized.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.RejectUnauthorized = api.OutputSpectraBlackpearlS3.RejectUnauthorized
+		} else if state.OutputSpectraBlackpearlS3.RejectUnauthorized.IsNull() || state.OutputSpectraBlackpearlS3.RejectUnauthorized.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Bucket.IsNull() && !api.OutputSpectraBlackpearlS3.Bucket.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Bucket = api.OutputSpectraBlackpearlS3.Bucket
+		} else if state.OutputSpectraBlackpearlS3.Bucket.IsNull() || state.OutputSpectraBlackpearlS3.Bucket.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Bucket = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Region.IsNull() && !api.OutputSpectraBlackpearlS3.Region.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Region = api.OutputSpectraBlackpearlS3.Region
+		} else if state.OutputSpectraBlackpearlS3.Region.IsNull() || state.OutputSpectraBlackpearlS3.Region.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Region = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.DestPath.IsNull() && !api.OutputSpectraBlackpearlS3.DestPath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DestPath = api.OutputSpectraBlackpearlS3.DestPath
+		} else if state.OutputSpectraBlackpearlS3.DestPath.IsNull() || state.OutputSpectraBlackpearlS3.DestPath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DestPath = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxConcurrentFileParts.IsNull() && !api.OutputSpectraBlackpearlS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxConcurrentFileParts = api.OutputSpectraBlackpearlS3.MaxConcurrentFileParts
+		} else if state.OutputSpectraBlackpearlS3.MaxConcurrentFileParts.IsNull() || state.OutputSpectraBlackpearlS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.VerifyPermissions.IsNull() && !api.OutputSpectraBlackpearlS3.VerifyPermissions.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.VerifyPermissions = api.OutputSpectraBlackpearlS3.VerifyPermissions
+		} else if state.OutputSpectraBlackpearlS3.VerifyPermissions.IsNull() || state.OutputSpectraBlackpearlS3.VerifyPermissions.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure = api.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure
+		} else if state.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.StagePath.IsNull() && !api.OutputSpectraBlackpearlS3.StagePath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.StagePath = api.OutputSpectraBlackpearlS3.StagePath
+		} else if state.OutputSpectraBlackpearlS3.StagePath.IsNull() || state.OutputSpectraBlackpearlS3.StagePath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.StagePath = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.AddIDToStagePath.IsNull() && !api.OutputSpectraBlackpearlS3.AddIDToStagePath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AddIDToStagePath = api.OutputSpectraBlackpearlS3.AddIDToStagePath
+		} else if state.OutputSpectraBlackpearlS3.AddIDToStagePath.IsNull() || state.OutputSpectraBlackpearlS3.AddIDToStagePath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.RemoveEmptyDirs.IsNull() && !api.OutputSpectraBlackpearlS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.RemoveEmptyDirs = api.OutputSpectraBlackpearlS3.RemoveEmptyDirs
+		} else if state.OutputSpectraBlackpearlS3.RemoveEmptyDirs.IsNull() || state.OutputSpectraBlackpearlS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.PartitionExpr.IsNull() && !api.OutputSpectraBlackpearlS3.PartitionExpr.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.PartitionExpr = api.OutputSpectraBlackpearlS3.PartitionExpr
+		} else if state.OutputSpectraBlackpearlS3.PartitionExpr.IsNull() || state.OutputSpectraBlackpearlS3.PartitionExpr.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Format.IsNull() && !api.OutputSpectraBlackpearlS3.Format.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Format = api.OutputSpectraBlackpearlS3.Format
+		} else if state.OutputSpectraBlackpearlS3.Format.IsNull() || state.OutputSpectraBlackpearlS3.Format.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Format = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.BaseFileName.IsNull() && !api.OutputSpectraBlackpearlS3.BaseFileName.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.BaseFileName = api.OutputSpectraBlackpearlS3.BaseFileName
+		} else if state.OutputSpectraBlackpearlS3.BaseFileName.IsNull() || state.OutputSpectraBlackpearlS3.BaseFileName.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.FileNameSuffix.IsNull() && !api.OutputSpectraBlackpearlS3.FileNameSuffix.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.FileNameSuffix = api.OutputSpectraBlackpearlS3.FileNameSuffix
+		} else if state.OutputSpectraBlackpearlS3.FileNameSuffix.IsNull() || state.OutputSpectraBlackpearlS3.FileNameSuffix.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxFileSizeMB.IsNull() && !api.OutputSpectraBlackpearlS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxFileSizeMB = api.OutputSpectraBlackpearlS3.MaxFileSizeMB
+		} else if state.OutputSpectraBlackpearlS3.MaxFileSizeMB.IsNull() || state.OutputSpectraBlackpearlS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec.IsNull() && !api.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec = api.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec
+		} else if state.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec.IsNull() || state.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec.IsNull() && !api.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec = api.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec
+		} else if state.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec.IsNull() || state.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxOpenFiles.IsNull() && !api.OutputSpectraBlackpearlS3.MaxOpenFiles.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxOpenFiles = api.OutputSpectraBlackpearlS3.MaxOpenFiles
+		} else if state.OutputSpectraBlackpearlS3.MaxOpenFiles.IsNull() || state.OutputSpectraBlackpearlS3.MaxOpenFiles.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.HeaderLine.IsNull() && !api.OutputSpectraBlackpearlS3.HeaderLine.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.HeaderLine = api.OutputSpectraBlackpearlS3.HeaderLine
+		} else if state.OutputSpectraBlackpearlS3.HeaderLine.IsNull() || state.OutputSpectraBlackpearlS3.HeaderLine.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.WriteHighWaterMark.IsNull() && !api.OutputSpectraBlackpearlS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.WriteHighWaterMark = api.OutputSpectraBlackpearlS3.WriteHighWaterMark
+		} else if state.OutputSpectraBlackpearlS3.WriteHighWaterMark.IsNull() || state.OutputSpectraBlackpearlS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.OnBackpressure.IsNull() && !api.OutputSpectraBlackpearlS3.OnBackpressure.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.OnBackpressure = api.OutputSpectraBlackpearlS3.OnBackpressure
+		} else if state.OutputSpectraBlackpearlS3.OnBackpressure.IsNull() || state.OutputSpectraBlackpearlS3.OnBackpressure.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.DeadletterEnabled.IsNull() && !api.OutputSpectraBlackpearlS3.DeadletterEnabled.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DeadletterEnabled = api.OutputSpectraBlackpearlS3.DeadletterEnabled
+		} else if state.OutputSpectraBlackpearlS3.DeadletterEnabled.IsNull() || state.OutputSpectraBlackpearlS3.DeadletterEnabled.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.OnDiskFullBackpressure.IsNull() && !api.OutputSpectraBlackpearlS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.OnDiskFullBackpressure = api.OutputSpectraBlackpearlS3.OnDiskFullBackpressure
+		} else if state.OutputSpectraBlackpearlS3.OnDiskFullBackpressure.IsNull() || state.OutputSpectraBlackpearlS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ForceCloseOnShutdown.IsNull() && !api.OutputSpectraBlackpearlS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ForceCloseOnShutdown = api.OutputSpectraBlackpearlS3.ForceCloseOnShutdown
+		} else if state.OutputSpectraBlackpearlS3.ForceCloseOnShutdown.IsNull() || state.OutputSpectraBlackpearlS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.RetrySettings.IsNull() && !api.OutputSpectraBlackpearlS3.RetrySettings.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.RetrySettings = api.OutputSpectraBlackpearlS3.RetrySettings
+		} else if state.OutputSpectraBlackpearlS3.RetrySettings.IsNull() || state.OutputSpectraBlackpearlS3.RetrySettings.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.RetrySettings = types.ObjectNull(OutputSpectraBlackpearlS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputSpectraBlackpearlS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputSpectraBlackpearlS3.RetrySettings = types.ObjectNull(OutputSpectraBlackpearlS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputSpectraBlackpearlS3.Orphans.IsNull() && !api.OutputSpectraBlackpearlS3.Orphans.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Orphans = api.OutputSpectraBlackpearlS3.Orphans
+		} else if state.OutputSpectraBlackpearlS3.Orphans.IsNull() || state.OutputSpectraBlackpearlS3.Orphans.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Orphans = types.ObjectNull(OutputSpectraBlackpearlS3OrphansAttrTypes())
+		}
+		if len(state.OutputSpectraBlackpearlS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputSpectraBlackpearlS3.Orphans = types.ObjectNull(OutputSpectraBlackpearlS3OrphansAttrTypes())
+		}
+		if !api.OutputSpectraBlackpearlS3.ObjectACL.IsNull() && !api.OutputSpectraBlackpearlS3.ObjectACL.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ObjectACL = api.OutputSpectraBlackpearlS3.ObjectACL
+		} else if state.OutputSpectraBlackpearlS3.ObjectACL.IsNull() || state.OutputSpectraBlackpearlS3.ObjectACL.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Endpoint.IsNull() && !api.OutputSpectraBlackpearlS3.Endpoint.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Endpoint = api.OutputSpectraBlackpearlS3.Endpoint
+		} else if state.OutputSpectraBlackpearlS3.Endpoint.IsNull() || state.OutputSpectraBlackpearlS3.Endpoint.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Description.IsNull() && !api.OutputSpectraBlackpearlS3.Description.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Description = api.OutputSpectraBlackpearlS3.Description
+		} else if state.OutputSpectraBlackpearlS3.Description.IsNull() || state.OutputSpectraBlackpearlS3.Description.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Description = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.AwsSecret.IsNull() && !api.OutputSpectraBlackpearlS3.AwsSecret.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AwsSecret = api.OutputSpectraBlackpearlS3.AwsSecret
+		} else if state.OutputSpectraBlackpearlS3.AwsSecret.IsNull() || state.OutputSpectraBlackpearlS3.AwsSecret.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.Compress.IsNull() && !api.OutputSpectraBlackpearlS3.Compress.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Compress = api.OutputSpectraBlackpearlS3.Compress
+		} else if state.OutputSpectraBlackpearlS3.Compress.IsNull() || state.OutputSpectraBlackpearlS3.Compress.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.Compress = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.CompressionLevel.IsNull() && !api.OutputSpectraBlackpearlS3.CompressionLevel.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.CompressionLevel = api.OutputSpectraBlackpearlS3.CompressionLevel
+		} else if state.OutputSpectraBlackpearlS3.CompressionLevel.IsNull() || state.OutputSpectraBlackpearlS3.CompressionLevel.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.AutomaticSchema.IsNull() && !api.OutputSpectraBlackpearlS3.AutomaticSchema.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AutomaticSchema = api.OutputSpectraBlackpearlS3.AutomaticSchema
+		} else if state.OutputSpectraBlackpearlS3.AutomaticSchema.IsNull() || state.OutputSpectraBlackpearlS3.AutomaticSchema.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ParquetSchema.IsNull() && !api.OutputSpectraBlackpearlS3.ParquetSchema.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetSchema = api.OutputSpectraBlackpearlS3.ParquetSchema
+		} else if state.OutputSpectraBlackpearlS3.ParquetSchema.IsNull() || state.OutputSpectraBlackpearlS3.ParquetSchema.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ParquetVersion.IsNull() && !api.OutputSpectraBlackpearlS3.ParquetVersion.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetVersion = api.OutputSpectraBlackpearlS3.ParquetVersion
+		} else if state.OutputSpectraBlackpearlS3.ParquetVersion.IsNull() || state.OutputSpectraBlackpearlS3.ParquetVersion.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ParquetDataPageVersion.IsNull() && !api.OutputSpectraBlackpearlS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetDataPageVersion = api.OutputSpectraBlackpearlS3.ParquetDataPageVersion
+		} else if state.OutputSpectraBlackpearlS3.ParquetDataPageVersion.IsNull() || state.OutputSpectraBlackpearlS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ParquetRowGroupLength.IsNull() && !api.OutputSpectraBlackpearlS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetRowGroupLength = api.OutputSpectraBlackpearlS3.ParquetRowGroupLength
+		} else if state.OutputSpectraBlackpearlS3.ParquetRowGroupLength.IsNull() || state.OutputSpectraBlackpearlS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.ParquetPageSize.IsNull() && !api.OutputSpectraBlackpearlS3.ParquetPageSize.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetPageSize = api.OutputSpectraBlackpearlS3.ParquetPageSize
+		} else if state.OutputSpectraBlackpearlS3.ParquetPageSize.IsNull() || state.OutputSpectraBlackpearlS3.ParquetPageSize.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.ShouldLogInvalidRows.IsNull() && !api.OutputSpectraBlackpearlS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ShouldLogInvalidRows = api.OutputSpectraBlackpearlS3.ShouldLogInvalidRows
+		} else if state.OutputSpectraBlackpearlS3.ShouldLogInvalidRows.IsNull() || state.OutputSpectraBlackpearlS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.KeyValueMetadata.IsNull() && !api.OutputSpectraBlackpearlS3.KeyValueMetadata.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.KeyValueMetadata = api.OutputSpectraBlackpearlS3.KeyValueMetadata
+		} else if state.OutputSpectraBlackpearlS3.KeyValueMetadata.IsNull() || state.OutputSpectraBlackpearlS3.KeyValueMetadata.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputSpectraBlackpearlS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputSpectraBlackpearlS3.KeyValueMetadata.IsNull() || state.OutputSpectraBlackpearlS3.KeyValueMetadata.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputSpectraBlackpearlS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputSpectraBlackpearlS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputSpectraBlackpearlS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputSpectraBlackpearlS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputSpectraBlackpearlS3.EnableStatistics.IsNull() && !api.OutputSpectraBlackpearlS3.EnableStatistics.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EnableStatistics = api.OutputSpectraBlackpearlS3.EnableStatistics
+		} else if state.OutputSpectraBlackpearlS3.EnableStatistics.IsNull() || state.OutputSpectraBlackpearlS3.EnableStatistics.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.EnableWritePageIndex.IsNull() && !api.OutputSpectraBlackpearlS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EnableWritePageIndex = api.OutputSpectraBlackpearlS3.EnableWritePageIndex
+		} else if state.OutputSpectraBlackpearlS3.EnableWritePageIndex.IsNull() || state.OutputSpectraBlackpearlS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.EnablePageChecksum.IsNull() && !api.OutputSpectraBlackpearlS3.EnablePageChecksum.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EnablePageChecksum = api.OutputSpectraBlackpearlS3.EnablePageChecksum
+		} else if state.OutputSpectraBlackpearlS3.EnablePageChecksum.IsNull() || state.OutputSpectraBlackpearlS3.EnablePageChecksum.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.EmptyDirCleanupSec.IsNull() && !api.OutputSpectraBlackpearlS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EmptyDirCleanupSec = api.OutputSpectraBlackpearlS3.EmptyDirCleanupSec
+		} else if state.OutputSpectraBlackpearlS3.EmptyDirCleanupSec.IsNull() || state.OutputSpectraBlackpearlS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.DirectoryBatchSize.IsNull() && !api.OutputSpectraBlackpearlS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DirectoryBatchSize = api.OutputSpectraBlackpearlS3.DirectoryBatchSize
+		} else if state.OutputSpectraBlackpearlS3.DirectoryBatchSize.IsNull() || state.OutputSpectraBlackpearlS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputSpectraBlackpearlS3.DeadletterPath.IsNull() && !api.OutputSpectraBlackpearlS3.DeadletterPath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DeadletterPath = api.OutputSpectraBlackpearlS3.DeadletterPath
+		} else if state.OutputSpectraBlackpearlS3.DeadletterPath.IsNull() || state.OutputSpectraBlackpearlS3.DeadletterPath.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputSpectraBlackpearlS3.MaxRetryNum.IsNull() && !api.OutputSpectraBlackpearlS3.MaxRetryNum.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxRetryNum = api.OutputSpectraBlackpearlS3.MaxRetryNum
+		} else if state.OutputSpectraBlackpearlS3.MaxRetryNum.IsNull() || state.OutputSpectraBlackpearlS3.MaxRetryNum.IsUnknown() {
+			state.OutputSpectraBlackpearlS3.MaxRetryNum = types.Float64Null()
+		}
+	}
 	if api.OutputAkamaiObjectStorageS3 != nil {
 		if state.OutputAkamaiObjectStorageS3 == nil {
 			state.OutputAkamaiObjectStorageS3 = &OutputAkamaiObjectStorageS3Model{}
@@ -74342,6 +85279,326 @@ func applyDestinationAPIToState(api *DestinationModel, state *DestinationModel, 
 			state.OutputScalewayObjectStorageS3.MaxRetryNum = types.Float64Null()
 		}
 	}
+	if api.OutputNetappStoragegridS3 != nil {
+		if state.OutputNetappStoragegridS3 == nil {
+			state.OutputNetappStoragegridS3 = &OutputNetappStoragegridS3Model{}
+		}
+		if !api.OutputNetappStoragegridS3.ID.IsNull() && !api.OutputNetappStoragegridS3.ID.IsUnknown() {
+			state.OutputNetappStoragegridS3.ID = api.OutputNetappStoragegridS3.ID
+		} else if state.OutputNetappStoragegridS3.ID.IsNull() || state.OutputNetappStoragegridS3.ID.IsUnknown() {
+			state.OutputNetappStoragegridS3.ID = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Type.IsNull() && !api.OutputNetappStoragegridS3.Type.IsUnknown() {
+			state.OutputNetappStoragegridS3.Type = api.OutputNetappStoragegridS3.Type
+		} else if state.OutputNetappStoragegridS3.Type.IsNull() || state.OutputNetappStoragegridS3.Type.IsUnknown() {
+			state.OutputNetappStoragegridS3.Type = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Pipeline.IsNull() && !api.OutputNetappStoragegridS3.Pipeline.IsUnknown() {
+			state.OutputNetappStoragegridS3.Pipeline = api.OutputNetappStoragegridS3.Pipeline
+		} else if state.OutputNetappStoragegridS3.Pipeline.IsNull() || state.OutputNetappStoragegridS3.Pipeline.IsUnknown() {
+			state.OutputNetappStoragegridS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.SystemFields.IsNull() && !api.OutputNetappStoragegridS3.SystemFields.IsUnknown() {
+			state.OutputNetappStoragegridS3.SystemFields = api.OutputNetappStoragegridS3.SystemFields
+		} else if state.OutputNetappStoragegridS3.SystemFields.IsNull() || state.OutputNetappStoragegridS3.SystemFields.IsUnknown() {
+			state.OutputNetappStoragegridS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputNetappStoragegridS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputNetappStoragegridS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputNetappStoragegridS3.Environment.IsNull() && !api.OutputNetappStoragegridS3.Environment.IsUnknown() {
+			state.OutputNetappStoragegridS3.Environment = api.OutputNetappStoragegridS3.Environment
+		} else if state.OutputNetappStoragegridS3.Environment.IsNull() || state.OutputNetappStoragegridS3.Environment.IsUnknown() {
+			state.OutputNetappStoragegridS3.Environment = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Streamtags.IsNull() && !api.OutputNetappStoragegridS3.Streamtags.IsUnknown() {
+			state.OutputNetappStoragegridS3.Streamtags = api.OutputNetappStoragegridS3.Streamtags
+		} else if state.OutputNetappStoragegridS3.Streamtags.IsNull() || state.OutputNetappStoragegridS3.Streamtags.IsUnknown() {
+			state.OutputNetappStoragegridS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputNetappStoragegridS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputNetappStoragegridS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputNetappStoragegridS3.SchemaMonitorSettings.IsNull() && !api.OutputNetappStoragegridS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputNetappStoragegridS3.SchemaMonitorSettings = api.OutputNetappStoragegridS3.SchemaMonitorSettings
+		} else if state.OutputNetappStoragegridS3.SchemaMonitorSettings.IsNull() || state.OutputNetappStoragegridS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputNetappStoragegridS3.SchemaMonitorSettings = types.ObjectNull(OutputNetappStoragegridS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputNetappStoragegridS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputNetappStoragegridS3.SchemaMonitorSettings = types.ObjectNull(OutputNetappStoragegridS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputNetappStoragegridS3.AwsAuthenticationMethod.IsNull() && !api.OutputNetappStoragegridS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputNetappStoragegridS3.AwsAuthenticationMethod = api.OutputNetappStoragegridS3.AwsAuthenticationMethod
+		} else if state.OutputNetappStoragegridS3.AwsAuthenticationMethod.IsNull() || state.OutputNetappStoragegridS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputNetappStoragegridS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ReuseConnections.IsNull() && !api.OutputNetappStoragegridS3.ReuseConnections.IsUnknown() {
+			state.OutputNetappStoragegridS3.ReuseConnections = api.OutputNetappStoragegridS3.ReuseConnections
+		} else if state.OutputNetappStoragegridS3.ReuseConnections.IsNull() || state.OutputNetappStoragegridS3.ReuseConnections.IsUnknown() {
+			state.OutputNetappStoragegridS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.RejectUnauthorized.IsNull() && !api.OutputNetappStoragegridS3.RejectUnauthorized.IsUnknown() {
+			state.OutputNetappStoragegridS3.RejectUnauthorized = api.OutputNetappStoragegridS3.RejectUnauthorized
+		} else if state.OutputNetappStoragegridS3.RejectUnauthorized.IsNull() || state.OutputNetappStoragegridS3.RejectUnauthorized.IsUnknown() {
+			state.OutputNetappStoragegridS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.Bucket.IsNull() && !api.OutputNetappStoragegridS3.Bucket.IsUnknown() {
+			state.OutputNetappStoragegridS3.Bucket = api.OutputNetappStoragegridS3.Bucket
+		} else if state.OutputNetappStoragegridS3.Bucket.IsNull() || state.OutputNetappStoragegridS3.Bucket.IsUnknown() {
+			state.OutputNetappStoragegridS3.Bucket = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Region.IsNull() && !api.OutputNetappStoragegridS3.Region.IsUnknown() {
+			state.OutputNetappStoragegridS3.Region = api.OutputNetappStoragegridS3.Region
+		} else if state.OutputNetappStoragegridS3.Region.IsNull() || state.OutputNetappStoragegridS3.Region.IsUnknown() {
+			state.OutputNetappStoragegridS3.Region = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.DestPath.IsNull() && !api.OutputNetappStoragegridS3.DestPath.IsUnknown() {
+			state.OutputNetappStoragegridS3.DestPath = api.OutputNetappStoragegridS3.DestPath
+		} else if state.OutputNetappStoragegridS3.DestPath.IsNull() || state.OutputNetappStoragegridS3.DestPath.IsUnknown() {
+			state.OutputNetappStoragegridS3.DestPath = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.MaxConcurrentFileParts.IsNull() && !api.OutputNetappStoragegridS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxConcurrentFileParts = api.OutputNetappStoragegridS3.MaxConcurrentFileParts
+		} else if state.OutputNetappStoragegridS3.MaxConcurrentFileParts.IsNull() || state.OutputNetappStoragegridS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.VerifyPermissions.IsNull() && !api.OutputNetappStoragegridS3.VerifyPermissions.IsUnknown() {
+			state.OutputNetappStoragegridS3.VerifyPermissions = api.OutputNetappStoragegridS3.VerifyPermissions
+		} else if state.OutputNetappStoragegridS3.VerifyPermissions.IsNull() || state.OutputNetappStoragegridS3.VerifyPermissions.IsUnknown() {
+			state.OutputNetappStoragegridS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure = api.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure
+		} else if state.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.StagePath.IsNull() && !api.OutputNetappStoragegridS3.StagePath.IsUnknown() {
+			state.OutputNetappStoragegridS3.StagePath = api.OutputNetappStoragegridS3.StagePath
+		} else if state.OutputNetappStoragegridS3.StagePath.IsNull() || state.OutputNetappStoragegridS3.StagePath.IsUnknown() {
+			state.OutputNetappStoragegridS3.StagePath = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.AddIDToStagePath.IsNull() && !api.OutputNetappStoragegridS3.AddIDToStagePath.IsUnknown() {
+			state.OutputNetappStoragegridS3.AddIDToStagePath = api.OutputNetappStoragegridS3.AddIDToStagePath
+		} else if state.OutputNetappStoragegridS3.AddIDToStagePath.IsNull() || state.OutputNetappStoragegridS3.AddIDToStagePath.IsUnknown() {
+			state.OutputNetappStoragegridS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.RemoveEmptyDirs.IsNull() && !api.OutputNetappStoragegridS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputNetappStoragegridS3.RemoveEmptyDirs = api.OutputNetappStoragegridS3.RemoveEmptyDirs
+		} else if state.OutputNetappStoragegridS3.RemoveEmptyDirs.IsNull() || state.OutputNetappStoragegridS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputNetappStoragegridS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.PartitionExpr.IsNull() && !api.OutputNetappStoragegridS3.PartitionExpr.IsUnknown() {
+			state.OutputNetappStoragegridS3.PartitionExpr = api.OutputNetappStoragegridS3.PartitionExpr
+		} else if state.OutputNetappStoragegridS3.PartitionExpr.IsNull() || state.OutputNetappStoragegridS3.PartitionExpr.IsUnknown() {
+			state.OutputNetappStoragegridS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Format.IsNull() && !api.OutputNetappStoragegridS3.Format.IsUnknown() {
+			state.OutputNetappStoragegridS3.Format = api.OutputNetappStoragegridS3.Format
+		} else if state.OutputNetappStoragegridS3.Format.IsNull() || state.OutputNetappStoragegridS3.Format.IsUnknown() {
+			state.OutputNetappStoragegridS3.Format = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.BaseFileName.IsNull() && !api.OutputNetappStoragegridS3.BaseFileName.IsUnknown() {
+			state.OutputNetappStoragegridS3.BaseFileName = api.OutputNetappStoragegridS3.BaseFileName
+		} else if state.OutputNetappStoragegridS3.BaseFileName.IsNull() || state.OutputNetappStoragegridS3.BaseFileName.IsUnknown() {
+			state.OutputNetappStoragegridS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.FileNameSuffix.IsNull() && !api.OutputNetappStoragegridS3.FileNameSuffix.IsUnknown() {
+			state.OutputNetappStoragegridS3.FileNameSuffix = api.OutputNetappStoragegridS3.FileNameSuffix
+		} else if state.OutputNetappStoragegridS3.FileNameSuffix.IsNull() || state.OutputNetappStoragegridS3.FileNameSuffix.IsUnknown() {
+			state.OutputNetappStoragegridS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.MaxFileSizeMB.IsNull() && !api.OutputNetappStoragegridS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxFileSizeMB = api.OutputNetappStoragegridS3.MaxFileSizeMB
+		} else if state.OutputNetappStoragegridS3.MaxFileSizeMB.IsNull() || state.OutputNetappStoragegridS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.MaxFileOpenTimeSec.IsNull() && !api.OutputNetappStoragegridS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxFileOpenTimeSec = api.OutputNetappStoragegridS3.MaxFileOpenTimeSec
+		} else if state.OutputNetappStoragegridS3.MaxFileOpenTimeSec.IsNull() || state.OutputNetappStoragegridS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.MaxFileIDleTimeSec.IsNull() && !api.OutputNetappStoragegridS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxFileIDleTimeSec = api.OutputNetappStoragegridS3.MaxFileIDleTimeSec
+		} else if state.OutputNetappStoragegridS3.MaxFileIDleTimeSec.IsNull() || state.OutputNetappStoragegridS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.MaxOpenFiles.IsNull() && !api.OutputNetappStoragegridS3.MaxOpenFiles.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxOpenFiles = api.OutputNetappStoragegridS3.MaxOpenFiles
+		} else if state.OutputNetappStoragegridS3.MaxOpenFiles.IsNull() || state.OutputNetappStoragegridS3.MaxOpenFiles.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.HeaderLine.IsNull() && !api.OutputNetappStoragegridS3.HeaderLine.IsUnknown() {
+			state.OutputNetappStoragegridS3.HeaderLine = api.OutputNetappStoragegridS3.HeaderLine
+		} else if state.OutputNetappStoragegridS3.HeaderLine.IsNull() || state.OutputNetappStoragegridS3.HeaderLine.IsUnknown() {
+			state.OutputNetappStoragegridS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.WriteHighWaterMark.IsNull() && !api.OutputNetappStoragegridS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputNetappStoragegridS3.WriteHighWaterMark = api.OutputNetappStoragegridS3.WriteHighWaterMark
+		} else if state.OutputNetappStoragegridS3.WriteHighWaterMark.IsNull() || state.OutputNetappStoragegridS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputNetappStoragegridS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.OnBackpressure.IsNull() && !api.OutputNetappStoragegridS3.OnBackpressure.IsUnknown() {
+			state.OutputNetappStoragegridS3.OnBackpressure = api.OutputNetappStoragegridS3.OnBackpressure
+		} else if state.OutputNetappStoragegridS3.OnBackpressure.IsNull() || state.OutputNetappStoragegridS3.OnBackpressure.IsUnknown() {
+			state.OutputNetappStoragegridS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.DeadletterEnabled.IsNull() && !api.OutputNetappStoragegridS3.DeadletterEnabled.IsUnknown() {
+			state.OutputNetappStoragegridS3.DeadletterEnabled = api.OutputNetappStoragegridS3.DeadletterEnabled
+		} else if state.OutputNetappStoragegridS3.DeadletterEnabled.IsNull() || state.OutputNetappStoragegridS3.DeadletterEnabled.IsUnknown() {
+			state.OutputNetappStoragegridS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.OnDiskFullBackpressure.IsNull() && !api.OutputNetappStoragegridS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputNetappStoragegridS3.OnDiskFullBackpressure = api.OutputNetappStoragegridS3.OnDiskFullBackpressure
+		} else if state.OutputNetappStoragegridS3.OnDiskFullBackpressure.IsNull() || state.OutputNetappStoragegridS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputNetappStoragegridS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ForceCloseOnShutdown.IsNull() && !api.OutputNetappStoragegridS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputNetappStoragegridS3.ForceCloseOnShutdown = api.OutputNetappStoragegridS3.ForceCloseOnShutdown
+		} else if state.OutputNetappStoragegridS3.ForceCloseOnShutdown.IsNull() || state.OutputNetappStoragegridS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputNetappStoragegridS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.RetrySettings.IsNull() && !api.OutputNetappStoragegridS3.RetrySettings.IsUnknown() {
+			state.OutputNetappStoragegridS3.RetrySettings = api.OutputNetappStoragegridS3.RetrySettings
+		} else if state.OutputNetappStoragegridS3.RetrySettings.IsNull() || state.OutputNetappStoragegridS3.RetrySettings.IsUnknown() {
+			state.OutputNetappStoragegridS3.RetrySettings = types.ObjectNull(OutputNetappStoragegridS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputNetappStoragegridS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputNetappStoragegridS3.RetrySettings = types.ObjectNull(OutputNetappStoragegridS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputNetappStoragegridS3.Orphans.IsNull() && !api.OutputNetappStoragegridS3.Orphans.IsUnknown() {
+			state.OutputNetappStoragegridS3.Orphans = api.OutputNetappStoragegridS3.Orphans
+		} else if state.OutputNetappStoragegridS3.Orphans.IsNull() || state.OutputNetappStoragegridS3.Orphans.IsUnknown() {
+			state.OutputNetappStoragegridS3.Orphans = types.ObjectNull(OutputNetappStoragegridS3OrphansAttrTypes())
+		}
+		if len(state.OutputNetappStoragegridS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputNetappStoragegridS3.Orphans = types.ObjectNull(OutputNetappStoragegridS3OrphansAttrTypes())
+		}
+		if !api.OutputNetappStoragegridS3.ObjectACL.IsNull() && !api.OutputNetappStoragegridS3.ObjectACL.IsUnknown() {
+			state.OutputNetappStoragegridS3.ObjectACL = api.OutputNetappStoragegridS3.ObjectACL
+		} else if state.OutputNetappStoragegridS3.ObjectACL.IsNull() || state.OutputNetappStoragegridS3.ObjectACL.IsUnknown() {
+			state.OutputNetappStoragegridS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.StorageClass.IsNull() && !api.OutputNetappStoragegridS3.StorageClass.IsUnknown() {
+			state.OutputNetappStoragegridS3.StorageClass = api.OutputNetappStoragegridS3.StorageClass
+		} else if state.OutputNetappStoragegridS3.StorageClass.IsNull() || state.OutputNetappStoragegridS3.StorageClass.IsUnknown() {
+			state.OutputNetappStoragegridS3.StorageClass = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ServerSideEncryption.IsNull() && !api.OutputNetappStoragegridS3.ServerSideEncryption.IsUnknown() {
+			state.OutputNetappStoragegridS3.ServerSideEncryption = api.OutputNetappStoragegridS3.ServerSideEncryption
+		} else if state.OutputNetappStoragegridS3.ServerSideEncryption.IsNull() || state.OutputNetappStoragegridS3.ServerSideEncryption.IsUnknown() {
+			state.OutputNetappStoragegridS3.ServerSideEncryption = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.KmsKeyID.IsNull() && !api.OutputNetappStoragegridS3.KmsKeyID.IsUnknown() {
+			state.OutputNetappStoragegridS3.KmsKeyID = api.OutputNetappStoragegridS3.KmsKeyID
+		} else if state.OutputNetappStoragegridS3.KmsKeyID.IsNull() || state.OutputNetappStoragegridS3.KmsKeyID.IsUnknown() {
+			state.OutputNetappStoragegridS3.KmsKeyID = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Endpoint.IsNull() && !api.OutputNetappStoragegridS3.Endpoint.IsUnknown() {
+			state.OutputNetappStoragegridS3.Endpoint = api.OutputNetappStoragegridS3.Endpoint
+		} else if state.OutputNetappStoragegridS3.Endpoint.IsNull() || state.OutputNetappStoragegridS3.Endpoint.IsUnknown() {
+			state.OutputNetappStoragegridS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Description.IsNull() && !api.OutputNetappStoragegridS3.Description.IsUnknown() {
+			state.OutputNetappStoragegridS3.Description = api.OutputNetappStoragegridS3.Description
+		} else if state.OutputNetappStoragegridS3.Description.IsNull() || state.OutputNetappStoragegridS3.Description.IsUnknown() {
+			state.OutputNetappStoragegridS3.Description = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.AwsSecret.IsNull() && !api.OutputNetappStoragegridS3.AwsSecret.IsUnknown() {
+			state.OutputNetappStoragegridS3.AwsSecret = api.OutputNetappStoragegridS3.AwsSecret
+		} else if state.OutputNetappStoragegridS3.AwsSecret.IsNull() || state.OutputNetappStoragegridS3.AwsSecret.IsUnknown() {
+			state.OutputNetappStoragegridS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.Compress.IsNull() && !api.OutputNetappStoragegridS3.Compress.IsUnknown() {
+			state.OutputNetappStoragegridS3.Compress = api.OutputNetappStoragegridS3.Compress
+		} else if state.OutputNetappStoragegridS3.Compress.IsNull() || state.OutputNetappStoragegridS3.Compress.IsUnknown() {
+			state.OutputNetappStoragegridS3.Compress = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.CompressionLevel.IsNull() && !api.OutputNetappStoragegridS3.CompressionLevel.IsUnknown() {
+			state.OutputNetappStoragegridS3.CompressionLevel = api.OutputNetappStoragegridS3.CompressionLevel
+		} else if state.OutputNetappStoragegridS3.CompressionLevel.IsNull() || state.OutputNetappStoragegridS3.CompressionLevel.IsUnknown() {
+			state.OutputNetappStoragegridS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.AutomaticSchema.IsNull() && !api.OutputNetappStoragegridS3.AutomaticSchema.IsUnknown() {
+			state.OutputNetappStoragegridS3.AutomaticSchema = api.OutputNetappStoragegridS3.AutomaticSchema
+		} else if state.OutputNetappStoragegridS3.AutomaticSchema.IsNull() || state.OutputNetappStoragegridS3.AutomaticSchema.IsUnknown() {
+			state.OutputNetappStoragegridS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.ParquetSchema.IsNull() && !api.OutputNetappStoragegridS3.ParquetSchema.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetSchema = api.OutputNetappStoragegridS3.ParquetSchema
+		} else if state.OutputNetappStoragegridS3.ParquetSchema.IsNull() || state.OutputNetappStoragegridS3.ParquetSchema.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ParquetVersion.IsNull() && !api.OutputNetappStoragegridS3.ParquetVersion.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetVersion = api.OutputNetappStoragegridS3.ParquetVersion
+		} else if state.OutputNetappStoragegridS3.ParquetVersion.IsNull() || state.OutputNetappStoragegridS3.ParquetVersion.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ParquetDataPageVersion.IsNull() && !api.OutputNetappStoragegridS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetDataPageVersion = api.OutputNetappStoragegridS3.ParquetDataPageVersion
+		} else if state.OutputNetappStoragegridS3.ParquetDataPageVersion.IsNull() || state.OutputNetappStoragegridS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ParquetRowGroupLength.IsNull() && !api.OutputNetappStoragegridS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetRowGroupLength = api.OutputNetappStoragegridS3.ParquetRowGroupLength
+		} else if state.OutputNetappStoragegridS3.ParquetRowGroupLength.IsNull() || state.OutputNetappStoragegridS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.ParquetPageSize.IsNull() && !api.OutputNetappStoragegridS3.ParquetPageSize.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetPageSize = api.OutputNetappStoragegridS3.ParquetPageSize
+		} else if state.OutputNetappStoragegridS3.ParquetPageSize.IsNull() || state.OutputNetappStoragegridS3.ParquetPageSize.IsUnknown() {
+			state.OutputNetappStoragegridS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.ShouldLogInvalidRows.IsNull() && !api.OutputNetappStoragegridS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputNetappStoragegridS3.ShouldLogInvalidRows = api.OutputNetappStoragegridS3.ShouldLogInvalidRows
+		} else if state.OutputNetappStoragegridS3.ShouldLogInvalidRows.IsNull() || state.OutputNetappStoragegridS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputNetappStoragegridS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.KeyValueMetadata.IsNull() && !api.OutputNetappStoragegridS3.KeyValueMetadata.IsUnknown() {
+			state.OutputNetappStoragegridS3.KeyValueMetadata = api.OutputNetappStoragegridS3.KeyValueMetadata
+		} else if state.OutputNetappStoragegridS3.KeyValueMetadata.IsNull() || state.OutputNetappStoragegridS3.KeyValueMetadata.IsUnknown() {
+			state.OutputNetappStoragegridS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputNetappStoragegridS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputNetappStoragegridS3.KeyValueMetadata.IsNull() || state.OutputNetappStoragegridS3.KeyValueMetadata.IsUnknown() {
+			state.OutputNetappStoragegridS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputNetappStoragegridS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputNetappStoragegridS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputNetappStoragegridS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputNetappStoragegridS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputNetappStoragegridS3.EnableStatistics.IsNull() && !api.OutputNetappStoragegridS3.EnableStatistics.IsUnknown() {
+			state.OutputNetappStoragegridS3.EnableStatistics = api.OutputNetappStoragegridS3.EnableStatistics
+		} else if state.OutputNetappStoragegridS3.EnableStatistics.IsNull() || state.OutputNetappStoragegridS3.EnableStatistics.IsUnknown() {
+			state.OutputNetappStoragegridS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.EnableWritePageIndex.IsNull() && !api.OutputNetappStoragegridS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputNetappStoragegridS3.EnableWritePageIndex = api.OutputNetappStoragegridS3.EnableWritePageIndex
+		} else if state.OutputNetappStoragegridS3.EnableWritePageIndex.IsNull() || state.OutputNetappStoragegridS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputNetappStoragegridS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.EnablePageChecksum.IsNull() && !api.OutputNetappStoragegridS3.EnablePageChecksum.IsUnknown() {
+			state.OutputNetappStoragegridS3.EnablePageChecksum = api.OutputNetappStoragegridS3.EnablePageChecksum
+		} else if state.OutputNetappStoragegridS3.EnablePageChecksum.IsNull() || state.OutputNetappStoragegridS3.EnablePageChecksum.IsUnknown() {
+			state.OutputNetappStoragegridS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputNetappStoragegridS3.EmptyDirCleanupSec.IsNull() && !api.OutputNetappStoragegridS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputNetappStoragegridS3.EmptyDirCleanupSec = api.OutputNetappStoragegridS3.EmptyDirCleanupSec
+		} else if state.OutputNetappStoragegridS3.EmptyDirCleanupSec.IsNull() || state.OutputNetappStoragegridS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputNetappStoragegridS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.DirectoryBatchSize.IsNull() && !api.OutputNetappStoragegridS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputNetappStoragegridS3.DirectoryBatchSize = api.OutputNetappStoragegridS3.DirectoryBatchSize
+		} else if state.OutputNetappStoragegridS3.DirectoryBatchSize.IsNull() || state.OutputNetappStoragegridS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputNetappStoragegridS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputNetappStoragegridS3.DeadletterPath.IsNull() && !api.OutputNetappStoragegridS3.DeadletterPath.IsUnknown() {
+			state.OutputNetappStoragegridS3.DeadletterPath = api.OutputNetappStoragegridS3.DeadletterPath
+		} else if state.OutputNetappStoragegridS3.DeadletterPath.IsNull() || state.OutputNetappStoragegridS3.DeadletterPath.IsUnknown() {
+			state.OutputNetappStoragegridS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputNetappStoragegridS3.MaxRetryNum.IsNull() && !api.OutputNetappStoragegridS3.MaxRetryNum.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxRetryNum = api.OutputNetappStoragegridS3.MaxRetryNum
+		} else if state.OutputNetappStoragegridS3.MaxRetryNum.IsNull() || state.OutputNetappStoragegridS3.MaxRetryNum.IsUnknown() {
+			state.OutputNetappStoragegridS3.MaxRetryNum = types.Float64Null()
+		}
+	}
 	if api.OutputDigitaloceanSpacesS3 != nil {
 		if state.OutputDigitaloceanSpacesS3 == nil {
 			state.OutputDigitaloceanSpacesS3 = &OutputDigitaloceanSpacesS3Model{}
@@ -75227,6 +86484,306 @@ func applyDestinationAPIToState(api *DestinationModel, state *DestinationModel, 
 			state.OutputOracleCloudS3.MaxRetryNum = types.Float64Null()
 		}
 	}
+	if api.OutputHitachiVspOneObjectS3 != nil {
+		if state.OutputHitachiVspOneObjectS3 == nil {
+			state.OutputHitachiVspOneObjectS3 = &OutputHitachiVspOneObjectS3Model{}
+		}
+		if !api.OutputHitachiVspOneObjectS3.ID.IsNull() && !api.OutputHitachiVspOneObjectS3.ID.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ID = api.OutputHitachiVspOneObjectS3.ID
+		} else if state.OutputHitachiVspOneObjectS3.ID.IsNull() || state.OutputHitachiVspOneObjectS3.ID.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ID = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Type.IsNull() && !api.OutputHitachiVspOneObjectS3.Type.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Type = api.OutputHitachiVspOneObjectS3.Type
+		} else if state.OutputHitachiVspOneObjectS3.Type.IsNull() || state.OutputHitachiVspOneObjectS3.Type.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Type = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Pipeline.IsNull() && !api.OutputHitachiVspOneObjectS3.Pipeline.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Pipeline = api.OutputHitachiVspOneObjectS3.Pipeline
+		} else if state.OutputHitachiVspOneObjectS3.Pipeline.IsNull() || state.OutputHitachiVspOneObjectS3.Pipeline.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.SystemFields.IsNull() && !api.OutputHitachiVspOneObjectS3.SystemFields.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.SystemFields = api.OutputHitachiVspOneObjectS3.SystemFields
+		} else if state.OutputHitachiVspOneObjectS3.SystemFields.IsNull() || state.OutputHitachiVspOneObjectS3.SystemFields.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHitachiVspOneObjectS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputHitachiVspOneObjectS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputHitachiVspOneObjectS3.Environment.IsNull() && !api.OutputHitachiVspOneObjectS3.Environment.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Environment = api.OutputHitachiVspOneObjectS3.Environment
+		} else if state.OutputHitachiVspOneObjectS3.Environment.IsNull() || state.OutputHitachiVspOneObjectS3.Environment.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Environment = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Streamtags.IsNull() && !api.OutputHitachiVspOneObjectS3.Streamtags.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Streamtags = api.OutputHitachiVspOneObjectS3.Streamtags
+		} else if state.OutputHitachiVspOneObjectS3.Streamtags.IsNull() || state.OutputHitachiVspOneObjectS3.Streamtags.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHitachiVspOneObjectS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputHitachiVspOneObjectS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputHitachiVspOneObjectS3.SchemaMonitorSettings.IsNull() && !api.OutputHitachiVspOneObjectS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.SchemaMonitorSettings = api.OutputHitachiVspOneObjectS3.SchemaMonitorSettings
+		} else if state.OutputHitachiVspOneObjectS3.SchemaMonitorSettings.IsNull() || state.OutputHitachiVspOneObjectS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.SchemaMonitorSettings = types.ObjectNull(OutputHitachiVspOneObjectS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputHitachiVspOneObjectS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHitachiVspOneObjectS3.SchemaMonitorSettings = types.ObjectNull(OutputHitachiVspOneObjectS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputHitachiVspOneObjectS3.Endpoint.IsNull() && !api.OutputHitachiVspOneObjectS3.Endpoint.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Endpoint = api.OutputHitachiVspOneObjectS3.Endpoint
+		} else if state.OutputHitachiVspOneObjectS3.Endpoint.IsNull() || state.OutputHitachiVspOneObjectS3.Endpoint.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod.IsNull() && !api.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod = api.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod
+		} else if state.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod.IsNull() || state.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ReuseConnections.IsNull() && !api.OutputHitachiVspOneObjectS3.ReuseConnections.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ReuseConnections = api.OutputHitachiVspOneObjectS3.ReuseConnections
+		} else if state.OutputHitachiVspOneObjectS3.ReuseConnections.IsNull() || state.OutputHitachiVspOneObjectS3.ReuseConnections.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.RejectUnauthorized.IsNull() && !api.OutputHitachiVspOneObjectS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.RejectUnauthorized = api.OutputHitachiVspOneObjectS3.RejectUnauthorized
+		} else if state.OutputHitachiVspOneObjectS3.RejectUnauthorized.IsNull() || state.OutputHitachiVspOneObjectS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Bucket.IsNull() && !api.OutputHitachiVspOneObjectS3.Bucket.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Bucket = api.OutputHitachiVspOneObjectS3.Bucket
+		} else if state.OutputHitachiVspOneObjectS3.Bucket.IsNull() || state.OutputHitachiVspOneObjectS3.Bucket.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Bucket = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Region.IsNull() && !api.OutputHitachiVspOneObjectS3.Region.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Region = api.OutputHitachiVspOneObjectS3.Region
+		} else if state.OutputHitachiVspOneObjectS3.Region.IsNull() || state.OutputHitachiVspOneObjectS3.Region.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Region = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.DestPath.IsNull() && !api.OutputHitachiVspOneObjectS3.DestPath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DestPath = api.OutputHitachiVspOneObjectS3.DestPath
+		} else if state.OutputHitachiVspOneObjectS3.DestPath.IsNull() || state.OutputHitachiVspOneObjectS3.DestPath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DestPath = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts = api.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts
+		} else if state.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts.IsNull() || state.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.VerifyPermissions.IsNull() && !api.OutputHitachiVspOneObjectS3.VerifyPermissions.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.VerifyPermissions = api.OutputHitachiVspOneObjectS3.VerifyPermissions
+		} else if state.OutputHitachiVspOneObjectS3.VerifyPermissions.IsNull() || state.OutputHitachiVspOneObjectS3.VerifyPermissions.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure = api.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure
+		} else if state.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.StagePath.IsNull() && !api.OutputHitachiVspOneObjectS3.StagePath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.StagePath = api.OutputHitachiVspOneObjectS3.StagePath
+		} else if state.OutputHitachiVspOneObjectS3.StagePath.IsNull() || state.OutputHitachiVspOneObjectS3.StagePath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.StagePath = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.AddIDToStagePath.IsNull() && !api.OutputHitachiVspOneObjectS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AddIDToStagePath = api.OutputHitachiVspOneObjectS3.AddIDToStagePath
+		} else if state.OutputHitachiVspOneObjectS3.AddIDToStagePath.IsNull() || state.OutputHitachiVspOneObjectS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.RemoveEmptyDirs.IsNull() && !api.OutputHitachiVspOneObjectS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.RemoveEmptyDirs = api.OutputHitachiVspOneObjectS3.RemoveEmptyDirs
+		} else if state.OutputHitachiVspOneObjectS3.RemoveEmptyDirs.IsNull() || state.OutputHitachiVspOneObjectS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.PartitionExpr.IsNull() && !api.OutputHitachiVspOneObjectS3.PartitionExpr.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.PartitionExpr = api.OutputHitachiVspOneObjectS3.PartitionExpr
+		} else if state.OutputHitachiVspOneObjectS3.PartitionExpr.IsNull() || state.OutputHitachiVspOneObjectS3.PartitionExpr.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Format.IsNull() && !api.OutputHitachiVspOneObjectS3.Format.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Format = api.OutputHitachiVspOneObjectS3.Format
+		} else if state.OutputHitachiVspOneObjectS3.Format.IsNull() || state.OutputHitachiVspOneObjectS3.Format.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Format = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.BaseFileName.IsNull() && !api.OutputHitachiVspOneObjectS3.BaseFileName.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.BaseFileName = api.OutputHitachiVspOneObjectS3.BaseFileName
+		} else if state.OutputHitachiVspOneObjectS3.BaseFileName.IsNull() || state.OutputHitachiVspOneObjectS3.BaseFileName.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.FileNameSuffix.IsNull() && !api.OutputHitachiVspOneObjectS3.FileNameSuffix.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.FileNameSuffix = api.OutputHitachiVspOneObjectS3.FileNameSuffix
+		} else if state.OutputHitachiVspOneObjectS3.FileNameSuffix.IsNull() || state.OutputHitachiVspOneObjectS3.FileNameSuffix.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxFileSizeMB.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxFileSizeMB = api.OutputHitachiVspOneObjectS3.MaxFileSizeMB
+		} else if state.OutputHitachiVspOneObjectS3.MaxFileSizeMB.IsNull() || state.OutputHitachiVspOneObjectS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec = api.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec
+		} else if state.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec.IsNull() || state.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec = api.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec
+		} else if state.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec.IsNull() || state.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxOpenFiles.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxOpenFiles = api.OutputHitachiVspOneObjectS3.MaxOpenFiles
+		} else if state.OutputHitachiVspOneObjectS3.MaxOpenFiles.IsNull() || state.OutputHitachiVspOneObjectS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.HeaderLine.IsNull() && !api.OutputHitachiVspOneObjectS3.HeaderLine.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.HeaderLine = api.OutputHitachiVspOneObjectS3.HeaderLine
+		} else if state.OutputHitachiVspOneObjectS3.HeaderLine.IsNull() || state.OutputHitachiVspOneObjectS3.HeaderLine.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.WriteHighWaterMark.IsNull() && !api.OutputHitachiVspOneObjectS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.WriteHighWaterMark = api.OutputHitachiVspOneObjectS3.WriteHighWaterMark
+		} else if state.OutputHitachiVspOneObjectS3.WriteHighWaterMark.IsNull() || state.OutputHitachiVspOneObjectS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.OnBackpressure.IsNull() && !api.OutputHitachiVspOneObjectS3.OnBackpressure.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.OnBackpressure = api.OutputHitachiVspOneObjectS3.OnBackpressure
+		} else if state.OutputHitachiVspOneObjectS3.OnBackpressure.IsNull() || state.OutputHitachiVspOneObjectS3.OnBackpressure.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.DeadletterEnabled.IsNull() && !api.OutputHitachiVspOneObjectS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DeadletterEnabled = api.OutputHitachiVspOneObjectS3.DeadletterEnabled
+		} else if state.OutputHitachiVspOneObjectS3.DeadletterEnabled.IsNull() || state.OutputHitachiVspOneObjectS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure.IsNull() && !api.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure = api.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure
+		} else if state.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure.IsNull() || state.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown.IsNull() && !api.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown = api.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown
+		} else if state.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown.IsNull() || state.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.RetrySettings.IsNull() && !api.OutputHitachiVspOneObjectS3.RetrySettings.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.RetrySettings = api.OutputHitachiVspOneObjectS3.RetrySettings
+		} else if state.OutputHitachiVspOneObjectS3.RetrySettings.IsNull() || state.OutputHitachiVspOneObjectS3.RetrySettings.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.RetrySettings = types.ObjectNull(OutputHitachiVspOneObjectS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputHitachiVspOneObjectS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHitachiVspOneObjectS3.RetrySettings = types.ObjectNull(OutputHitachiVspOneObjectS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputHitachiVspOneObjectS3.Orphans.IsNull() && !api.OutputHitachiVspOneObjectS3.Orphans.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Orphans = api.OutputHitachiVspOneObjectS3.Orphans
+		} else if state.OutputHitachiVspOneObjectS3.Orphans.IsNull() || state.OutputHitachiVspOneObjectS3.Orphans.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Orphans = types.ObjectNull(OutputHitachiVspOneObjectS3OrphansAttrTypes())
+		}
+		if len(state.OutputHitachiVspOneObjectS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputHitachiVspOneObjectS3.Orphans = types.ObjectNull(OutputHitachiVspOneObjectS3OrphansAttrTypes())
+		}
+		if !api.OutputHitachiVspOneObjectS3.Description.IsNull() && !api.OutputHitachiVspOneObjectS3.Description.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Description = api.OutputHitachiVspOneObjectS3.Description
+		} else if state.OutputHitachiVspOneObjectS3.Description.IsNull() || state.OutputHitachiVspOneObjectS3.Description.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Description = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.AwsSecret.IsNull() && !api.OutputHitachiVspOneObjectS3.AwsSecret.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AwsSecret = api.OutputHitachiVspOneObjectS3.AwsSecret
+		} else if state.OutputHitachiVspOneObjectS3.AwsSecret.IsNull() || state.OutputHitachiVspOneObjectS3.AwsSecret.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.Compress.IsNull() && !api.OutputHitachiVspOneObjectS3.Compress.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Compress = api.OutputHitachiVspOneObjectS3.Compress
+		} else if state.OutputHitachiVspOneObjectS3.Compress.IsNull() || state.OutputHitachiVspOneObjectS3.Compress.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.Compress = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.CompressionLevel.IsNull() && !api.OutputHitachiVspOneObjectS3.CompressionLevel.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.CompressionLevel = api.OutputHitachiVspOneObjectS3.CompressionLevel
+		} else if state.OutputHitachiVspOneObjectS3.CompressionLevel.IsNull() || state.OutputHitachiVspOneObjectS3.CompressionLevel.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.AutomaticSchema.IsNull() && !api.OutputHitachiVspOneObjectS3.AutomaticSchema.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AutomaticSchema = api.OutputHitachiVspOneObjectS3.AutomaticSchema
+		} else if state.OutputHitachiVspOneObjectS3.AutomaticSchema.IsNull() || state.OutputHitachiVspOneObjectS3.AutomaticSchema.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ParquetSchema.IsNull() && !api.OutputHitachiVspOneObjectS3.ParquetSchema.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetSchema = api.OutputHitachiVspOneObjectS3.ParquetSchema
+		} else if state.OutputHitachiVspOneObjectS3.ParquetSchema.IsNull() || state.OutputHitachiVspOneObjectS3.ParquetSchema.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ParquetVersion.IsNull() && !api.OutputHitachiVspOneObjectS3.ParquetVersion.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetVersion = api.OutputHitachiVspOneObjectS3.ParquetVersion
+		} else if state.OutputHitachiVspOneObjectS3.ParquetVersion.IsNull() || state.OutputHitachiVspOneObjectS3.ParquetVersion.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ParquetDataPageVersion.IsNull() && !api.OutputHitachiVspOneObjectS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetDataPageVersion = api.OutputHitachiVspOneObjectS3.ParquetDataPageVersion
+		} else if state.OutputHitachiVspOneObjectS3.ParquetDataPageVersion.IsNull() || state.OutputHitachiVspOneObjectS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ParquetRowGroupLength.IsNull() && !api.OutputHitachiVspOneObjectS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetRowGroupLength = api.OutputHitachiVspOneObjectS3.ParquetRowGroupLength
+		} else if state.OutputHitachiVspOneObjectS3.ParquetRowGroupLength.IsNull() || state.OutputHitachiVspOneObjectS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ParquetPageSize.IsNull() && !api.OutputHitachiVspOneObjectS3.ParquetPageSize.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetPageSize = api.OutputHitachiVspOneObjectS3.ParquetPageSize
+		} else if state.OutputHitachiVspOneObjectS3.ParquetPageSize.IsNull() || state.OutputHitachiVspOneObjectS3.ParquetPageSize.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows.IsNull() && !api.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows = api.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows
+		} else if state.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows.IsNull() || state.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.KeyValueMetadata.IsNull() && !api.OutputHitachiVspOneObjectS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.KeyValueMetadata = api.OutputHitachiVspOneObjectS3.KeyValueMetadata
+		} else if state.OutputHitachiVspOneObjectS3.KeyValueMetadata.IsNull() || state.OutputHitachiVspOneObjectS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHitachiVspOneObjectS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputHitachiVspOneObjectS3.KeyValueMetadata.IsNull() || state.OutputHitachiVspOneObjectS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHitachiVspOneObjectS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputHitachiVspOneObjectS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputHitachiVspOneObjectS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputHitachiVspOneObjectS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputHitachiVspOneObjectS3.EnableStatistics.IsNull() && !api.OutputHitachiVspOneObjectS3.EnableStatistics.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EnableStatistics = api.OutputHitachiVspOneObjectS3.EnableStatistics
+		} else if state.OutputHitachiVspOneObjectS3.EnableStatistics.IsNull() || state.OutputHitachiVspOneObjectS3.EnableStatistics.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.EnableWritePageIndex.IsNull() && !api.OutputHitachiVspOneObjectS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EnableWritePageIndex = api.OutputHitachiVspOneObjectS3.EnableWritePageIndex
+		} else if state.OutputHitachiVspOneObjectS3.EnableWritePageIndex.IsNull() || state.OutputHitachiVspOneObjectS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.EnablePageChecksum.IsNull() && !api.OutputHitachiVspOneObjectS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EnablePageChecksum = api.OutputHitachiVspOneObjectS3.EnablePageChecksum
+		} else if state.OutputHitachiVspOneObjectS3.EnablePageChecksum.IsNull() || state.OutputHitachiVspOneObjectS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec.IsNull() && !api.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec = api.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec
+		} else if state.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec.IsNull() || state.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.DirectoryBatchSize.IsNull() && !api.OutputHitachiVspOneObjectS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DirectoryBatchSize = api.OutputHitachiVspOneObjectS3.DirectoryBatchSize
+		} else if state.OutputHitachiVspOneObjectS3.DirectoryBatchSize.IsNull() || state.OutputHitachiVspOneObjectS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputHitachiVspOneObjectS3.DeadletterPath.IsNull() && !api.OutputHitachiVspOneObjectS3.DeadletterPath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DeadletterPath = api.OutputHitachiVspOneObjectS3.DeadletterPath
+		} else if state.OutputHitachiVspOneObjectS3.DeadletterPath.IsNull() || state.OutputHitachiVspOneObjectS3.DeadletterPath.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputHitachiVspOneObjectS3.MaxRetryNum.IsNull() && !api.OutputHitachiVspOneObjectS3.MaxRetryNum.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxRetryNum = api.OutputHitachiVspOneObjectS3.MaxRetryNum
+		} else if state.OutputHitachiVspOneObjectS3.MaxRetryNum.IsNull() || state.OutputHitachiVspOneObjectS3.MaxRetryNum.IsUnknown() {
+			state.OutputHitachiVspOneObjectS3.MaxRetryNum = types.Float64Null()
+		}
+	}
 	if api.OutputDatabricksZerobus != nil {
 		if state.OutputDatabricksZerobus == nil {
 			state.OutputDatabricksZerobus = &OutputDatabricksZerobusModel{}
@@ -75925,6 +87482,5741 @@ func applyDestinationAPIToState(api *DestinationModel, state *DestinationModel, 
 			state.OutputFortisiem.CredentialsSecret = api.OutputFortisiem.CredentialsSecret
 		} else if state.OutputFortisiem.CredentialsSecret.IsNull() || state.OutputFortisiem.CredentialsSecret.IsUnknown() {
 			state.OutputFortisiem.CredentialsSecret = types.StringNull()
+		}
+	}
+	if api.OutputVastS3 != nil {
+		if state.OutputVastS3 == nil {
+			state.OutputVastS3 = &OutputVastS3Model{}
+		}
+		if !api.OutputVastS3.ID.IsNull() && !api.OutputVastS3.ID.IsUnknown() {
+			state.OutputVastS3.ID = api.OutputVastS3.ID
+		} else if state.OutputVastS3.ID.IsNull() || state.OutputVastS3.ID.IsUnknown() {
+			state.OutputVastS3.ID = types.StringNull()
+		}
+		if !api.OutputVastS3.Type.IsNull() && !api.OutputVastS3.Type.IsUnknown() {
+			state.OutputVastS3.Type = api.OutputVastS3.Type
+		} else if state.OutputVastS3.Type.IsNull() || state.OutputVastS3.Type.IsUnknown() {
+			state.OutputVastS3.Type = types.StringNull()
+		}
+		if !api.OutputVastS3.Pipeline.IsNull() && !api.OutputVastS3.Pipeline.IsUnknown() {
+			state.OutputVastS3.Pipeline = api.OutputVastS3.Pipeline
+		} else if state.OutputVastS3.Pipeline.IsNull() || state.OutputVastS3.Pipeline.IsUnknown() {
+			state.OutputVastS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputVastS3.SystemFields.IsNull() && !api.OutputVastS3.SystemFields.IsUnknown() {
+			state.OutputVastS3.SystemFields = api.OutputVastS3.SystemFields
+		} else if state.OutputVastS3.SystemFields.IsNull() || state.OutputVastS3.SystemFields.IsUnknown() {
+			state.OutputVastS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputVastS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputVastS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputVastS3.Environment.IsNull() && !api.OutputVastS3.Environment.IsUnknown() {
+			state.OutputVastS3.Environment = api.OutputVastS3.Environment
+		} else if state.OutputVastS3.Environment.IsNull() || state.OutputVastS3.Environment.IsUnknown() {
+			state.OutputVastS3.Environment = types.StringNull()
+		}
+		if !api.OutputVastS3.Streamtags.IsNull() && !api.OutputVastS3.Streamtags.IsUnknown() {
+			state.OutputVastS3.Streamtags = api.OutputVastS3.Streamtags
+		} else if state.OutputVastS3.Streamtags.IsNull() || state.OutputVastS3.Streamtags.IsUnknown() {
+			state.OutputVastS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputVastS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputVastS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputVastS3.SchemaMonitorSettings.IsNull() && !api.OutputVastS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputVastS3.SchemaMonitorSettings = api.OutputVastS3.SchemaMonitorSettings
+		} else if state.OutputVastS3.SchemaMonitorSettings.IsNull() || state.OutputVastS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputVastS3.SchemaMonitorSettings = types.ObjectNull(OutputVastS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputVastS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputVastS3.SchemaMonitorSettings = types.ObjectNull(OutputVastS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputVastS3.AwsAuthenticationMethod.IsNull() && !api.OutputVastS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputVastS3.AwsAuthenticationMethod = api.OutputVastS3.AwsAuthenticationMethod
+		} else if state.OutputVastS3.AwsAuthenticationMethod.IsNull() || state.OutputVastS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputVastS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputVastS3.ReuseConnections.IsNull() && !api.OutputVastS3.ReuseConnections.IsUnknown() {
+			state.OutputVastS3.ReuseConnections = api.OutputVastS3.ReuseConnections
+		} else if state.OutputVastS3.ReuseConnections.IsNull() || state.OutputVastS3.ReuseConnections.IsUnknown() {
+			state.OutputVastS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputVastS3.RejectUnauthorized.IsNull() && !api.OutputVastS3.RejectUnauthorized.IsUnknown() {
+			state.OutputVastS3.RejectUnauthorized = api.OutputVastS3.RejectUnauthorized
+		} else if state.OutputVastS3.RejectUnauthorized.IsNull() || state.OutputVastS3.RejectUnauthorized.IsUnknown() {
+			state.OutputVastS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputVastS3.Bucket.IsNull() && !api.OutputVastS3.Bucket.IsUnknown() {
+			state.OutputVastS3.Bucket = api.OutputVastS3.Bucket
+		} else if state.OutputVastS3.Bucket.IsNull() || state.OutputVastS3.Bucket.IsUnknown() {
+			state.OutputVastS3.Bucket = types.StringNull()
+		}
+		if !api.OutputVastS3.Region.IsNull() && !api.OutputVastS3.Region.IsUnknown() {
+			state.OutputVastS3.Region = api.OutputVastS3.Region
+		} else if state.OutputVastS3.Region.IsNull() || state.OutputVastS3.Region.IsUnknown() {
+			state.OutputVastS3.Region = types.StringNull()
+		}
+		if !api.OutputVastS3.DestPath.IsNull() && !api.OutputVastS3.DestPath.IsUnknown() {
+			state.OutputVastS3.DestPath = api.OutputVastS3.DestPath
+		} else if state.OutputVastS3.DestPath.IsNull() || state.OutputVastS3.DestPath.IsUnknown() {
+			state.OutputVastS3.DestPath = types.StringNull()
+		}
+		if !api.OutputVastS3.MaxConcurrentFileParts.IsNull() && !api.OutputVastS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputVastS3.MaxConcurrentFileParts = api.OutputVastS3.MaxConcurrentFileParts
+		} else if state.OutputVastS3.MaxConcurrentFileParts.IsNull() || state.OutputVastS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputVastS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputVastS3.VerifyPermissions.IsNull() && !api.OutputVastS3.VerifyPermissions.IsUnknown() {
+			state.OutputVastS3.VerifyPermissions = api.OutputVastS3.VerifyPermissions
+		} else if state.OutputVastS3.VerifyPermissions.IsNull() || state.OutputVastS3.VerifyPermissions.IsUnknown() {
+			state.OutputVastS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputVastS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputVastS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputVastS3.MaxClosingFilesToBackpressure = api.OutputVastS3.MaxClosingFilesToBackpressure
+		} else if state.OutputVastS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputVastS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputVastS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputVastS3.StagePath.IsNull() && !api.OutputVastS3.StagePath.IsUnknown() {
+			state.OutputVastS3.StagePath = api.OutputVastS3.StagePath
+		} else if state.OutputVastS3.StagePath.IsNull() || state.OutputVastS3.StagePath.IsUnknown() {
+			state.OutputVastS3.StagePath = types.StringNull()
+		}
+		if !api.OutputVastS3.AddIDToStagePath.IsNull() && !api.OutputVastS3.AddIDToStagePath.IsUnknown() {
+			state.OutputVastS3.AddIDToStagePath = api.OutputVastS3.AddIDToStagePath
+		} else if state.OutputVastS3.AddIDToStagePath.IsNull() || state.OutputVastS3.AddIDToStagePath.IsUnknown() {
+			state.OutputVastS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputVastS3.RemoveEmptyDirs.IsNull() && !api.OutputVastS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputVastS3.RemoveEmptyDirs = api.OutputVastS3.RemoveEmptyDirs
+		} else if state.OutputVastS3.RemoveEmptyDirs.IsNull() || state.OutputVastS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputVastS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputVastS3.PartitionExpr.IsNull() && !api.OutputVastS3.PartitionExpr.IsUnknown() {
+			state.OutputVastS3.PartitionExpr = api.OutputVastS3.PartitionExpr
+		} else if state.OutputVastS3.PartitionExpr.IsNull() || state.OutputVastS3.PartitionExpr.IsUnknown() {
+			state.OutputVastS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputVastS3.Format.IsNull() && !api.OutputVastS3.Format.IsUnknown() {
+			state.OutputVastS3.Format = api.OutputVastS3.Format
+		} else if state.OutputVastS3.Format.IsNull() || state.OutputVastS3.Format.IsUnknown() {
+			state.OutputVastS3.Format = types.StringNull()
+		}
+		if !api.OutputVastS3.BaseFileName.IsNull() && !api.OutputVastS3.BaseFileName.IsUnknown() {
+			state.OutputVastS3.BaseFileName = api.OutputVastS3.BaseFileName
+		} else if state.OutputVastS3.BaseFileName.IsNull() || state.OutputVastS3.BaseFileName.IsUnknown() {
+			state.OutputVastS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputVastS3.FileNameSuffix.IsNull() && !api.OutputVastS3.FileNameSuffix.IsUnknown() {
+			state.OutputVastS3.FileNameSuffix = api.OutputVastS3.FileNameSuffix
+		} else if state.OutputVastS3.FileNameSuffix.IsNull() || state.OutputVastS3.FileNameSuffix.IsUnknown() {
+			state.OutputVastS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputVastS3.MaxFileSizeMB.IsNull() && !api.OutputVastS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputVastS3.MaxFileSizeMB = api.OutputVastS3.MaxFileSizeMB
+		} else if state.OutputVastS3.MaxFileSizeMB.IsNull() || state.OutputVastS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputVastS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputVastS3.MaxFileOpenTimeSec.IsNull() && !api.OutputVastS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputVastS3.MaxFileOpenTimeSec = api.OutputVastS3.MaxFileOpenTimeSec
+		} else if state.OutputVastS3.MaxFileOpenTimeSec.IsNull() || state.OutputVastS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputVastS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputVastS3.MaxFileIDleTimeSec.IsNull() && !api.OutputVastS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputVastS3.MaxFileIDleTimeSec = api.OutputVastS3.MaxFileIDleTimeSec
+		} else if state.OutputVastS3.MaxFileIDleTimeSec.IsNull() || state.OutputVastS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputVastS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputVastS3.MaxOpenFiles.IsNull() && !api.OutputVastS3.MaxOpenFiles.IsUnknown() {
+			state.OutputVastS3.MaxOpenFiles = api.OutputVastS3.MaxOpenFiles
+		} else if state.OutputVastS3.MaxOpenFiles.IsNull() || state.OutputVastS3.MaxOpenFiles.IsUnknown() {
+			state.OutputVastS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputVastS3.HeaderLine.IsNull() && !api.OutputVastS3.HeaderLine.IsUnknown() {
+			state.OutputVastS3.HeaderLine = api.OutputVastS3.HeaderLine
+		} else if state.OutputVastS3.HeaderLine.IsNull() || state.OutputVastS3.HeaderLine.IsUnknown() {
+			state.OutputVastS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputVastS3.WriteHighWaterMark.IsNull() && !api.OutputVastS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputVastS3.WriteHighWaterMark = api.OutputVastS3.WriteHighWaterMark
+		} else if state.OutputVastS3.WriteHighWaterMark.IsNull() || state.OutputVastS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputVastS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputVastS3.OnBackpressure.IsNull() && !api.OutputVastS3.OnBackpressure.IsUnknown() {
+			state.OutputVastS3.OnBackpressure = api.OutputVastS3.OnBackpressure
+		} else if state.OutputVastS3.OnBackpressure.IsNull() || state.OutputVastS3.OnBackpressure.IsUnknown() {
+			state.OutputVastS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputVastS3.DeadletterEnabled.IsNull() && !api.OutputVastS3.DeadletterEnabled.IsUnknown() {
+			state.OutputVastS3.DeadletterEnabled = api.OutputVastS3.DeadletterEnabled
+		} else if state.OutputVastS3.DeadletterEnabled.IsNull() || state.OutputVastS3.DeadletterEnabled.IsUnknown() {
+			state.OutputVastS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputVastS3.OnDiskFullBackpressure.IsNull() && !api.OutputVastS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputVastS3.OnDiskFullBackpressure = api.OutputVastS3.OnDiskFullBackpressure
+		} else if state.OutputVastS3.OnDiskFullBackpressure.IsNull() || state.OutputVastS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputVastS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputVastS3.ForceCloseOnShutdown.IsNull() && !api.OutputVastS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputVastS3.ForceCloseOnShutdown = api.OutputVastS3.ForceCloseOnShutdown
+		} else if state.OutputVastS3.ForceCloseOnShutdown.IsNull() || state.OutputVastS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputVastS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputVastS3.RetrySettings.IsNull() && !api.OutputVastS3.RetrySettings.IsUnknown() {
+			state.OutputVastS3.RetrySettings = api.OutputVastS3.RetrySettings
+		} else if state.OutputVastS3.RetrySettings.IsNull() || state.OutputVastS3.RetrySettings.IsUnknown() {
+			state.OutputVastS3.RetrySettings = types.ObjectNull(OutputVastS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputVastS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputVastS3.RetrySettings = types.ObjectNull(OutputVastS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputVastS3.Orphans.IsNull() && !api.OutputVastS3.Orphans.IsUnknown() {
+			state.OutputVastS3.Orphans = api.OutputVastS3.Orphans
+		} else if state.OutputVastS3.Orphans.IsNull() || state.OutputVastS3.Orphans.IsUnknown() {
+			state.OutputVastS3.Orphans = types.ObjectNull(OutputVastS3OrphansAttrTypes())
+		}
+		if len(state.OutputVastS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputVastS3.Orphans = types.ObjectNull(OutputVastS3OrphansAttrTypes())
+		}
+		if !api.OutputVastS3.Endpoint.IsNull() && !api.OutputVastS3.Endpoint.IsUnknown() {
+			state.OutputVastS3.Endpoint = api.OutputVastS3.Endpoint
+		} else if state.OutputVastS3.Endpoint.IsNull() || state.OutputVastS3.Endpoint.IsUnknown() {
+			state.OutputVastS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputVastS3.Description.IsNull() && !api.OutputVastS3.Description.IsUnknown() {
+			state.OutputVastS3.Description = api.OutputVastS3.Description
+		} else if state.OutputVastS3.Description.IsNull() || state.OutputVastS3.Description.IsUnknown() {
+			state.OutputVastS3.Description = types.StringNull()
+		}
+		if !api.OutputVastS3.AwsSecret.IsNull() && !api.OutputVastS3.AwsSecret.IsUnknown() {
+			state.OutputVastS3.AwsSecret = api.OutputVastS3.AwsSecret
+		} else if state.OutputVastS3.AwsSecret.IsNull() || state.OutputVastS3.AwsSecret.IsUnknown() {
+			state.OutputVastS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputVastS3.Compress.IsNull() && !api.OutputVastS3.Compress.IsUnknown() {
+			state.OutputVastS3.Compress = api.OutputVastS3.Compress
+		} else if state.OutputVastS3.Compress.IsNull() || state.OutputVastS3.Compress.IsUnknown() {
+			state.OutputVastS3.Compress = types.StringNull()
+		}
+		if !api.OutputVastS3.CompressionLevel.IsNull() && !api.OutputVastS3.CompressionLevel.IsUnknown() {
+			state.OutputVastS3.CompressionLevel = api.OutputVastS3.CompressionLevel
+		} else if state.OutputVastS3.CompressionLevel.IsNull() || state.OutputVastS3.CompressionLevel.IsUnknown() {
+			state.OutputVastS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputVastS3.AutomaticSchema.IsNull() && !api.OutputVastS3.AutomaticSchema.IsUnknown() {
+			state.OutputVastS3.AutomaticSchema = api.OutputVastS3.AutomaticSchema
+		} else if state.OutputVastS3.AutomaticSchema.IsNull() || state.OutputVastS3.AutomaticSchema.IsUnknown() {
+			state.OutputVastS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputVastS3.ParquetSchema.IsNull() && !api.OutputVastS3.ParquetSchema.IsUnknown() {
+			state.OutputVastS3.ParquetSchema = api.OutputVastS3.ParquetSchema
+		} else if state.OutputVastS3.ParquetSchema.IsNull() || state.OutputVastS3.ParquetSchema.IsUnknown() {
+			state.OutputVastS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputVastS3.ParquetVersion.IsNull() && !api.OutputVastS3.ParquetVersion.IsUnknown() {
+			state.OutputVastS3.ParquetVersion = api.OutputVastS3.ParquetVersion
+		} else if state.OutputVastS3.ParquetVersion.IsNull() || state.OutputVastS3.ParquetVersion.IsUnknown() {
+			state.OutputVastS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputVastS3.ParquetDataPageVersion.IsNull() && !api.OutputVastS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputVastS3.ParquetDataPageVersion = api.OutputVastS3.ParquetDataPageVersion
+		} else if state.OutputVastS3.ParquetDataPageVersion.IsNull() || state.OutputVastS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputVastS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputVastS3.ParquetRowGroupLength.IsNull() && !api.OutputVastS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputVastS3.ParquetRowGroupLength = api.OutputVastS3.ParquetRowGroupLength
+		} else if state.OutputVastS3.ParquetRowGroupLength.IsNull() || state.OutputVastS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputVastS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputVastS3.ParquetPageSize.IsNull() && !api.OutputVastS3.ParquetPageSize.IsUnknown() {
+			state.OutputVastS3.ParquetPageSize = api.OutputVastS3.ParquetPageSize
+		} else if state.OutputVastS3.ParquetPageSize.IsNull() || state.OutputVastS3.ParquetPageSize.IsUnknown() {
+			state.OutputVastS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputVastS3.ShouldLogInvalidRows.IsNull() && !api.OutputVastS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputVastS3.ShouldLogInvalidRows = api.OutputVastS3.ShouldLogInvalidRows
+		} else if state.OutputVastS3.ShouldLogInvalidRows.IsNull() || state.OutputVastS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputVastS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputVastS3.KeyValueMetadata.IsNull() && !api.OutputVastS3.KeyValueMetadata.IsUnknown() {
+			state.OutputVastS3.KeyValueMetadata = api.OutputVastS3.KeyValueMetadata
+		} else if state.OutputVastS3.KeyValueMetadata.IsNull() || state.OutputVastS3.KeyValueMetadata.IsUnknown() {
+			state.OutputVastS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputVastS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputVastS3.KeyValueMetadata.IsNull() || state.OutputVastS3.KeyValueMetadata.IsUnknown() {
+			state.OutputVastS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputVastS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputVastS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputVastS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputVastS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputVastS3.EnableStatistics.IsNull() && !api.OutputVastS3.EnableStatistics.IsUnknown() {
+			state.OutputVastS3.EnableStatistics = api.OutputVastS3.EnableStatistics
+		} else if state.OutputVastS3.EnableStatistics.IsNull() || state.OutputVastS3.EnableStatistics.IsUnknown() {
+			state.OutputVastS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputVastS3.EnableWritePageIndex.IsNull() && !api.OutputVastS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputVastS3.EnableWritePageIndex = api.OutputVastS3.EnableWritePageIndex
+		} else if state.OutputVastS3.EnableWritePageIndex.IsNull() || state.OutputVastS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputVastS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputVastS3.EnablePageChecksum.IsNull() && !api.OutputVastS3.EnablePageChecksum.IsUnknown() {
+			state.OutputVastS3.EnablePageChecksum = api.OutputVastS3.EnablePageChecksum
+		} else if state.OutputVastS3.EnablePageChecksum.IsNull() || state.OutputVastS3.EnablePageChecksum.IsUnknown() {
+			state.OutputVastS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputVastS3.EmptyDirCleanupSec.IsNull() && !api.OutputVastS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputVastS3.EmptyDirCleanupSec = api.OutputVastS3.EmptyDirCleanupSec
+		} else if state.OutputVastS3.EmptyDirCleanupSec.IsNull() || state.OutputVastS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputVastS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputVastS3.DirectoryBatchSize.IsNull() && !api.OutputVastS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputVastS3.DirectoryBatchSize = api.OutputVastS3.DirectoryBatchSize
+		} else if state.OutputVastS3.DirectoryBatchSize.IsNull() || state.OutputVastS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputVastS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputVastS3.DeadletterPath.IsNull() && !api.OutputVastS3.DeadletterPath.IsUnknown() {
+			state.OutputVastS3.DeadletterPath = api.OutputVastS3.DeadletterPath
+		} else if state.OutputVastS3.DeadletterPath.IsNull() || state.OutputVastS3.DeadletterPath.IsUnknown() {
+			state.OutputVastS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputVastS3.MaxRetryNum.IsNull() && !api.OutputVastS3.MaxRetryNum.IsUnknown() {
+			state.OutputVastS3.MaxRetryNum = api.OutputVastS3.MaxRetryNum
+		} else if state.OutputVastS3.MaxRetryNum.IsNull() || state.OutputVastS3.MaxRetryNum.IsUnknown() {
+			state.OutputVastS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputQuantumActivescaleS3 != nil {
+		if state.OutputQuantumActivescaleS3 == nil {
+			state.OutputQuantumActivescaleS3 = &OutputQuantumActivescaleS3Model{}
+		}
+		if !api.OutputQuantumActivescaleS3.ID.IsNull() && !api.OutputQuantumActivescaleS3.ID.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ID = api.OutputQuantumActivescaleS3.ID
+		} else if state.OutputQuantumActivescaleS3.ID.IsNull() || state.OutputQuantumActivescaleS3.ID.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ID = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Type.IsNull() && !api.OutputQuantumActivescaleS3.Type.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Type = api.OutputQuantumActivescaleS3.Type
+		} else if state.OutputQuantumActivescaleS3.Type.IsNull() || state.OutputQuantumActivescaleS3.Type.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Type = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Pipeline.IsNull() && !api.OutputQuantumActivescaleS3.Pipeline.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Pipeline = api.OutputQuantumActivescaleS3.Pipeline
+		} else if state.OutputQuantumActivescaleS3.Pipeline.IsNull() || state.OutputQuantumActivescaleS3.Pipeline.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.SystemFields.IsNull() && !api.OutputQuantumActivescaleS3.SystemFields.IsUnknown() {
+			state.OutputQuantumActivescaleS3.SystemFields = api.OutputQuantumActivescaleS3.SystemFields
+		} else if state.OutputQuantumActivescaleS3.SystemFields.IsNull() || state.OutputQuantumActivescaleS3.SystemFields.IsUnknown() {
+			state.OutputQuantumActivescaleS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputQuantumActivescaleS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputQuantumActivescaleS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputQuantumActivescaleS3.Environment.IsNull() && !api.OutputQuantumActivescaleS3.Environment.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Environment = api.OutputQuantumActivescaleS3.Environment
+		} else if state.OutputQuantumActivescaleS3.Environment.IsNull() || state.OutputQuantumActivescaleS3.Environment.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Environment = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Streamtags.IsNull() && !api.OutputQuantumActivescaleS3.Streamtags.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Streamtags = api.OutputQuantumActivescaleS3.Streamtags
+		} else if state.OutputQuantumActivescaleS3.Streamtags.IsNull() || state.OutputQuantumActivescaleS3.Streamtags.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputQuantumActivescaleS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputQuantumActivescaleS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputQuantumActivescaleS3.SchemaMonitorSettings.IsNull() && !api.OutputQuantumActivescaleS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputQuantumActivescaleS3.SchemaMonitorSettings = api.OutputQuantumActivescaleS3.SchemaMonitorSettings
+		} else if state.OutputQuantumActivescaleS3.SchemaMonitorSettings.IsNull() || state.OutputQuantumActivescaleS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputQuantumActivescaleS3.SchemaMonitorSettings = types.ObjectNull(OutputQuantumActivescaleS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputQuantumActivescaleS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputQuantumActivescaleS3.SchemaMonitorSettings = types.ObjectNull(OutputQuantumActivescaleS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputQuantumActivescaleS3.AwsAuthenticationMethod.IsNull() && !api.OutputQuantumActivescaleS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AwsAuthenticationMethod = api.OutputQuantumActivescaleS3.AwsAuthenticationMethod
+		} else if state.OutputQuantumActivescaleS3.AwsAuthenticationMethod.IsNull() || state.OutputQuantumActivescaleS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ReuseConnections.IsNull() && !api.OutputQuantumActivescaleS3.ReuseConnections.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ReuseConnections = api.OutputQuantumActivescaleS3.ReuseConnections
+		} else if state.OutputQuantumActivescaleS3.ReuseConnections.IsNull() || state.OutputQuantumActivescaleS3.ReuseConnections.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.RejectUnauthorized.IsNull() && !api.OutputQuantumActivescaleS3.RejectUnauthorized.IsUnknown() {
+			state.OutputQuantumActivescaleS3.RejectUnauthorized = api.OutputQuantumActivescaleS3.RejectUnauthorized
+		} else if state.OutputQuantumActivescaleS3.RejectUnauthorized.IsNull() || state.OutputQuantumActivescaleS3.RejectUnauthorized.IsUnknown() {
+			state.OutputQuantumActivescaleS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Bucket.IsNull() && !api.OutputQuantumActivescaleS3.Bucket.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Bucket = api.OutputQuantumActivescaleS3.Bucket
+		} else if state.OutputQuantumActivescaleS3.Bucket.IsNull() || state.OutputQuantumActivescaleS3.Bucket.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Bucket = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Region.IsNull() && !api.OutputQuantumActivescaleS3.Region.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Region = api.OutputQuantumActivescaleS3.Region
+		} else if state.OutputQuantumActivescaleS3.Region.IsNull() || state.OutputQuantumActivescaleS3.Region.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Region = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.DestPath.IsNull() && !api.OutputQuantumActivescaleS3.DestPath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DestPath = api.OutputQuantumActivescaleS3.DestPath
+		} else if state.OutputQuantumActivescaleS3.DestPath.IsNull() || state.OutputQuantumActivescaleS3.DestPath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DestPath = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxConcurrentFileParts.IsNull() && !api.OutputQuantumActivescaleS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxConcurrentFileParts = api.OutputQuantumActivescaleS3.MaxConcurrentFileParts
+		} else if state.OutputQuantumActivescaleS3.MaxConcurrentFileParts.IsNull() || state.OutputQuantumActivescaleS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.VerifyPermissions.IsNull() && !api.OutputQuantumActivescaleS3.VerifyPermissions.IsUnknown() {
+			state.OutputQuantumActivescaleS3.VerifyPermissions = api.OutputQuantumActivescaleS3.VerifyPermissions
+		} else if state.OutputQuantumActivescaleS3.VerifyPermissions.IsNull() || state.OutputQuantumActivescaleS3.VerifyPermissions.IsUnknown() {
+			state.OutputQuantumActivescaleS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure = api.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure
+		} else if state.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.StagePath.IsNull() && !api.OutputQuantumActivescaleS3.StagePath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.StagePath = api.OutputQuantumActivescaleS3.StagePath
+		} else if state.OutputQuantumActivescaleS3.StagePath.IsNull() || state.OutputQuantumActivescaleS3.StagePath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.StagePath = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.AddIDToStagePath.IsNull() && !api.OutputQuantumActivescaleS3.AddIDToStagePath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AddIDToStagePath = api.OutputQuantumActivescaleS3.AddIDToStagePath
+		} else if state.OutputQuantumActivescaleS3.AddIDToStagePath.IsNull() || state.OutputQuantumActivescaleS3.AddIDToStagePath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.RemoveEmptyDirs.IsNull() && !api.OutputQuantumActivescaleS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputQuantumActivescaleS3.RemoveEmptyDirs = api.OutputQuantumActivescaleS3.RemoveEmptyDirs
+		} else if state.OutputQuantumActivescaleS3.RemoveEmptyDirs.IsNull() || state.OutputQuantumActivescaleS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputQuantumActivescaleS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.PartitionExpr.IsNull() && !api.OutputQuantumActivescaleS3.PartitionExpr.IsUnknown() {
+			state.OutputQuantumActivescaleS3.PartitionExpr = api.OutputQuantumActivescaleS3.PartitionExpr
+		} else if state.OutputQuantumActivescaleS3.PartitionExpr.IsNull() || state.OutputQuantumActivescaleS3.PartitionExpr.IsUnknown() {
+			state.OutputQuantumActivescaleS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Format.IsNull() && !api.OutputQuantumActivescaleS3.Format.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Format = api.OutputQuantumActivescaleS3.Format
+		} else if state.OutputQuantumActivescaleS3.Format.IsNull() || state.OutputQuantumActivescaleS3.Format.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Format = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.BaseFileName.IsNull() && !api.OutputQuantumActivescaleS3.BaseFileName.IsUnknown() {
+			state.OutputQuantumActivescaleS3.BaseFileName = api.OutputQuantumActivescaleS3.BaseFileName
+		} else if state.OutputQuantumActivescaleS3.BaseFileName.IsNull() || state.OutputQuantumActivescaleS3.BaseFileName.IsUnknown() {
+			state.OutputQuantumActivescaleS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.FileNameSuffix.IsNull() && !api.OutputQuantumActivescaleS3.FileNameSuffix.IsUnknown() {
+			state.OutputQuantumActivescaleS3.FileNameSuffix = api.OutputQuantumActivescaleS3.FileNameSuffix
+		} else if state.OutputQuantumActivescaleS3.FileNameSuffix.IsNull() || state.OutputQuantumActivescaleS3.FileNameSuffix.IsUnknown() {
+			state.OutputQuantumActivescaleS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxFileSizeMB.IsNull() && !api.OutputQuantumActivescaleS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxFileSizeMB = api.OutputQuantumActivescaleS3.MaxFileSizeMB
+		} else if state.OutputQuantumActivescaleS3.MaxFileSizeMB.IsNull() || state.OutputQuantumActivescaleS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxFileOpenTimeSec.IsNull() && !api.OutputQuantumActivescaleS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxFileOpenTimeSec = api.OutputQuantumActivescaleS3.MaxFileOpenTimeSec
+		} else if state.OutputQuantumActivescaleS3.MaxFileOpenTimeSec.IsNull() || state.OutputQuantumActivescaleS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxFileIDleTimeSec.IsNull() && !api.OutputQuantumActivescaleS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxFileIDleTimeSec = api.OutputQuantumActivescaleS3.MaxFileIDleTimeSec
+		} else if state.OutputQuantumActivescaleS3.MaxFileIDleTimeSec.IsNull() || state.OutputQuantumActivescaleS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxOpenFiles.IsNull() && !api.OutputQuantumActivescaleS3.MaxOpenFiles.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxOpenFiles = api.OutputQuantumActivescaleS3.MaxOpenFiles
+		} else if state.OutputQuantumActivescaleS3.MaxOpenFiles.IsNull() || state.OutputQuantumActivescaleS3.MaxOpenFiles.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.HeaderLine.IsNull() && !api.OutputQuantumActivescaleS3.HeaderLine.IsUnknown() {
+			state.OutputQuantumActivescaleS3.HeaderLine = api.OutputQuantumActivescaleS3.HeaderLine
+		} else if state.OutputQuantumActivescaleS3.HeaderLine.IsNull() || state.OutputQuantumActivescaleS3.HeaderLine.IsUnknown() {
+			state.OutputQuantumActivescaleS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.WriteHighWaterMark.IsNull() && !api.OutputQuantumActivescaleS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputQuantumActivescaleS3.WriteHighWaterMark = api.OutputQuantumActivescaleS3.WriteHighWaterMark
+		} else if state.OutputQuantumActivescaleS3.WriteHighWaterMark.IsNull() || state.OutputQuantumActivescaleS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputQuantumActivescaleS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.OnBackpressure.IsNull() && !api.OutputQuantumActivescaleS3.OnBackpressure.IsUnknown() {
+			state.OutputQuantumActivescaleS3.OnBackpressure = api.OutputQuantumActivescaleS3.OnBackpressure
+		} else if state.OutputQuantumActivescaleS3.OnBackpressure.IsNull() || state.OutputQuantumActivescaleS3.OnBackpressure.IsUnknown() {
+			state.OutputQuantumActivescaleS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.DeadletterEnabled.IsNull() && !api.OutputQuantumActivescaleS3.DeadletterEnabled.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DeadletterEnabled = api.OutputQuantumActivescaleS3.DeadletterEnabled
+		} else if state.OutputQuantumActivescaleS3.DeadletterEnabled.IsNull() || state.OutputQuantumActivescaleS3.DeadletterEnabled.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.OnDiskFullBackpressure.IsNull() && !api.OutputQuantumActivescaleS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputQuantumActivescaleS3.OnDiskFullBackpressure = api.OutputQuantumActivescaleS3.OnDiskFullBackpressure
+		} else if state.OutputQuantumActivescaleS3.OnDiskFullBackpressure.IsNull() || state.OutputQuantumActivescaleS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputQuantumActivescaleS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ForceCloseOnShutdown.IsNull() && !api.OutputQuantumActivescaleS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ForceCloseOnShutdown = api.OutputQuantumActivescaleS3.ForceCloseOnShutdown
+		} else if state.OutputQuantumActivescaleS3.ForceCloseOnShutdown.IsNull() || state.OutputQuantumActivescaleS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.RetrySettings.IsNull() && !api.OutputQuantumActivescaleS3.RetrySettings.IsUnknown() {
+			state.OutputQuantumActivescaleS3.RetrySettings = api.OutputQuantumActivescaleS3.RetrySettings
+		} else if state.OutputQuantumActivescaleS3.RetrySettings.IsNull() || state.OutputQuantumActivescaleS3.RetrySettings.IsUnknown() {
+			state.OutputQuantumActivescaleS3.RetrySettings = types.ObjectNull(OutputQuantumActivescaleS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputQuantumActivescaleS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputQuantumActivescaleS3.RetrySettings = types.ObjectNull(OutputQuantumActivescaleS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputQuantumActivescaleS3.Orphans.IsNull() && !api.OutputQuantumActivescaleS3.Orphans.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Orphans = api.OutputQuantumActivescaleS3.Orphans
+		} else if state.OutputQuantumActivescaleS3.Orphans.IsNull() || state.OutputQuantumActivescaleS3.Orphans.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Orphans = types.ObjectNull(OutputQuantumActivescaleS3OrphansAttrTypes())
+		}
+		if len(state.OutputQuantumActivescaleS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputQuantumActivescaleS3.Orphans = types.ObjectNull(OutputQuantumActivescaleS3OrphansAttrTypes())
+		}
+		if !api.OutputQuantumActivescaleS3.Endpoint.IsNull() && !api.OutputQuantumActivescaleS3.Endpoint.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Endpoint = api.OutputQuantumActivescaleS3.Endpoint
+		} else if state.OutputQuantumActivescaleS3.Endpoint.IsNull() || state.OutputQuantumActivescaleS3.Endpoint.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Description.IsNull() && !api.OutputQuantumActivescaleS3.Description.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Description = api.OutputQuantumActivescaleS3.Description
+		} else if state.OutputQuantumActivescaleS3.Description.IsNull() || state.OutputQuantumActivescaleS3.Description.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Description = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.AwsSecret.IsNull() && !api.OutputQuantumActivescaleS3.AwsSecret.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AwsSecret = api.OutputQuantumActivescaleS3.AwsSecret
+		} else if state.OutputQuantumActivescaleS3.AwsSecret.IsNull() || state.OutputQuantumActivescaleS3.AwsSecret.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.Compress.IsNull() && !api.OutputQuantumActivescaleS3.Compress.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Compress = api.OutputQuantumActivescaleS3.Compress
+		} else if state.OutputQuantumActivescaleS3.Compress.IsNull() || state.OutputQuantumActivescaleS3.Compress.IsUnknown() {
+			state.OutputQuantumActivescaleS3.Compress = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.CompressionLevel.IsNull() && !api.OutputQuantumActivescaleS3.CompressionLevel.IsUnknown() {
+			state.OutputQuantumActivescaleS3.CompressionLevel = api.OutputQuantumActivescaleS3.CompressionLevel
+		} else if state.OutputQuantumActivescaleS3.CompressionLevel.IsNull() || state.OutputQuantumActivescaleS3.CompressionLevel.IsUnknown() {
+			state.OutputQuantumActivescaleS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.AutomaticSchema.IsNull() && !api.OutputQuantumActivescaleS3.AutomaticSchema.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AutomaticSchema = api.OutputQuantumActivescaleS3.AutomaticSchema
+		} else if state.OutputQuantumActivescaleS3.AutomaticSchema.IsNull() || state.OutputQuantumActivescaleS3.AutomaticSchema.IsUnknown() {
+			state.OutputQuantumActivescaleS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ParquetSchema.IsNull() && !api.OutputQuantumActivescaleS3.ParquetSchema.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetSchema = api.OutputQuantumActivescaleS3.ParquetSchema
+		} else if state.OutputQuantumActivescaleS3.ParquetSchema.IsNull() || state.OutputQuantumActivescaleS3.ParquetSchema.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ParquetVersion.IsNull() && !api.OutputQuantumActivescaleS3.ParquetVersion.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetVersion = api.OutputQuantumActivescaleS3.ParquetVersion
+		} else if state.OutputQuantumActivescaleS3.ParquetVersion.IsNull() || state.OutputQuantumActivescaleS3.ParquetVersion.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ParquetDataPageVersion.IsNull() && !api.OutputQuantumActivescaleS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetDataPageVersion = api.OutputQuantumActivescaleS3.ParquetDataPageVersion
+		} else if state.OutputQuantumActivescaleS3.ParquetDataPageVersion.IsNull() || state.OutputQuantumActivescaleS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ParquetRowGroupLength.IsNull() && !api.OutputQuantumActivescaleS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetRowGroupLength = api.OutputQuantumActivescaleS3.ParquetRowGroupLength
+		} else if state.OutputQuantumActivescaleS3.ParquetRowGroupLength.IsNull() || state.OutputQuantumActivescaleS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.ParquetPageSize.IsNull() && !api.OutputQuantumActivescaleS3.ParquetPageSize.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetPageSize = api.OutputQuantumActivescaleS3.ParquetPageSize
+		} else if state.OutputQuantumActivescaleS3.ParquetPageSize.IsNull() || state.OutputQuantumActivescaleS3.ParquetPageSize.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.ShouldLogInvalidRows.IsNull() && !api.OutputQuantumActivescaleS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ShouldLogInvalidRows = api.OutputQuantumActivescaleS3.ShouldLogInvalidRows
+		} else if state.OutputQuantumActivescaleS3.ShouldLogInvalidRows.IsNull() || state.OutputQuantumActivescaleS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputQuantumActivescaleS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.KeyValueMetadata.IsNull() && !api.OutputQuantumActivescaleS3.KeyValueMetadata.IsUnknown() {
+			state.OutputQuantumActivescaleS3.KeyValueMetadata = api.OutputQuantumActivescaleS3.KeyValueMetadata
+		} else if state.OutputQuantumActivescaleS3.KeyValueMetadata.IsNull() || state.OutputQuantumActivescaleS3.KeyValueMetadata.IsUnknown() {
+			state.OutputQuantumActivescaleS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputQuantumActivescaleS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputQuantumActivescaleS3.KeyValueMetadata.IsNull() || state.OutputQuantumActivescaleS3.KeyValueMetadata.IsUnknown() {
+			state.OutputQuantumActivescaleS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputQuantumActivescaleS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputQuantumActivescaleS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputQuantumActivescaleS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputQuantumActivescaleS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputQuantumActivescaleS3.EnableStatistics.IsNull() && !api.OutputQuantumActivescaleS3.EnableStatistics.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EnableStatistics = api.OutputQuantumActivescaleS3.EnableStatistics
+		} else if state.OutputQuantumActivescaleS3.EnableStatistics.IsNull() || state.OutputQuantumActivescaleS3.EnableStatistics.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.EnableWritePageIndex.IsNull() && !api.OutputQuantumActivescaleS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EnableWritePageIndex = api.OutputQuantumActivescaleS3.EnableWritePageIndex
+		} else if state.OutputQuantumActivescaleS3.EnableWritePageIndex.IsNull() || state.OutputQuantumActivescaleS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.EnablePageChecksum.IsNull() && !api.OutputQuantumActivescaleS3.EnablePageChecksum.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EnablePageChecksum = api.OutputQuantumActivescaleS3.EnablePageChecksum
+		} else if state.OutputQuantumActivescaleS3.EnablePageChecksum.IsNull() || state.OutputQuantumActivescaleS3.EnablePageChecksum.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputQuantumActivescaleS3.EmptyDirCleanupSec.IsNull() && !api.OutputQuantumActivescaleS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EmptyDirCleanupSec = api.OutputQuantumActivescaleS3.EmptyDirCleanupSec
+		} else if state.OutputQuantumActivescaleS3.EmptyDirCleanupSec.IsNull() || state.OutputQuantumActivescaleS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputQuantumActivescaleS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.DirectoryBatchSize.IsNull() && !api.OutputQuantumActivescaleS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DirectoryBatchSize = api.OutputQuantumActivescaleS3.DirectoryBatchSize
+		} else if state.OutputQuantumActivescaleS3.DirectoryBatchSize.IsNull() || state.OutputQuantumActivescaleS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputQuantumActivescaleS3.DeadletterPath.IsNull() && !api.OutputQuantumActivescaleS3.DeadletterPath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DeadletterPath = api.OutputQuantumActivescaleS3.DeadletterPath
+		} else if state.OutputQuantumActivescaleS3.DeadletterPath.IsNull() || state.OutputQuantumActivescaleS3.DeadletterPath.IsUnknown() {
+			state.OutputQuantumActivescaleS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputQuantumActivescaleS3.MaxRetryNum.IsNull() && !api.OutputQuantumActivescaleS3.MaxRetryNum.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxRetryNum = api.OutputQuantumActivescaleS3.MaxRetryNum
+		} else if state.OutputQuantumActivescaleS3.MaxRetryNum.IsNull() || state.OutputQuantumActivescaleS3.MaxRetryNum.IsUnknown() {
+			state.OutputQuantumActivescaleS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputHuaweiCloudObsS3 != nil {
+		if state.OutputHuaweiCloudObsS3 == nil {
+			state.OutputHuaweiCloudObsS3 = &OutputHuaweiCloudObsS3Model{}
+		}
+		if !api.OutputHuaweiCloudObsS3.ID.IsNull() && !api.OutputHuaweiCloudObsS3.ID.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ID = api.OutputHuaweiCloudObsS3.ID
+		} else if state.OutputHuaweiCloudObsS3.ID.IsNull() || state.OutputHuaweiCloudObsS3.ID.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ID = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Type.IsNull() && !api.OutputHuaweiCloudObsS3.Type.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Type = api.OutputHuaweiCloudObsS3.Type
+		} else if state.OutputHuaweiCloudObsS3.Type.IsNull() || state.OutputHuaweiCloudObsS3.Type.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Type = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Pipeline.IsNull() && !api.OutputHuaweiCloudObsS3.Pipeline.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Pipeline = api.OutputHuaweiCloudObsS3.Pipeline
+		} else if state.OutputHuaweiCloudObsS3.Pipeline.IsNull() || state.OutputHuaweiCloudObsS3.Pipeline.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.SystemFields.IsNull() && !api.OutputHuaweiCloudObsS3.SystemFields.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.SystemFields = api.OutputHuaweiCloudObsS3.SystemFields
+		} else if state.OutputHuaweiCloudObsS3.SystemFields.IsNull() || state.OutputHuaweiCloudObsS3.SystemFields.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHuaweiCloudObsS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputHuaweiCloudObsS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputHuaweiCloudObsS3.Environment.IsNull() && !api.OutputHuaweiCloudObsS3.Environment.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Environment = api.OutputHuaweiCloudObsS3.Environment
+		} else if state.OutputHuaweiCloudObsS3.Environment.IsNull() || state.OutputHuaweiCloudObsS3.Environment.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Environment = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Streamtags.IsNull() && !api.OutputHuaweiCloudObsS3.Streamtags.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Streamtags = api.OutputHuaweiCloudObsS3.Streamtags
+		} else if state.OutputHuaweiCloudObsS3.Streamtags.IsNull() || state.OutputHuaweiCloudObsS3.Streamtags.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHuaweiCloudObsS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputHuaweiCloudObsS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputHuaweiCloudObsS3.SchemaMonitorSettings.IsNull() && !api.OutputHuaweiCloudObsS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.SchemaMonitorSettings = api.OutputHuaweiCloudObsS3.SchemaMonitorSettings
+		} else if state.OutputHuaweiCloudObsS3.SchemaMonitorSettings.IsNull() || state.OutputHuaweiCloudObsS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.SchemaMonitorSettings = types.ObjectNull(OutputHuaweiCloudObsS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputHuaweiCloudObsS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHuaweiCloudObsS3.SchemaMonitorSettings = types.ObjectNull(OutputHuaweiCloudObsS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputHuaweiCloudObsS3.AwsAuthenticationMethod.IsNull() && !api.OutputHuaweiCloudObsS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AwsAuthenticationMethod = api.OutputHuaweiCloudObsS3.AwsAuthenticationMethod
+		} else if state.OutputHuaweiCloudObsS3.AwsAuthenticationMethod.IsNull() || state.OutputHuaweiCloudObsS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ReuseConnections.IsNull() && !api.OutputHuaweiCloudObsS3.ReuseConnections.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ReuseConnections = api.OutputHuaweiCloudObsS3.ReuseConnections
+		} else if state.OutputHuaweiCloudObsS3.ReuseConnections.IsNull() || state.OutputHuaweiCloudObsS3.ReuseConnections.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.RejectUnauthorized.IsNull() && !api.OutputHuaweiCloudObsS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.RejectUnauthorized = api.OutputHuaweiCloudObsS3.RejectUnauthorized
+		} else if state.OutputHuaweiCloudObsS3.RejectUnauthorized.IsNull() || state.OutputHuaweiCloudObsS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Bucket.IsNull() && !api.OutputHuaweiCloudObsS3.Bucket.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Bucket = api.OutputHuaweiCloudObsS3.Bucket
+		} else if state.OutputHuaweiCloudObsS3.Bucket.IsNull() || state.OutputHuaweiCloudObsS3.Bucket.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Bucket = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.DestPath.IsNull() && !api.OutputHuaweiCloudObsS3.DestPath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DestPath = api.OutputHuaweiCloudObsS3.DestPath
+		} else if state.OutputHuaweiCloudObsS3.DestPath.IsNull() || state.OutputHuaweiCloudObsS3.DestPath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DestPath = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxConcurrentFileParts.IsNull() && !api.OutputHuaweiCloudObsS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxConcurrentFileParts = api.OutputHuaweiCloudObsS3.MaxConcurrentFileParts
+		} else if state.OutputHuaweiCloudObsS3.MaxConcurrentFileParts.IsNull() || state.OutputHuaweiCloudObsS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.VerifyPermissions.IsNull() && !api.OutputHuaweiCloudObsS3.VerifyPermissions.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.VerifyPermissions = api.OutputHuaweiCloudObsS3.VerifyPermissions
+		} else if state.OutputHuaweiCloudObsS3.VerifyPermissions.IsNull() || state.OutputHuaweiCloudObsS3.VerifyPermissions.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure = api.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure
+		} else if state.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.StagePath.IsNull() && !api.OutputHuaweiCloudObsS3.StagePath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.StagePath = api.OutputHuaweiCloudObsS3.StagePath
+		} else if state.OutputHuaweiCloudObsS3.StagePath.IsNull() || state.OutputHuaweiCloudObsS3.StagePath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.StagePath = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.AddIDToStagePath.IsNull() && !api.OutputHuaweiCloudObsS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AddIDToStagePath = api.OutputHuaweiCloudObsS3.AddIDToStagePath
+		} else if state.OutputHuaweiCloudObsS3.AddIDToStagePath.IsNull() || state.OutputHuaweiCloudObsS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.RemoveEmptyDirs.IsNull() && !api.OutputHuaweiCloudObsS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.RemoveEmptyDirs = api.OutputHuaweiCloudObsS3.RemoveEmptyDirs
+		} else if state.OutputHuaweiCloudObsS3.RemoveEmptyDirs.IsNull() || state.OutputHuaweiCloudObsS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.PartitionExpr.IsNull() && !api.OutputHuaweiCloudObsS3.PartitionExpr.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.PartitionExpr = api.OutputHuaweiCloudObsS3.PartitionExpr
+		} else if state.OutputHuaweiCloudObsS3.PartitionExpr.IsNull() || state.OutputHuaweiCloudObsS3.PartitionExpr.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Format.IsNull() && !api.OutputHuaweiCloudObsS3.Format.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Format = api.OutputHuaweiCloudObsS3.Format
+		} else if state.OutputHuaweiCloudObsS3.Format.IsNull() || state.OutputHuaweiCloudObsS3.Format.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Format = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.BaseFileName.IsNull() && !api.OutputHuaweiCloudObsS3.BaseFileName.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.BaseFileName = api.OutputHuaweiCloudObsS3.BaseFileName
+		} else if state.OutputHuaweiCloudObsS3.BaseFileName.IsNull() || state.OutputHuaweiCloudObsS3.BaseFileName.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.FileNameSuffix.IsNull() && !api.OutputHuaweiCloudObsS3.FileNameSuffix.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.FileNameSuffix = api.OutputHuaweiCloudObsS3.FileNameSuffix
+		} else if state.OutputHuaweiCloudObsS3.FileNameSuffix.IsNull() || state.OutputHuaweiCloudObsS3.FileNameSuffix.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxFileSizeMB.IsNull() && !api.OutputHuaweiCloudObsS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxFileSizeMB = api.OutputHuaweiCloudObsS3.MaxFileSizeMB
+		} else if state.OutputHuaweiCloudObsS3.MaxFileSizeMB.IsNull() || state.OutputHuaweiCloudObsS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec.IsNull() && !api.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec = api.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec
+		} else if state.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec.IsNull() || state.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec.IsNull() && !api.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec = api.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec
+		} else if state.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec.IsNull() || state.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxOpenFiles.IsNull() && !api.OutputHuaweiCloudObsS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxOpenFiles = api.OutputHuaweiCloudObsS3.MaxOpenFiles
+		} else if state.OutputHuaweiCloudObsS3.MaxOpenFiles.IsNull() || state.OutputHuaweiCloudObsS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.HeaderLine.IsNull() && !api.OutputHuaweiCloudObsS3.HeaderLine.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.HeaderLine = api.OutputHuaweiCloudObsS3.HeaderLine
+		} else if state.OutputHuaweiCloudObsS3.HeaderLine.IsNull() || state.OutputHuaweiCloudObsS3.HeaderLine.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.WriteHighWaterMark.IsNull() && !api.OutputHuaweiCloudObsS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.WriteHighWaterMark = api.OutputHuaweiCloudObsS3.WriteHighWaterMark
+		} else if state.OutputHuaweiCloudObsS3.WriteHighWaterMark.IsNull() || state.OutputHuaweiCloudObsS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.OnBackpressure.IsNull() && !api.OutputHuaweiCloudObsS3.OnBackpressure.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.OnBackpressure = api.OutputHuaweiCloudObsS3.OnBackpressure
+		} else if state.OutputHuaweiCloudObsS3.OnBackpressure.IsNull() || state.OutputHuaweiCloudObsS3.OnBackpressure.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.DeadletterEnabled.IsNull() && !api.OutputHuaweiCloudObsS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DeadletterEnabled = api.OutputHuaweiCloudObsS3.DeadletterEnabled
+		} else if state.OutputHuaweiCloudObsS3.DeadletterEnabled.IsNull() || state.OutputHuaweiCloudObsS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.OnDiskFullBackpressure.IsNull() && !api.OutputHuaweiCloudObsS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.OnDiskFullBackpressure = api.OutputHuaweiCloudObsS3.OnDiskFullBackpressure
+		} else if state.OutputHuaweiCloudObsS3.OnDiskFullBackpressure.IsNull() || state.OutputHuaweiCloudObsS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ForceCloseOnShutdown.IsNull() && !api.OutputHuaweiCloudObsS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ForceCloseOnShutdown = api.OutputHuaweiCloudObsS3.ForceCloseOnShutdown
+		} else if state.OutputHuaweiCloudObsS3.ForceCloseOnShutdown.IsNull() || state.OutputHuaweiCloudObsS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.RetrySettings.IsNull() && !api.OutputHuaweiCloudObsS3.RetrySettings.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.RetrySettings = api.OutputHuaweiCloudObsS3.RetrySettings
+		} else if state.OutputHuaweiCloudObsS3.RetrySettings.IsNull() || state.OutputHuaweiCloudObsS3.RetrySettings.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.RetrySettings = types.ObjectNull(OutputHuaweiCloudObsS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputHuaweiCloudObsS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHuaweiCloudObsS3.RetrySettings = types.ObjectNull(OutputHuaweiCloudObsS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputHuaweiCloudObsS3.Orphans.IsNull() && !api.OutputHuaweiCloudObsS3.Orphans.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Orphans = api.OutputHuaweiCloudObsS3.Orphans
+		} else if state.OutputHuaweiCloudObsS3.Orphans.IsNull() || state.OutputHuaweiCloudObsS3.Orphans.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Orphans = types.ObjectNull(OutputHuaweiCloudObsS3OrphansAttrTypes())
+		}
+		if len(state.OutputHuaweiCloudObsS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputHuaweiCloudObsS3.Orphans = types.ObjectNull(OutputHuaweiCloudObsS3OrphansAttrTypes())
+		}
+		if !api.OutputHuaweiCloudObsS3.Endpoint.IsNull() && !api.OutputHuaweiCloudObsS3.Endpoint.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Endpoint = api.OutputHuaweiCloudObsS3.Endpoint
+		} else if state.OutputHuaweiCloudObsS3.Endpoint.IsNull() || state.OutputHuaweiCloudObsS3.Endpoint.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Description.IsNull() && !api.OutputHuaweiCloudObsS3.Description.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Description = api.OutputHuaweiCloudObsS3.Description
+		} else if state.OutputHuaweiCloudObsS3.Description.IsNull() || state.OutputHuaweiCloudObsS3.Description.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Description = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.AwsSecret.IsNull() && !api.OutputHuaweiCloudObsS3.AwsSecret.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AwsSecret = api.OutputHuaweiCloudObsS3.AwsSecret
+		} else if state.OutputHuaweiCloudObsS3.AwsSecret.IsNull() || state.OutputHuaweiCloudObsS3.AwsSecret.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.Compress.IsNull() && !api.OutputHuaweiCloudObsS3.Compress.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Compress = api.OutputHuaweiCloudObsS3.Compress
+		} else if state.OutputHuaweiCloudObsS3.Compress.IsNull() || state.OutputHuaweiCloudObsS3.Compress.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.Compress = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.CompressionLevel.IsNull() && !api.OutputHuaweiCloudObsS3.CompressionLevel.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.CompressionLevel = api.OutputHuaweiCloudObsS3.CompressionLevel
+		} else if state.OutputHuaweiCloudObsS3.CompressionLevel.IsNull() || state.OutputHuaweiCloudObsS3.CompressionLevel.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.AutomaticSchema.IsNull() && !api.OutputHuaweiCloudObsS3.AutomaticSchema.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AutomaticSchema = api.OutputHuaweiCloudObsS3.AutomaticSchema
+		} else if state.OutputHuaweiCloudObsS3.AutomaticSchema.IsNull() || state.OutputHuaweiCloudObsS3.AutomaticSchema.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ParquetSchema.IsNull() && !api.OutputHuaweiCloudObsS3.ParquetSchema.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetSchema = api.OutputHuaweiCloudObsS3.ParquetSchema
+		} else if state.OutputHuaweiCloudObsS3.ParquetSchema.IsNull() || state.OutputHuaweiCloudObsS3.ParquetSchema.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ParquetVersion.IsNull() && !api.OutputHuaweiCloudObsS3.ParquetVersion.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetVersion = api.OutputHuaweiCloudObsS3.ParquetVersion
+		} else if state.OutputHuaweiCloudObsS3.ParquetVersion.IsNull() || state.OutputHuaweiCloudObsS3.ParquetVersion.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ParquetDataPageVersion.IsNull() && !api.OutputHuaweiCloudObsS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetDataPageVersion = api.OutputHuaweiCloudObsS3.ParquetDataPageVersion
+		} else if state.OutputHuaweiCloudObsS3.ParquetDataPageVersion.IsNull() || state.OutputHuaweiCloudObsS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ParquetRowGroupLength.IsNull() && !api.OutputHuaweiCloudObsS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetRowGroupLength = api.OutputHuaweiCloudObsS3.ParquetRowGroupLength
+		} else if state.OutputHuaweiCloudObsS3.ParquetRowGroupLength.IsNull() || state.OutputHuaweiCloudObsS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.ParquetPageSize.IsNull() && !api.OutputHuaweiCloudObsS3.ParquetPageSize.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetPageSize = api.OutputHuaweiCloudObsS3.ParquetPageSize
+		} else if state.OutputHuaweiCloudObsS3.ParquetPageSize.IsNull() || state.OutputHuaweiCloudObsS3.ParquetPageSize.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.ShouldLogInvalidRows.IsNull() && !api.OutputHuaweiCloudObsS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ShouldLogInvalidRows = api.OutputHuaweiCloudObsS3.ShouldLogInvalidRows
+		} else if state.OutputHuaweiCloudObsS3.ShouldLogInvalidRows.IsNull() || state.OutputHuaweiCloudObsS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.KeyValueMetadata.IsNull() && !api.OutputHuaweiCloudObsS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.KeyValueMetadata = api.OutputHuaweiCloudObsS3.KeyValueMetadata
+		} else if state.OutputHuaweiCloudObsS3.KeyValueMetadata.IsNull() || state.OutputHuaweiCloudObsS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHuaweiCloudObsS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputHuaweiCloudObsS3.KeyValueMetadata.IsNull() || state.OutputHuaweiCloudObsS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHuaweiCloudObsS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputHuaweiCloudObsS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputHuaweiCloudObsS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputHuaweiCloudObsS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputHuaweiCloudObsS3.EnableStatistics.IsNull() && !api.OutputHuaweiCloudObsS3.EnableStatistics.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EnableStatistics = api.OutputHuaweiCloudObsS3.EnableStatistics
+		} else if state.OutputHuaweiCloudObsS3.EnableStatistics.IsNull() || state.OutputHuaweiCloudObsS3.EnableStatistics.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.EnableWritePageIndex.IsNull() && !api.OutputHuaweiCloudObsS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EnableWritePageIndex = api.OutputHuaweiCloudObsS3.EnableWritePageIndex
+		} else if state.OutputHuaweiCloudObsS3.EnableWritePageIndex.IsNull() || state.OutputHuaweiCloudObsS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.EnablePageChecksum.IsNull() && !api.OutputHuaweiCloudObsS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EnablePageChecksum = api.OutputHuaweiCloudObsS3.EnablePageChecksum
+		} else if state.OutputHuaweiCloudObsS3.EnablePageChecksum.IsNull() || state.OutputHuaweiCloudObsS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.EmptyDirCleanupSec.IsNull() && !api.OutputHuaweiCloudObsS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EmptyDirCleanupSec = api.OutputHuaweiCloudObsS3.EmptyDirCleanupSec
+		} else if state.OutputHuaweiCloudObsS3.EmptyDirCleanupSec.IsNull() || state.OutputHuaweiCloudObsS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.DirectoryBatchSize.IsNull() && !api.OutputHuaweiCloudObsS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DirectoryBatchSize = api.OutputHuaweiCloudObsS3.DirectoryBatchSize
+		} else if state.OutputHuaweiCloudObsS3.DirectoryBatchSize.IsNull() || state.OutputHuaweiCloudObsS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputHuaweiCloudObsS3.DeadletterPath.IsNull() && !api.OutputHuaweiCloudObsS3.DeadletterPath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DeadletterPath = api.OutputHuaweiCloudObsS3.DeadletterPath
+		} else if state.OutputHuaweiCloudObsS3.DeadletterPath.IsNull() || state.OutputHuaweiCloudObsS3.DeadletterPath.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputHuaweiCloudObsS3.MaxRetryNum.IsNull() && !api.OutputHuaweiCloudObsS3.MaxRetryNum.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxRetryNum = api.OutputHuaweiCloudObsS3.MaxRetryNum
+		} else if state.OutputHuaweiCloudObsS3.MaxRetryNum.IsNull() || state.OutputHuaweiCloudObsS3.MaxRetryNum.IsUnknown() {
+			state.OutputHuaweiCloudObsS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputOpenTelekomCloudObsS3 != nil {
+		if state.OutputOpenTelekomCloudObsS3 == nil {
+			state.OutputOpenTelekomCloudObsS3 = &OutputOpenTelekomCloudObsS3Model{}
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ID.IsNull() && !api.OutputOpenTelekomCloudObsS3.ID.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ID = api.OutputOpenTelekomCloudObsS3.ID
+		} else if state.OutputOpenTelekomCloudObsS3.ID.IsNull() || state.OutputOpenTelekomCloudObsS3.ID.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ID = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Type.IsNull() && !api.OutputOpenTelekomCloudObsS3.Type.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Type = api.OutputOpenTelekomCloudObsS3.Type
+		} else if state.OutputOpenTelekomCloudObsS3.Type.IsNull() || state.OutputOpenTelekomCloudObsS3.Type.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Type = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Pipeline.IsNull() && !api.OutputOpenTelekomCloudObsS3.Pipeline.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Pipeline = api.OutputOpenTelekomCloudObsS3.Pipeline
+		} else if state.OutputOpenTelekomCloudObsS3.Pipeline.IsNull() || state.OutputOpenTelekomCloudObsS3.Pipeline.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.SystemFields.IsNull() && !api.OutputOpenTelekomCloudObsS3.SystemFields.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.SystemFields = api.OutputOpenTelekomCloudObsS3.SystemFields
+		} else if state.OutputOpenTelekomCloudObsS3.SystemFields.IsNull() || state.OutputOpenTelekomCloudObsS3.SystemFields.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputOpenTelekomCloudObsS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputOpenTelekomCloudObsS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Environment.IsNull() && !api.OutputOpenTelekomCloudObsS3.Environment.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Environment = api.OutputOpenTelekomCloudObsS3.Environment
+		} else if state.OutputOpenTelekomCloudObsS3.Environment.IsNull() || state.OutputOpenTelekomCloudObsS3.Environment.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Environment = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Streamtags.IsNull() && !api.OutputOpenTelekomCloudObsS3.Streamtags.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Streamtags = api.OutputOpenTelekomCloudObsS3.Streamtags
+		} else if state.OutputOpenTelekomCloudObsS3.Streamtags.IsNull() || state.OutputOpenTelekomCloudObsS3.Streamtags.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputOpenTelekomCloudObsS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputOpenTelekomCloudObsS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings.IsNull() && !api.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings = api.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings
+		} else if state.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings.IsNull() || state.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings = types.ObjectNull(OutputOpenTelekomCloudObsS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputOpenTelekomCloudObsS3.SchemaMonitorSettings = types.ObjectNull(OutputOpenTelekomCloudObsS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod.IsNull() && !api.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod = api.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod
+		} else if state.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod.IsNull() || state.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ReuseConnections.IsNull() && !api.OutputOpenTelekomCloudObsS3.ReuseConnections.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ReuseConnections = api.OutputOpenTelekomCloudObsS3.ReuseConnections
+		} else if state.OutputOpenTelekomCloudObsS3.ReuseConnections.IsNull() || state.OutputOpenTelekomCloudObsS3.ReuseConnections.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.RejectUnauthorized.IsNull() && !api.OutputOpenTelekomCloudObsS3.RejectUnauthorized.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.RejectUnauthorized = api.OutputOpenTelekomCloudObsS3.RejectUnauthorized
+		} else if state.OutputOpenTelekomCloudObsS3.RejectUnauthorized.IsNull() || state.OutputOpenTelekomCloudObsS3.RejectUnauthorized.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Bucket.IsNull() && !api.OutputOpenTelekomCloudObsS3.Bucket.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Bucket = api.OutputOpenTelekomCloudObsS3.Bucket
+		} else if state.OutputOpenTelekomCloudObsS3.Bucket.IsNull() || state.OutputOpenTelekomCloudObsS3.Bucket.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Bucket = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.DestPath.IsNull() && !api.OutputOpenTelekomCloudObsS3.DestPath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DestPath = api.OutputOpenTelekomCloudObsS3.DestPath
+		} else if state.OutputOpenTelekomCloudObsS3.DestPath.IsNull() || state.OutputOpenTelekomCloudObsS3.DestPath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DestPath = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts = api.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts
+		} else if state.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.VerifyPermissions.IsNull() && !api.OutputOpenTelekomCloudObsS3.VerifyPermissions.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.VerifyPermissions = api.OutputOpenTelekomCloudObsS3.VerifyPermissions
+		} else if state.OutputOpenTelekomCloudObsS3.VerifyPermissions.IsNull() || state.OutputOpenTelekomCloudObsS3.VerifyPermissions.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure = api.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure
+		} else if state.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.StagePath.IsNull() && !api.OutputOpenTelekomCloudObsS3.StagePath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.StagePath = api.OutputOpenTelekomCloudObsS3.StagePath
+		} else if state.OutputOpenTelekomCloudObsS3.StagePath.IsNull() || state.OutputOpenTelekomCloudObsS3.StagePath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.StagePath = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.AddIDToStagePath.IsNull() && !api.OutputOpenTelekomCloudObsS3.AddIDToStagePath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AddIDToStagePath = api.OutputOpenTelekomCloudObsS3.AddIDToStagePath
+		} else if state.OutputOpenTelekomCloudObsS3.AddIDToStagePath.IsNull() || state.OutputOpenTelekomCloudObsS3.AddIDToStagePath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs.IsNull() && !api.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs = api.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs
+		} else if state.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs.IsNull() || state.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.PartitionExpr.IsNull() && !api.OutputOpenTelekomCloudObsS3.PartitionExpr.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.PartitionExpr = api.OutputOpenTelekomCloudObsS3.PartitionExpr
+		} else if state.OutputOpenTelekomCloudObsS3.PartitionExpr.IsNull() || state.OutputOpenTelekomCloudObsS3.PartitionExpr.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Format.IsNull() && !api.OutputOpenTelekomCloudObsS3.Format.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Format = api.OutputOpenTelekomCloudObsS3.Format
+		} else if state.OutputOpenTelekomCloudObsS3.Format.IsNull() || state.OutputOpenTelekomCloudObsS3.Format.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Format = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.BaseFileName.IsNull() && !api.OutputOpenTelekomCloudObsS3.BaseFileName.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.BaseFileName = api.OutputOpenTelekomCloudObsS3.BaseFileName
+		} else if state.OutputOpenTelekomCloudObsS3.BaseFileName.IsNull() || state.OutputOpenTelekomCloudObsS3.BaseFileName.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.FileNameSuffix.IsNull() && !api.OutputOpenTelekomCloudObsS3.FileNameSuffix.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.FileNameSuffix = api.OutputOpenTelekomCloudObsS3.FileNameSuffix
+		} else if state.OutputOpenTelekomCloudObsS3.FileNameSuffix.IsNull() || state.OutputOpenTelekomCloudObsS3.FileNameSuffix.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxFileSizeMB.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxFileSizeMB = api.OutputOpenTelekomCloudObsS3.MaxFileSizeMB
+		} else if state.OutputOpenTelekomCloudObsS3.MaxFileSizeMB.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec = api.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec
+		} else if state.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec = api.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec
+		} else if state.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxOpenFiles.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxOpenFiles.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxOpenFiles = api.OutputOpenTelekomCloudObsS3.MaxOpenFiles
+		} else if state.OutputOpenTelekomCloudObsS3.MaxOpenFiles.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxOpenFiles.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.HeaderLine.IsNull() && !api.OutputOpenTelekomCloudObsS3.HeaderLine.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.HeaderLine = api.OutputOpenTelekomCloudObsS3.HeaderLine
+		} else if state.OutputOpenTelekomCloudObsS3.HeaderLine.IsNull() || state.OutputOpenTelekomCloudObsS3.HeaderLine.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.WriteHighWaterMark.IsNull() && !api.OutputOpenTelekomCloudObsS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.WriteHighWaterMark = api.OutputOpenTelekomCloudObsS3.WriteHighWaterMark
+		} else if state.OutputOpenTelekomCloudObsS3.WriteHighWaterMark.IsNull() || state.OutputOpenTelekomCloudObsS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.OnBackpressure.IsNull() && !api.OutputOpenTelekomCloudObsS3.OnBackpressure.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.OnBackpressure = api.OutputOpenTelekomCloudObsS3.OnBackpressure
+		} else if state.OutputOpenTelekomCloudObsS3.OnBackpressure.IsNull() || state.OutputOpenTelekomCloudObsS3.OnBackpressure.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.DeadletterEnabled.IsNull() && !api.OutputOpenTelekomCloudObsS3.DeadletterEnabled.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DeadletterEnabled = api.OutputOpenTelekomCloudObsS3.DeadletterEnabled
+		} else if state.OutputOpenTelekomCloudObsS3.DeadletterEnabled.IsNull() || state.OutputOpenTelekomCloudObsS3.DeadletterEnabled.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure.IsNull() && !api.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure = api.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure
+		} else if state.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure.IsNull() || state.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown.IsNull() && !api.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown = api.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown
+		} else if state.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown.IsNull() || state.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.RetrySettings.IsNull() && !api.OutputOpenTelekomCloudObsS3.RetrySettings.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.RetrySettings = api.OutputOpenTelekomCloudObsS3.RetrySettings
+		} else if state.OutputOpenTelekomCloudObsS3.RetrySettings.IsNull() || state.OutputOpenTelekomCloudObsS3.RetrySettings.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.RetrySettings = types.ObjectNull(OutputOpenTelekomCloudObsS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputOpenTelekomCloudObsS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputOpenTelekomCloudObsS3.RetrySettings = types.ObjectNull(OutputOpenTelekomCloudObsS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Orphans.IsNull() && !api.OutputOpenTelekomCloudObsS3.Orphans.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Orphans = api.OutputOpenTelekomCloudObsS3.Orphans
+		} else if state.OutputOpenTelekomCloudObsS3.Orphans.IsNull() || state.OutputOpenTelekomCloudObsS3.Orphans.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Orphans = types.ObjectNull(OutputOpenTelekomCloudObsS3OrphansAttrTypes())
+		}
+		if len(state.OutputOpenTelekomCloudObsS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputOpenTelekomCloudObsS3.Orphans = types.ObjectNull(OutputOpenTelekomCloudObsS3OrphansAttrTypes())
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Endpoint.IsNull() && !api.OutputOpenTelekomCloudObsS3.Endpoint.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Endpoint = api.OutputOpenTelekomCloudObsS3.Endpoint
+		} else if state.OutputOpenTelekomCloudObsS3.Endpoint.IsNull() || state.OutputOpenTelekomCloudObsS3.Endpoint.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Description.IsNull() && !api.OutputOpenTelekomCloudObsS3.Description.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Description = api.OutputOpenTelekomCloudObsS3.Description
+		} else if state.OutputOpenTelekomCloudObsS3.Description.IsNull() || state.OutputOpenTelekomCloudObsS3.Description.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Description = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.AwsSecret.IsNull() && !api.OutputOpenTelekomCloudObsS3.AwsSecret.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AwsSecret = api.OutputOpenTelekomCloudObsS3.AwsSecret
+		} else if state.OutputOpenTelekomCloudObsS3.AwsSecret.IsNull() || state.OutputOpenTelekomCloudObsS3.AwsSecret.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.Compress.IsNull() && !api.OutputOpenTelekomCloudObsS3.Compress.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Compress = api.OutputOpenTelekomCloudObsS3.Compress
+		} else if state.OutputOpenTelekomCloudObsS3.Compress.IsNull() || state.OutputOpenTelekomCloudObsS3.Compress.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.Compress = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.CompressionLevel.IsNull() && !api.OutputOpenTelekomCloudObsS3.CompressionLevel.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.CompressionLevel = api.OutputOpenTelekomCloudObsS3.CompressionLevel
+		} else if state.OutputOpenTelekomCloudObsS3.CompressionLevel.IsNull() || state.OutputOpenTelekomCloudObsS3.CompressionLevel.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.AutomaticSchema.IsNull() && !api.OutputOpenTelekomCloudObsS3.AutomaticSchema.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AutomaticSchema = api.OutputOpenTelekomCloudObsS3.AutomaticSchema
+		} else if state.OutputOpenTelekomCloudObsS3.AutomaticSchema.IsNull() || state.OutputOpenTelekomCloudObsS3.AutomaticSchema.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ParquetSchema.IsNull() && !api.OutputOpenTelekomCloudObsS3.ParquetSchema.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetSchema = api.OutputOpenTelekomCloudObsS3.ParquetSchema
+		} else if state.OutputOpenTelekomCloudObsS3.ParquetSchema.IsNull() || state.OutputOpenTelekomCloudObsS3.ParquetSchema.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ParquetVersion.IsNull() && !api.OutputOpenTelekomCloudObsS3.ParquetVersion.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetVersion = api.OutputOpenTelekomCloudObsS3.ParquetVersion
+		} else if state.OutputOpenTelekomCloudObsS3.ParquetVersion.IsNull() || state.OutputOpenTelekomCloudObsS3.ParquetVersion.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion.IsNull() && !api.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion = api.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion
+		} else if state.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion.IsNull() || state.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength.IsNull() && !api.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength = api.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength
+		} else if state.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength.IsNull() || state.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ParquetPageSize.IsNull() && !api.OutputOpenTelekomCloudObsS3.ParquetPageSize.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetPageSize = api.OutputOpenTelekomCloudObsS3.ParquetPageSize
+		} else if state.OutputOpenTelekomCloudObsS3.ParquetPageSize.IsNull() || state.OutputOpenTelekomCloudObsS3.ParquetPageSize.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows.IsNull() && !api.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows = api.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows
+		} else if state.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows.IsNull() || state.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.KeyValueMetadata.IsNull() && !api.OutputOpenTelekomCloudObsS3.KeyValueMetadata.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.KeyValueMetadata = api.OutputOpenTelekomCloudObsS3.KeyValueMetadata
+		} else if state.OutputOpenTelekomCloudObsS3.KeyValueMetadata.IsNull() || state.OutputOpenTelekomCloudObsS3.KeyValueMetadata.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputOpenTelekomCloudObsS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputOpenTelekomCloudObsS3.KeyValueMetadata.IsNull() || state.OutputOpenTelekomCloudObsS3.KeyValueMetadata.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputOpenTelekomCloudObsS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputOpenTelekomCloudObsS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputOpenTelekomCloudObsS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputOpenTelekomCloudObsS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputOpenTelekomCloudObsS3.EnableStatistics.IsNull() && !api.OutputOpenTelekomCloudObsS3.EnableStatistics.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EnableStatistics = api.OutputOpenTelekomCloudObsS3.EnableStatistics
+		} else if state.OutputOpenTelekomCloudObsS3.EnableStatistics.IsNull() || state.OutputOpenTelekomCloudObsS3.EnableStatistics.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.EnableWritePageIndex.IsNull() && !api.OutputOpenTelekomCloudObsS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EnableWritePageIndex = api.OutputOpenTelekomCloudObsS3.EnableWritePageIndex
+		} else if state.OutputOpenTelekomCloudObsS3.EnableWritePageIndex.IsNull() || state.OutputOpenTelekomCloudObsS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.EnablePageChecksum.IsNull() && !api.OutputOpenTelekomCloudObsS3.EnablePageChecksum.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EnablePageChecksum = api.OutputOpenTelekomCloudObsS3.EnablePageChecksum
+		} else if state.OutputOpenTelekomCloudObsS3.EnablePageChecksum.IsNull() || state.OutputOpenTelekomCloudObsS3.EnablePageChecksum.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec.IsNull() && !api.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec = api.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec
+		} else if state.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec.IsNull() || state.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.DirectoryBatchSize.IsNull() && !api.OutputOpenTelekomCloudObsS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DirectoryBatchSize = api.OutputOpenTelekomCloudObsS3.DirectoryBatchSize
+		} else if state.OutputOpenTelekomCloudObsS3.DirectoryBatchSize.IsNull() || state.OutputOpenTelekomCloudObsS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.DeadletterPath.IsNull() && !api.OutputOpenTelekomCloudObsS3.DeadletterPath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DeadletterPath = api.OutputOpenTelekomCloudObsS3.DeadletterPath
+		} else if state.OutputOpenTelekomCloudObsS3.DeadletterPath.IsNull() || state.OutputOpenTelekomCloudObsS3.DeadletterPath.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputOpenTelekomCloudObsS3.MaxRetryNum.IsNull() && !api.OutputOpenTelekomCloudObsS3.MaxRetryNum.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxRetryNum = api.OutputOpenTelekomCloudObsS3.MaxRetryNum
+		} else if state.OutputOpenTelekomCloudObsS3.MaxRetryNum.IsNull() || state.OutputOpenTelekomCloudObsS3.MaxRetryNum.IsUnknown() {
+			state.OutputOpenTelekomCloudObsS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputCubbitS3 != nil {
+		if state.OutputCubbitS3 == nil {
+			state.OutputCubbitS3 = &OutputCubbitS3Model{}
+		}
+		if !api.OutputCubbitS3.ID.IsNull() && !api.OutputCubbitS3.ID.IsUnknown() {
+			state.OutputCubbitS3.ID = api.OutputCubbitS3.ID
+		} else if state.OutputCubbitS3.ID.IsNull() || state.OutputCubbitS3.ID.IsUnknown() {
+			state.OutputCubbitS3.ID = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Type.IsNull() && !api.OutputCubbitS3.Type.IsUnknown() {
+			state.OutputCubbitS3.Type = api.OutputCubbitS3.Type
+		} else if state.OutputCubbitS3.Type.IsNull() || state.OutputCubbitS3.Type.IsUnknown() {
+			state.OutputCubbitS3.Type = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Pipeline.IsNull() && !api.OutputCubbitS3.Pipeline.IsUnknown() {
+			state.OutputCubbitS3.Pipeline = api.OutputCubbitS3.Pipeline
+		} else if state.OutputCubbitS3.Pipeline.IsNull() || state.OutputCubbitS3.Pipeline.IsUnknown() {
+			state.OutputCubbitS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputCubbitS3.SystemFields.IsNull() && !api.OutputCubbitS3.SystemFields.IsUnknown() {
+			state.OutputCubbitS3.SystemFields = api.OutputCubbitS3.SystemFields
+		} else if state.OutputCubbitS3.SystemFields.IsNull() || state.OutputCubbitS3.SystemFields.IsUnknown() {
+			state.OutputCubbitS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputCubbitS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputCubbitS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputCubbitS3.Environment.IsNull() && !api.OutputCubbitS3.Environment.IsUnknown() {
+			state.OutputCubbitS3.Environment = api.OutputCubbitS3.Environment
+		} else if state.OutputCubbitS3.Environment.IsNull() || state.OutputCubbitS3.Environment.IsUnknown() {
+			state.OutputCubbitS3.Environment = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Streamtags.IsNull() && !api.OutputCubbitS3.Streamtags.IsUnknown() {
+			state.OutputCubbitS3.Streamtags = api.OutputCubbitS3.Streamtags
+		} else if state.OutputCubbitS3.Streamtags.IsNull() || state.OutputCubbitS3.Streamtags.IsUnknown() {
+			state.OutputCubbitS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputCubbitS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputCubbitS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputCubbitS3.SchemaMonitorSettings.IsNull() && !api.OutputCubbitS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputCubbitS3.SchemaMonitorSettings = api.OutputCubbitS3.SchemaMonitorSettings
+		} else if state.OutputCubbitS3.SchemaMonitorSettings.IsNull() || state.OutputCubbitS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputCubbitS3.SchemaMonitorSettings = types.ObjectNull(OutputCubbitS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputCubbitS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputCubbitS3.SchemaMonitorSettings = types.ObjectNull(OutputCubbitS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputCubbitS3.AwsAuthenticationMethod.IsNull() && !api.OutputCubbitS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputCubbitS3.AwsAuthenticationMethod = api.OutputCubbitS3.AwsAuthenticationMethod
+		} else if state.OutputCubbitS3.AwsAuthenticationMethod.IsNull() || state.OutputCubbitS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputCubbitS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ReuseConnections.IsNull() && !api.OutputCubbitS3.ReuseConnections.IsUnknown() {
+			state.OutputCubbitS3.ReuseConnections = api.OutputCubbitS3.ReuseConnections
+		} else if state.OutputCubbitS3.ReuseConnections.IsNull() || state.OutputCubbitS3.ReuseConnections.IsUnknown() {
+			state.OutputCubbitS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.RejectUnauthorized.IsNull() && !api.OutputCubbitS3.RejectUnauthorized.IsUnknown() {
+			state.OutputCubbitS3.RejectUnauthorized = api.OutputCubbitS3.RejectUnauthorized
+		} else if state.OutputCubbitS3.RejectUnauthorized.IsNull() || state.OutputCubbitS3.RejectUnauthorized.IsUnknown() {
+			state.OutputCubbitS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.Bucket.IsNull() && !api.OutputCubbitS3.Bucket.IsUnknown() {
+			state.OutputCubbitS3.Bucket = api.OutputCubbitS3.Bucket
+		} else if state.OutputCubbitS3.Bucket.IsNull() || state.OutputCubbitS3.Bucket.IsUnknown() {
+			state.OutputCubbitS3.Bucket = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Region.IsNull() && !api.OutputCubbitS3.Region.IsUnknown() {
+			state.OutputCubbitS3.Region = api.OutputCubbitS3.Region
+		} else if state.OutputCubbitS3.Region.IsNull() || state.OutputCubbitS3.Region.IsUnknown() {
+			state.OutputCubbitS3.Region = types.StringNull()
+		}
+		if !api.OutputCubbitS3.DestPath.IsNull() && !api.OutputCubbitS3.DestPath.IsUnknown() {
+			state.OutputCubbitS3.DestPath = api.OutputCubbitS3.DestPath
+		} else if state.OutputCubbitS3.DestPath.IsNull() || state.OutputCubbitS3.DestPath.IsUnknown() {
+			state.OutputCubbitS3.DestPath = types.StringNull()
+		}
+		if !api.OutputCubbitS3.MaxConcurrentFileParts.IsNull() && !api.OutputCubbitS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputCubbitS3.MaxConcurrentFileParts = api.OutputCubbitS3.MaxConcurrentFileParts
+		} else if state.OutputCubbitS3.MaxConcurrentFileParts.IsNull() || state.OutputCubbitS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputCubbitS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.VerifyPermissions.IsNull() && !api.OutputCubbitS3.VerifyPermissions.IsUnknown() {
+			state.OutputCubbitS3.VerifyPermissions = api.OutputCubbitS3.VerifyPermissions
+		} else if state.OutputCubbitS3.VerifyPermissions.IsNull() || state.OutputCubbitS3.VerifyPermissions.IsUnknown() {
+			state.OutputCubbitS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputCubbitS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputCubbitS3.MaxClosingFilesToBackpressure = api.OutputCubbitS3.MaxClosingFilesToBackpressure
+		} else if state.OutputCubbitS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputCubbitS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputCubbitS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.StagePath.IsNull() && !api.OutputCubbitS3.StagePath.IsUnknown() {
+			state.OutputCubbitS3.StagePath = api.OutputCubbitS3.StagePath
+		} else if state.OutputCubbitS3.StagePath.IsNull() || state.OutputCubbitS3.StagePath.IsUnknown() {
+			state.OutputCubbitS3.StagePath = types.StringNull()
+		}
+		if !api.OutputCubbitS3.AddIDToStagePath.IsNull() && !api.OutputCubbitS3.AddIDToStagePath.IsUnknown() {
+			state.OutputCubbitS3.AddIDToStagePath = api.OutputCubbitS3.AddIDToStagePath
+		} else if state.OutputCubbitS3.AddIDToStagePath.IsNull() || state.OutputCubbitS3.AddIDToStagePath.IsUnknown() {
+			state.OutputCubbitS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.RemoveEmptyDirs.IsNull() && !api.OutputCubbitS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputCubbitS3.RemoveEmptyDirs = api.OutputCubbitS3.RemoveEmptyDirs
+		} else if state.OutputCubbitS3.RemoveEmptyDirs.IsNull() || state.OutputCubbitS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputCubbitS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.PartitionExpr.IsNull() && !api.OutputCubbitS3.PartitionExpr.IsUnknown() {
+			state.OutputCubbitS3.PartitionExpr = api.OutputCubbitS3.PartitionExpr
+		} else if state.OutputCubbitS3.PartitionExpr.IsNull() || state.OutputCubbitS3.PartitionExpr.IsUnknown() {
+			state.OutputCubbitS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Format.IsNull() && !api.OutputCubbitS3.Format.IsUnknown() {
+			state.OutputCubbitS3.Format = api.OutputCubbitS3.Format
+		} else if state.OutputCubbitS3.Format.IsNull() || state.OutputCubbitS3.Format.IsUnknown() {
+			state.OutputCubbitS3.Format = types.StringNull()
+		}
+		if !api.OutputCubbitS3.BaseFileName.IsNull() && !api.OutputCubbitS3.BaseFileName.IsUnknown() {
+			state.OutputCubbitS3.BaseFileName = api.OutputCubbitS3.BaseFileName
+		} else if state.OutputCubbitS3.BaseFileName.IsNull() || state.OutputCubbitS3.BaseFileName.IsUnknown() {
+			state.OutputCubbitS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputCubbitS3.FileNameSuffix.IsNull() && !api.OutputCubbitS3.FileNameSuffix.IsUnknown() {
+			state.OutputCubbitS3.FileNameSuffix = api.OutputCubbitS3.FileNameSuffix
+		} else if state.OutputCubbitS3.FileNameSuffix.IsNull() || state.OutputCubbitS3.FileNameSuffix.IsUnknown() {
+			state.OutputCubbitS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputCubbitS3.MaxFileSizeMB.IsNull() && !api.OutputCubbitS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputCubbitS3.MaxFileSizeMB = api.OutputCubbitS3.MaxFileSizeMB
+		} else if state.OutputCubbitS3.MaxFileSizeMB.IsNull() || state.OutputCubbitS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputCubbitS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.MaxFileOpenTimeSec.IsNull() && !api.OutputCubbitS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputCubbitS3.MaxFileOpenTimeSec = api.OutputCubbitS3.MaxFileOpenTimeSec
+		} else if state.OutputCubbitS3.MaxFileOpenTimeSec.IsNull() || state.OutputCubbitS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputCubbitS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.MaxFileIDleTimeSec.IsNull() && !api.OutputCubbitS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputCubbitS3.MaxFileIDleTimeSec = api.OutputCubbitS3.MaxFileIDleTimeSec
+		} else if state.OutputCubbitS3.MaxFileIDleTimeSec.IsNull() || state.OutputCubbitS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputCubbitS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.MaxOpenFiles.IsNull() && !api.OutputCubbitS3.MaxOpenFiles.IsUnknown() {
+			state.OutputCubbitS3.MaxOpenFiles = api.OutputCubbitS3.MaxOpenFiles
+		} else if state.OutputCubbitS3.MaxOpenFiles.IsNull() || state.OutputCubbitS3.MaxOpenFiles.IsUnknown() {
+			state.OutputCubbitS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.HeaderLine.IsNull() && !api.OutputCubbitS3.HeaderLine.IsUnknown() {
+			state.OutputCubbitS3.HeaderLine = api.OutputCubbitS3.HeaderLine
+		} else if state.OutputCubbitS3.HeaderLine.IsNull() || state.OutputCubbitS3.HeaderLine.IsUnknown() {
+			state.OutputCubbitS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputCubbitS3.WriteHighWaterMark.IsNull() && !api.OutputCubbitS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputCubbitS3.WriteHighWaterMark = api.OutputCubbitS3.WriteHighWaterMark
+		} else if state.OutputCubbitS3.WriteHighWaterMark.IsNull() || state.OutputCubbitS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputCubbitS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.OnBackpressure.IsNull() && !api.OutputCubbitS3.OnBackpressure.IsUnknown() {
+			state.OutputCubbitS3.OnBackpressure = api.OutputCubbitS3.OnBackpressure
+		} else if state.OutputCubbitS3.OnBackpressure.IsNull() || state.OutputCubbitS3.OnBackpressure.IsUnknown() {
+			state.OutputCubbitS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputCubbitS3.DeadletterEnabled.IsNull() && !api.OutputCubbitS3.DeadletterEnabled.IsUnknown() {
+			state.OutputCubbitS3.DeadletterEnabled = api.OutputCubbitS3.DeadletterEnabled
+		} else if state.OutputCubbitS3.DeadletterEnabled.IsNull() || state.OutputCubbitS3.DeadletterEnabled.IsUnknown() {
+			state.OutputCubbitS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.OnDiskFullBackpressure.IsNull() && !api.OutputCubbitS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputCubbitS3.OnDiskFullBackpressure = api.OutputCubbitS3.OnDiskFullBackpressure
+		} else if state.OutputCubbitS3.OnDiskFullBackpressure.IsNull() || state.OutputCubbitS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputCubbitS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ForceCloseOnShutdown.IsNull() && !api.OutputCubbitS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputCubbitS3.ForceCloseOnShutdown = api.OutputCubbitS3.ForceCloseOnShutdown
+		} else if state.OutputCubbitS3.ForceCloseOnShutdown.IsNull() || state.OutputCubbitS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputCubbitS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.RetrySettings.IsNull() && !api.OutputCubbitS3.RetrySettings.IsUnknown() {
+			state.OutputCubbitS3.RetrySettings = api.OutputCubbitS3.RetrySettings
+		} else if state.OutputCubbitS3.RetrySettings.IsNull() || state.OutputCubbitS3.RetrySettings.IsUnknown() {
+			state.OutputCubbitS3.RetrySettings = types.ObjectNull(OutputCubbitS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputCubbitS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputCubbitS3.RetrySettings = types.ObjectNull(OutputCubbitS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputCubbitS3.Orphans.IsNull() && !api.OutputCubbitS3.Orphans.IsUnknown() {
+			state.OutputCubbitS3.Orphans = api.OutputCubbitS3.Orphans
+		} else if state.OutputCubbitS3.Orphans.IsNull() || state.OutputCubbitS3.Orphans.IsUnknown() {
+			state.OutputCubbitS3.Orphans = types.ObjectNull(OutputCubbitS3OrphansAttrTypes())
+		}
+		if len(state.OutputCubbitS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputCubbitS3.Orphans = types.ObjectNull(OutputCubbitS3OrphansAttrTypes())
+		}
+		if !api.OutputCubbitS3.Endpoint.IsNull() && !api.OutputCubbitS3.Endpoint.IsUnknown() {
+			state.OutputCubbitS3.Endpoint = api.OutputCubbitS3.Endpoint
+		} else if state.OutputCubbitS3.Endpoint.IsNull() || state.OutputCubbitS3.Endpoint.IsUnknown() {
+			state.OutputCubbitS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ObjectACL.IsNull() && !api.OutputCubbitS3.ObjectACL.IsUnknown() {
+			state.OutputCubbitS3.ObjectACL = api.OutputCubbitS3.ObjectACL
+		} else if state.OutputCubbitS3.ObjectACL.IsNull() || state.OutputCubbitS3.ObjectACL.IsUnknown() {
+			state.OutputCubbitS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Description.IsNull() && !api.OutputCubbitS3.Description.IsUnknown() {
+			state.OutputCubbitS3.Description = api.OutputCubbitS3.Description
+		} else if state.OutputCubbitS3.Description.IsNull() || state.OutputCubbitS3.Description.IsUnknown() {
+			state.OutputCubbitS3.Description = types.StringNull()
+		}
+		if !api.OutputCubbitS3.AwsSecret.IsNull() && !api.OutputCubbitS3.AwsSecret.IsUnknown() {
+			state.OutputCubbitS3.AwsSecret = api.OutputCubbitS3.AwsSecret
+		} else if state.OutputCubbitS3.AwsSecret.IsNull() || state.OutputCubbitS3.AwsSecret.IsUnknown() {
+			state.OutputCubbitS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputCubbitS3.Compress.IsNull() && !api.OutputCubbitS3.Compress.IsUnknown() {
+			state.OutputCubbitS3.Compress = api.OutputCubbitS3.Compress
+		} else if state.OutputCubbitS3.Compress.IsNull() || state.OutputCubbitS3.Compress.IsUnknown() {
+			state.OutputCubbitS3.Compress = types.StringNull()
+		}
+		if !api.OutputCubbitS3.CompressionLevel.IsNull() && !api.OutputCubbitS3.CompressionLevel.IsUnknown() {
+			state.OutputCubbitS3.CompressionLevel = api.OutputCubbitS3.CompressionLevel
+		} else if state.OutputCubbitS3.CompressionLevel.IsNull() || state.OutputCubbitS3.CompressionLevel.IsUnknown() {
+			state.OutputCubbitS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputCubbitS3.AutomaticSchema.IsNull() && !api.OutputCubbitS3.AutomaticSchema.IsUnknown() {
+			state.OutputCubbitS3.AutomaticSchema = api.OutputCubbitS3.AutomaticSchema
+		} else if state.OutputCubbitS3.AutomaticSchema.IsNull() || state.OutputCubbitS3.AutomaticSchema.IsUnknown() {
+			state.OutputCubbitS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.ParquetSchema.IsNull() && !api.OutputCubbitS3.ParquetSchema.IsUnknown() {
+			state.OutputCubbitS3.ParquetSchema = api.OutputCubbitS3.ParquetSchema
+		} else if state.OutputCubbitS3.ParquetSchema.IsNull() || state.OutputCubbitS3.ParquetSchema.IsUnknown() {
+			state.OutputCubbitS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ParquetVersion.IsNull() && !api.OutputCubbitS3.ParquetVersion.IsUnknown() {
+			state.OutputCubbitS3.ParquetVersion = api.OutputCubbitS3.ParquetVersion
+		} else if state.OutputCubbitS3.ParquetVersion.IsNull() || state.OutputCubbitS3.ParquetVersion.IsUnknown() {
+			state.OutputCubbitS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ParquetDataPageVersion.IsNull() && !api.OutputCubbitS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputCubbitS3.ParquetDataPageVersion = api.OutputCubbitS3.ParquetDataPageVersion
+		} else if state.OutputCubbitS3.ParquetDataPageVersion.IsNull() || state.OutputCubbitS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputCubbitS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ParquetRowGroupLength.IsNull() && !api.OutputCubbitS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputCubbitS3.ParquetRowGroupLength = api.OutputCubbitS3.ParquetRowGroupLength
+		} else if state.OutputCubbitS3.ParquetRowGroupLength.IsNull() || state.OutputCubbitS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputCubbitS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.ParquetPageSize.IsNull() && !api.OutputCubbitS3.ParquetPageSize.IsUnknown() {
+			state.OutputCubbitS3.ParquetPageSize = api.OutputCubbitS3.ParquetPageSize
+		} else if state.OutputCubbitS3.ParquetPageSize.IsNull() || state.OutputCubbitS3.ParquetPageSize.IsUnknown() {
+			state.OutputCubbitS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputCubbitS3.ShouldLogInvalidRows.IsNull() && !api.OutputCubbitS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputCubbitS3.ShouldLogInvalidRows = api.OutputCubbitS3.ShouldLogInvalidRows
+		} else if state.OutputCubbitS3.ShouldLogInvalidRows.IsNull() || state.OutputCubbitS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputCubbitS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.KeyValueMetadata.IsNull() && !api.OutputCubbitS3.KeyValueMetadata.IsUnknown() {
+			state.OutputCubbitS3.KeyValueMetadata = api.OutputCubbitS3.KeyValueMetadata
+		} else if state.OutputCubbitS3.KeyValueMetadata.IsNull() || state.OutputCubbitS3.KeyValueMetadata.IsUnknown() {
+			state.OutputCubbitS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputCubbitS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputCubbitS3.KeyValueMetadata.IsNull() || state.OutputCubbitS3.KeyValueMetadata.IsUnknown() {
+			state.OutputCubbitS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputCubbitS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputCubbitS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputCubbitS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputCubbitS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputCubbitS3.EnableStatistics.IsNull() && !api.OutputCubbitS3.EnableStatistics.IsUnknown() {
+			state.OutputCubbitS3.EnableStatistics = api.OutputCubbitS3.EnableStatistics
+		} else if state.OutputCubbitS3.EnableStatistics.IsNull() || state.OutputCubbitS3.EnableStatistics.IsUnknown() {
+			state.OutputCubbitS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.EnableWritePageIndex.IsNull() && !api.OutputCubbitS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputCubbitS3.EnableWritePageIndex = api.OutputCubbitS3.EnableWritePageIndex
+		} else if state.OutputCubbitS3.EnableWritePageIndex.IsNull() || state.OutputCubbitS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputCubbitS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.EnablePageChecksum.IsNull() && !api.OutputCubbitS3.EnablePageChecksum.IsUnknown() {
+			state.OutputCubbitS3.EnablePageChecksum = api.OutputCubbitS3.EnablePageChecksum
+		} else if state.OutputCubbitS3.EnablePageChecksum.IsNull() || state.OutputCubbitS3.EnablePageChecksum.IsUnknown() {
+			state.OutputCubbitS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputCubbitS3.EmptyDirCleanupSec.IsNull() && !api.OutputCubbitS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputCubbitS3.EmptyDirCleanupSec = api.OutputCubbitS3.EmptyDirCleanupSec
+		} else if state.OutputCubbitS3.EmptyDirCleanupSec.IsNull() || state.OutputCubbitS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputCubbitS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.DirectoryBatchSize.IsNull() && !api.OutputCubbitS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputCubbitS3.DirectoryBatchSize = api.OutputCubbitS3.DirectoryBatchSize
+		} else if state.OutputCubbitS3.DirectoryBatchSize.IsNull() || state.OutputCubbitS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputCubbitS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputCubbitS3.DeadletterPath.IsNull() && !api.OutputCubbitS3.DeadletterPath.IsUnknown() {
+			state.OutputCubbitS3.DeadletterPath = api.OutputCubbitS3.DeadletterPath
+		} else if state.OutputCubbitS3.DeadletterPath.IsNull() || state.OutputCubbitS3.DeadletterPath.IsUnknown() {
+			state.OutputCubbitS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputCubbitS3.MaxRetryNum.IsNull() && !api.OutputCubbitS3.MaxRetryNum.IsUnknown() {
+			state.OutputCubbitS3.MaxRetryNum = api.OutputCubbitS3.MaxRetryNum
+		} else if state.OutputCubbitS3.MaxRetryNum.IsNull() || state.OutputCubbitS3.MaxRetryNum.IsUnknown() {
+			state.OutputCubbitS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputIDriveE2S3 != nil {
+		if state.OutputIDriveE2S3 == nil {
+			state.OutputIDriveE2S3 = &OutputIDriveE2S3Model{}
+		}
+		if !api.OutputIDriveE2S3.ID.IsNull() && !api.OutputIDriveE2S3.ID.IsUnknown() {
+			state.OutputIDriveE2S3.ID = api.OutputIDriveE2S3.ID
+		} else if state.OutputIDriveE2S3.ID.IsNull() || state.OutputIDriveE2S3.ID.IsUnknown() {
+			state.OutputIDriveE2S3.ID = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Type.IsNull() && !api.OutputIDriveE2S3.Type.IsUnknown() {
+			state.OutputIDriveE2S3.Type = api.OutputIDriveE2S3.Type
+		} else if state.OutputIDriveE2S3.Type.IsNull() || state.OutputIDriveE2S3.Type.IsUnknown() {
+			state.OutputIDriveE2S3.Type = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Pipeline.IsNull() && !api.OutputIDriveE2S3.Pipeline.IsUnknown() {
+			state.OutputIDriveE2S3.Pipeline = api.OutputIDriveE2S3.Pipeline
+		} else if state.OutputIDriveE2S3.Pipeline.IsNull() || state.OutputIDriveE2S3.Pipeline.IsUnknown() {
+			state.OutputIDriveE2S3.Pipeline = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.SystemFields.IsNull() && !api.OutputIDriveE2S3.SystemFields.IsUnknown() {
+			state.OutputIDriveE2S3.SystemFields = api.OutputIDriveE2S3.SystemFields
+		} else if state.OutputIDriveE2S3.SystemFields.IsNull() || state.OutputIDriveE2S3.SystemFields.IsUnknown() {
+			state.OutputIDriveE2S3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputIDriveE2S3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputIDriveE2S3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputIDriveE2S3.Environment.IsNull() && !api.OutputIDriveE2S3.Environment.IsUnknown() {
+			state.OutputIDriveE2S3.Environment = api.OutputIDriveE2S3.Environment
+		} else if state.OutputIDriveE2S3.Environment.IsNull() || state.OutputIDriveE2S3.Environment.IsUnknown() {
+			state.OutputIDriveE2S3.Environment = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Streamtags.IsNull() && !api.OutputIDriveE2S3.Streamtags.IsUnknown() {
+			state.OutputIDriveE2S3.Streamtags = api.OutputIDriveE2S3.Streamtags
+		} else if state.OutputIDriveE2S3.Streamtags.IsNull() || state.OutputIDriveE2S3.Streamtags.IsUnknown() {
+			state.OutputIDriveE2S3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputIDriveE2S3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputIDriveE2S3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputIDriveE2S3.SchemaMonitorSettings.IsNull() && !api.OutputIDriveE2S3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputIDriveE2S3.SchemaMonitorSettings = api.OutputIDriveE2S3.SchemaMonitorSettings
+		} else if state.OutputIDriveE2S3.SchemaMonitorSettings.IsNull() || state.OutputIDriveE2S3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputIDriveE2S3.SchemaMonitorSettings = types.ObjectNull(OutputIdriveE2S3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputIDriveE2S3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputIDriveE2S3.SchemaMonitorSettings = types.ObjectNull(OutputIdriveE2S3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputIDriveE2S3.AwsAuthenticationMethod.IsNull() && !api.OutputIDriveE2S3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputIDriveE2S3.AwsAuthenticationMethod = api.OutputIDriveE2S3.AwsAuthenticationMethod
+		} else if state.OutputIDriveE2S3.AwsAuthenticationMethod.IsNull() || state.OutputIDriveE2S3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputIDriveE2S3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.ReuseConnections.IsNull() && !api.OutputIDriveE2S3.ReuseConnections.IsUnknown() {
+			state.OutputIDriveE2S3.ReuseConnections = api.OutputIDriveE2S3.ReuseConnections
+		} else if state.OutputIDriveE2S3.ReuseConnections.IsNull() || state.OutputIDriveE2S3.ReuseConnections.IsUnknown() {
+			state.OutputIDriveE2S3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.RejectUnauthorized.IsNull() && !api.OutputIDriveE2S3.RejectUnauthorized.IsUnknown() {
+			state.OutputIDriveE2S3.RejectUnauthorized = api.OutputIDriveE2S3.RejectUnauthorized
+		} else if state.OutputIDriveE2S3.RejectUnauthorized.IsNull() || state.OutputIDriveE2S3.RejectUnauthorized.IsUnknown() {
+			state.OutputIDriveE2S3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.Bucket.IsNull() && !api.OutputIDriveE2S3.Bucket.IsUnknown() {
+			state.OutputIDriveE2S3.Bucket = api.OutputIDriveE2S3.Bucket
+		} else if state.OutputIDriveE2S3.Bucket.IsNull() || state.OutputIDriveE2S3.Bucket.IsUnknown() {
+			state.OutputIDriveE2S3.Bucket = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Region.IsNull() && !api.OutputIDriveE2S3.Region.IsUnknown() {
+			state.OutputIDriveE2S3.Region = api.OutputIDriveE2S3.Region
+		} else if state.OutputIDriveE2S3.Region.IsNull() || state.OutputIDriveE2S3.Region.IsUnknown() {
+			state.OutputIDriveE2S3.Region = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.DestPath.IsNull() && !api.OutputIDriveE2S3.DestPath.IsUnknown() {
+			state.OutputIDriveE2S3.DestPath = api.OutputIDriveE2S3.DestPath
+		} else if state.OutputIDriveE2S3.DestPath.IsNull() || state.OutputIDriveE2S3.DestPath.IsUnknown() {
+			state.OutputIDriveE2S3.DestPath = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.MaxConcurrentFileParts.IsNull() && !api.OutputIDriveE2S3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputIDriveE2S3.MaxConcurrentFileParts = api.OutputIDriveE2S3.MaxConcurrentFileParts
+		} else if state.OutputIDriveE2S3.MaxConcurrentFileParts.IsNull() || state.OutputIDriveE2S3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputIDriveE2S3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.VerifyPermissions.IsNull() && !api.OutputIDriveE2S3.VerifyPermissions.IsUnknown() {
+			state.OutputIDriveE2S3.VerifyPermissions = api.OutputIDriveE2S3.VerifyPermissions
+		} else if state.OutputIDriveE2S3.VerifyPermissions.IsNull() || state.OutputIDriveE2S3.VerifyPermissions.IsUnknown() {
+			state.OutputIDriveE2S3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputIDriveE2S3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputIDriveE2S3.MaxClosingFilesToBackpressure = api.OutputIDriveE2S3.MaxClosingFilesToBackpressure
+		} else if state.OutputIDriveE2S3.MaxClosingFilesToBackpressure.IsNull() || state.OutputIDriveE2S3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputIDriveE2S3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.StagePath.IsNull() && !api.OutputIDriveE2S3.StagePath.IsUnknown() {
+			state.OutputIDriveE2S3.StagePath = api.OutputIDriveE2S3.StagePath
+		} else if state.OutputIDriveE2S3.StagePath.IsNull() || state.OutputIDriveE2S3.StagePath.IsUnknown() {
+			state.OutputIDriveE2S3.StagePath = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.AddIDToStagePath.IsNull() && !api.OutputIDriveE2S3.AddIDToStagePath.IsUnknown() {
+			state.OutputIDriveE2S3.AddIDToStagePath = api.OutputIDriveE2S3.AddIDToStagePath
+		} else if state.OutputIDriveE2S3.AddIDToStagePath.IsNull() || state.OutputIDriveE2S3.AddIDToStagePath.IsUnknown() {
+			state.OutputIDriveE2S3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.RemoveEmptyDirs.IsNull() && !api.OutputIDriveE2S3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputIDriveE2S3.RemoveEmptyDirs = api.OutputIDriveE2S3.RemoveEmptyDirs
+		} else if state.OutputIDriveE2S3.RemoveEmptyDirs.IsNull() || state.OutputIDriveE2S3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputIDriveE2S3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.PartitionExpr.IsNull() && !api.OutputIDriveE2S3.PartitionExpr.IsUnknown() {
+			state.OutputIDriveE2S3.PartitionExpr = api.OutputIDriveE2S3.PartitionExpr
+		} else if state.OutputIDriveE2S3.PartitionExpr.IsNull() || state.OutputIDriveE2S3.PartitionExpr.IsUnknown() {
+			state.OutputIDriveE2S3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Format.IsNull() && !api.OutputIDriveE2S3.Format.IsUnknown() {
+			state.OutputIDriveE2S3.Format = api.OutputIDriveE2S3.Format
+		} else if state.OutputIDriveE2S3.Format.IsNull() || state.OutputIDriveE2S3.Format.IsUnknown() {
+			state.OutputIDriveE2S3.Format = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.BaseFileName.IsNull() && !api.OutputIDriveE2S3.BaseFileName.IsUnknown() {
+			state.OutputIDriveE2S3.BaseFileName = api.OutputIDriveE2S3.BaseFileName
+		} else if state.OutputIDriveE2S3.BaseFileName.IsNull() || state.OutputIDriveE2S3.BaseFileName.IsUnknown() {
+			state.OutputIDriveE2S3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.FileNameSuffix.IsNull() && !api.OutputIDriveE2S3.FileNameSuffix.IsUnknown() {
+			state.OutputIDriveE2S3.FileNameSuffix = api.OutputIDriveE2S3.FileNameSuffix
+		} else if state.OutputIDriveE2S3.FileNameSuffix.IsNull() || state.OutputIDriveE2S3.FileNameSuffix.IsUnknown() {
+			state.OutputIDriveE2S3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.MaxFileSizeMB.IsNull() && !api.OutputIDriveE2S3.MaxFileSizeMB.IsUnknown() {
+			state.OutputIDriveE2S3.MaxFileSizeMB = api.OutputIDriveE2S3.MaxFileSizeMB
+		} else if state.OutputIDriveE2S3.MaxFileSizeMB.IsNull() || state.OutputIDriveE2S3.MaxFileSizeMB.IsUnknown() {
+			state.OutputIDriveE2S3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.MaxFileOpenTimeSec.IsNull() && !api.OutputIDriveE2S3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputIDriveE2S3.MaxFileOpenTimeSec = api.OutputIDriveE2S3.MaxFileOpenTimeSec
+		} else if state.OutputIDriveE2S3.MaxFileOpenTimeSec.IsNull() || state.OutputIDriveE2S3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputIDriveE2S3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.MaxFileIDleTimeSec.IsNull() && !api.OutputIDriveE2S3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputIDriveE2S3.MaxFileIDleTimeSec = api.OutputIDriveE2S3.MaxFileIDleTimeSec
+		} else if state.OutputIDriveE2S3.MaxFileIDleTimeSec.IsNull() || state.OutputIDriveE2S3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputIDriveE2S3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.MaxOpenFiles.IsNull() && !api.OutputIDriveE2S3.MaxOpenFiles.IsUnknown() {
+			state.OutputIDriveE2S3.MaxOpenFiles = api.OutputIDriveE2S3.MaxOpenFiles
+		} else if state.OutputIDriveE2S3.MaxOpenFiles.IsNull() || state.OutputIDriveE2S3.MaxOpenFiles.IsUnknown() {
+			state.OutputIDriveE2S3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.HeaderLine.IsNull() && !api.OutputIDriveE2S3.HeaderLine.IsUnknown() {
+			state.OutputIDriveE2S3.HeaderLine = api.OutputIDriveE2S3.HeaderLine
+		} else if state.OutputIDriveE2S3.HeaderLine.IsNull() || state.OutputIDriveE2S3.HeaderLine.IsUnknown() {
+			state.OutputIDriveE2S3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.WriteHighWaterMark.IsNull() && !api.OutputIDriveE2S3.WriteHighWaterMark.IsUnknown() {
+			state.OutputIDriveE2S3.WriteHighWaterMark = api.OutputIDriveE2S3.WriteHighWaterMark
+		} else if state.OutputIDriveE2S3.WriteHighWaterMark.IsNull() || state.OutputIDriveE2S3.WriteHighWaterMark.IsUnknown() {
+			state.OutputIDriveE2S3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.OnBackpressure.IsNull() && !api.OutputIDriveE2S3.OnBackpressure.IsUnknown() {
+			state.OutputIDriveE2S3.OnBackpressure = api.OutputIDriveE2S3.OnBackpressure
+		} else if state.OutputIDriveE2S3.OnBackpressure.IsNull() || state.OutputIDriveE2S3.OnBackpressure.IsUnknown() {
+			state.OutputIDriveE2S3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.DeadletterEnabled.IsNull() && !api.OutputIDriveE2S3.DeadletterEnabled.IsUnknown() {
+			state.OutputIDriveE2S3.DeadletterEnabled = api.OutputIDriveE2S3.DeadletterEnabled
+		} else if state.OutputIDriveE2S3.DeadletterEnabled.IsNull() || state.OutputIDriveE2S3.DeadletterEnabled.IsUnknown() {
+			state.OutputIDriveE2S3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.OnDiskFullBackpressure.IsNull() && !api.OutputIDriveE2S3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputIDriveE2S3.OnDiskFullBackpressure = api.OutputIDriveE2S3.OnDiskFullBackpressure
+		} else if state.OutputIDriveE2S3.OnDiskFullBackpressure.IsNull() || state.OutputIDriveE2S3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputIDriveE2S3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.ForceCloseOnShutdown.IsNull() && !api.OutputIDriveE2S3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputIDriveE2S3.ForceCloseOnShutdown = api.OutputIDriveE2S3.ForceCloseOnShutdown
+		} else if state.OutputIDriveE2S3.ForceCloseOnShutdown.IsNull() || state.OutputIDriveE2S3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputIDriveE2S3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.RetrySettings.IsNull() && !api.OutputIDriveE2S3.RetrySettings.IsUnknown() {
+			state.OutputIDriveE2S3.RetrySettings = api.OutputIDriveE2S3.RetrySettings
+		} else if state.OutputIDriveE2S3.RetrySettings.IsNull() || state.OutputIDriveE2S3.RetrySettings.IsUnknown() {
+			state.OutputIDriveE2S3.RetrySettings = types.ObjectNull(OutputIdriveE2S3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputIDriveE2S3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputIDriveE2S3.RetrySettings = types.ObjectNull(OutputIdriveE2S3RetrySettingsAttrTypes())
+		}
+		if !api.OutputIDriveE2S3.Orphans.IsNull() && !api.OutputIDriveE2S3.Orphans.IsUnknown() {
+			state.OutputIDriveE2S3.Orphans = api.OutputIDriveE2S3.Orphans
+		} else if state.OutputIDriveE2S3.Orphans.IsNull() || state.OutputIDriveE2S3.Orphans.IsUnknown() {
+			state.OutputIDriveE2S3.Orphans = types.ObjectNull(OutputIdriveE2S3OrphansAttrTypes())
+		}
+		if len(state.OutputIDriveE2S3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputIDriveE2S3.Orphans = types.ObjectNull(OutputIdriveE2S3OrphansAttrTypes())
+		}
+		if !api.OutputIDriveE2S3.Endpoint.IsNull() && !api.OutputIDriveE2S3.Endpoint.IsUnknown() {
+			state.OutputIDriveE2S3.Endpoint = api.OutputIDriveE2S3.Endpoint
+		} else if state.OutputIDriveE2S3.Endpoint.IsNull() || state.OutputIDriveE2S3.Endpoint.IsUnknown() {
+			state.OutputIDriveE2S3.Endpoint = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Description.IsNull() && !api.OutputIDriveE2S3.Description.IsUnknown() {
+			state.OutputIDriveE2S3.Description = api.OutputIDriveE2S3.Description
+		} else if state.OutputIDriveE2S3.Description.IsNull() || state.OutputIDriveE2S3.Description.IsUnknown() {
+			state.OutputIDriveE2S3.Description = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.AwsSecret.IsNull() && !api.OutputIDriveE2S3.AwsSecret.IsUnknown() {
+			state.OutputIDriveE2S3.AwsSecret = api.OutputIDriveE2S3.AwsSecret
+		} else if state.OutputIDriveE2S3.AwsSecret.IsNull() || state.OutputIDriveE2S3.AwsSecret.IsUnknown() {
+			state.OutputIDriveE2S3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.Compress.IsNull() && !api.OutputIDriveE2S3.Compress.IsUnknown() {
+			state.OutputIDriveE2S3.Compress = api.OutputIDriveE2S3.Compress
+		} else if state.OutputIDriveE2S3.Compress.IsNull() || state.OutputIDriveE2S3.Compress.IsUnknown() {
+			state.OutputIDriveE2S3.Compress = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.CompressionLevel.IsNull() && !api.OutputIDriveE2S3.CompressionLevel.IsUnknown() {
+			state.OutputIDriveE2S3.CompressionLevel = api.OutputIDriveE2S3.CompressionLevel
+		} else if state.OutputIDriveE2S3.CompressionLevel.IsNull() || state.OutputIDriveE2S3.CompressionLevel.IsUnknown() {
+			state.OutputIDriveE2S3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.AutomaticSchema.IsNull() && !api.OutputIDriveE2S3.AutomaticSchema.IsUnknown() {
+			state.OutputIDriveE2S3.AutomaticSchema = api.OutputIDriveE2S3.AutomaticSchema
+		} else if state.OutputIDriveE2S3.AutomaticSchema.IsNull() || state.OutputIDriveE2S3.AutomaticSchema.IsUnknown() {
+			state.OutputIDriveE2S3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.ParquetSchema.IsNull() && !api.OutputIDriveE2S3.ParquetSchema.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetSchema = api.OutputIDriveE2S3.ParquetSchema
+		} else if state.OutputIDriveE2S3.ParquetSchema.IsNull() || state.OutputIDriveE2S3.ParquetSchema.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.ParquetVersion.IsNull() && !api.OutputIDriveE2S3.ParquetVersion.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetVersion = api.OutputIDriveE2S3.ParquetVersion
+		} else if state.OutputIDriveE2S3.ParquetVersion.IsNull() || state.OutputIDriveE2S3.ParquetVersion.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.ParquetDataPageVersion.IsNull() && !api.OutputIDriveE2S3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetDataPageVersion = api.OutputIDriveE2S3.ParquetDataPageVersion
+		} else if state.OutputIDriveE2S3.ParquetDataPageVersion.IsNull() || state.OutputIDriveE2S3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.ParquetRowGroupLength.IsNull() && !api.OutputIDriveE2S3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetRowGroupLength = api.OutputIDriveE2S3.ParquetRowGroupLength
+		} else if state.OutputIDriveE2S3.ParquetRowGroupLength.IsNull() || state.OutputIDriveE2S3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.ParquetPageSize.IsNull() && !api.OutputIDriveE2S3.ParquetPageSize.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetPageSize = api.OutputIDriveE2S3.ParquetPageSize
+		} else if state.OutputIDriveE2S3.ParquetPageSize.IsNull() || state.OutputIDriveE2S3.ParquetPageSize.IsUnknown() {
+			state.OutputIDriveE2S3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.ShouldLogInvalidRows.IsNull() && !api.OutputIDriveE2S3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputIDriveE2S3.ShouldLogInvalidRows = api.OutputIDriveE2S3.ShouldLogInvalidRows
+		} else if state.OutputIDriveE2S3.ShouldLogInvalidRows.IsNull() || state.OutputIDriveE2S3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputIDriveE2S3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.KeyValueMetadata.IsNull() && !api.OutputIDriveE2S3.KeyValueMetadata.IsUnknown() {
+			state.OutputIDriveE2S3.KeyValueMetadata = api.OutputIDriveE2S3.KeyValueMetadata
+		} else if state.OutputIDriveE2S3.KeyValueMetadata.IsNull() || state.OutputIDriveE2S3.KeyValueMetadata.IsUnknown() {
+			state.OutputIDriveE2S3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputIdriveE2S3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputIDriveE2S3.KeyValueMetadata.IsNull() || state.OutputIDriveE2S3.KeyValueMetadata.IsUnknown() {
+			state.OutputIDriveE2S3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputIdriveE2S3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputIDriveE2S3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputIDriveE2S3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputIdriveE2S3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputIDriveE2S3.EnableStatistics.IsNull() && !api.OutputIDriveE2S3.EnableStatistics.IsUnknown() {
+			state.OutputIDriveE2S3.EnableStatistics = api.OutputIDriveE2S3.EnableStatistics
+		} else if state.OutputIDriveE2S3.EnableStatistics.IsNull() || state.OutputIDriveE2S3.EnableStatistics.IsUnknown() {
+			state.OutputIDriveE2S3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.EnableWritePageIndex.IsNull() && !api.OutputIDriveE2S3.EnableWritePageIndex.IsUnknown() {
+			state.OutputIDriveE2S3.EnableWritePageIndex = api.OutputIDriveE2S3.EnableWritePageIndex
+		} else if state.OutputIDriveE2S3.EnableWritePageIndex.IsNull() || state.OutputIDriveE2S3.EnableWritePageIndex.IsUnknown() {
+			state.OutputIDriveE2S3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.EnablePageChecksum.IsNull() && !api.OutputIDriveE2S3.EnablePageChecksum.IsUnknown() {
+			state.OutputIDriveE2S3.EnablePageChecksum = api.OutputIDriveE2S3.EnablePageChecksum
+		} else if state.OutputIDriveE2S3.EnablePageChecksum.IsNull() || state.OutputIDriveE2S3.EnablePageChecksum.IsUnknown() {
+			state.OutputIDriveE2S3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputIDriveE2S3.EmptyDirCleanupSec.IsNull() && !api.OutputIDriveE2S3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputIDriveE2S3.EmptyDirCleanupSec = api.OutputIDriveE2S3.EmptyDirCleanupSec
+		} else if state.OutputIDriveE2S3.EmptyDirCleanupSec.IsNull() || state.OutputIDriveE2S3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputIDriveE2S3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.DirectoryBatchSize.IsNull() && !api.OutputIDriveE2S3.DirectoryBatchSize.IsUnknown() {
+			state.OutputIDriveE2S3.DirectoryBatchSize = api.OutputIDriveE2S3.DirectoryBatchSize
+		} else if state.OutputIDriveE2S3.DirectoryBatchSize.IsNull() || state.OutputIDriveE2S3.DirectoryBatchSize.IsUnknown() {
+			state.OutputIDriveE2S3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputIDriveE2S3.DeadletterPath.IsNull() && !api.OutputIDriveE2S3.DeadletterPath.IsUnknown() {
+			state.OutputIDriveE2S3.DeadletterPath = api.OutputIDriveE2S3.DeadletterPath
+		} else if state.OutputIDriveE2S3.DeadletterPath.IsNull() || state.OutputIDriveE2S3.DeadletterPath.IsUnknown() {
+			state.OutputIDriveE2S3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputIDriveE2S3.MaxRetryNum.IsNull() && !api.OutputIDriveE2S3.MaxRetryNum.IsUnknown() {
+			state.OutputIDriveE2S3.MaxRetryNum = api.OutputIDriveE2S3.MaxRetryNum
+		} else if state.OutputIDriveE2S3.MaxRetryNum.IsNull() || state.OutputIDriveE2S3.MaxRetryNum.IsUnknown() {
+			state.OutputIDriveE2S3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputHpeAlletraStorageMpX10000S3 != nil {
+		if state.OutputHpeAlletraStorageMpX10000S3 == nil {
+			state.OutputHpeAlletraStorageMpX10000S3 = &OutputHpeAlletraStorageMpX10000S3Model{}
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ID.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ID.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ID = api.OutputHpeAlletraStorageMpX10000S3.ID
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ID.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ID.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ID = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Type.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Type.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Type = api.OutputHpeAlletraStorageMpX10000S3.Type
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Type.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Type.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Type = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Pipeline.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Pipeline.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Pipeline = api.OutputHpeAlletraStorageMpX10000S3.Pipeline
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Pipeline.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Pipeline.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Pipeline = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.SystemFields.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.SystemFields.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.SystemFields = api.OutputHpeAlletraStorageMpX10000S3.SystemFields
+		} else if state.OutputHpeAlletraStorageMpX10000S3.SystemFields.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.SystemFields.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHpeAlletraStorageMpX10000S3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputHpeAlletraStorageMpX10000S3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Environment.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Environment.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Environment = api.OutputHpeAlletraStorageMpX10000S3.Environment
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Environment.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Environment.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Environment = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Streamtags.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Streamtags.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Streamtags = api.OutputHpeAlletraStorageMpX10000S3.Streamtags
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Streamtags.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Streamtags.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHpeAlletraStorageMpX10000S3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputHpeAlletraStorageMpX10000S3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings = api.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings
+		} else if state.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings = types.ObjectNull(OutputHpeAlletraStorageMpX10000S3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHpeAlletraStorageMpX10000S3.SchemaMonitorSettings = types.ObjectNull(OutputHpeAlletraStorageMpX10000S3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod = api.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod
+		} else if state.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ReuseConnections.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ReuseConnections.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ReuseConnections = api.OutputHpeAlletraStorageMpX10000S3.ReuseConnections
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ReuseConnections.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ReuseConnections.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized = api.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized
+		} else if state.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Bucket.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Bucket.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Bucket = api.OutputHpeAlletraStorageMpX10000S3.Bucket
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Bucket.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Bucket.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Bucket = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Region.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Region.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Region = api.OutputHpeAlletraStorageMpX10000S3.Region
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Region.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Region.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Region = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.DestPath.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.DestPath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DestPath = api.OutputHpeAlletraStorageMpX10000S3.DestPath
+		} else if state.OutputHpeAlletraStorageMpX10000S3.DestPath.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.DestPath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DestPath = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts = api.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions = api.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions
+		} else if state.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure = api.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.StagePath.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.StagePath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.StagePath = api.OutputHpeAlletraStorageMpX10000S3.StagePath
+		} else if state.OutputHpeAlletraStorageMpX10000S3.StagePath.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.StagePath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.StagePath = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath = api.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath
+		} else if state.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs = api.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs
+		} else if state.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.PartitionExpr.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.PartitionExpr.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.PartitionExpr = api.OutputHpeAlletraStorageMpX10000S3.PartitionExpr
+		} else if state.OutputHpeAlletraStorageMpX10000S3.PartitionExpr.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.PartitionExpr.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Format.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Format.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Format = api.OutputHpeAlletraStorageMpX10000S3.Format
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Format.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Format.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Format = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.BaseFileName.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.BaseFileName.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.BaseFileName = api.OutputHpeAlletraStorageMpX10000S3.BaseFileName
+		} else if state.OutputHpeAlletraStorageMpX10000S3.BaseFileName.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.BaseFileName.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix = api.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix
+		} else if state.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB = api.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec = api.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec = api.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles = api.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.HeaderLine.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.HeaderLine.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.HeaderLine = api.OutputHpeAlletraStorageMpX10000S3.HeaderLine
+		} else if state.OutputHpeAlletraStorageMpX10000S3.HeaderLine.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.HeaderLine.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark = api.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark
+		} else if state.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.OnBackpressure.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.OnBackpressure.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.OnBackpressure = api.OutputHpeAlletraStorageMpX10000S3.OnBackpressure
+		} else if state.OutputHpeAlletraStorageMpX10000S3.OnBackpressure.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.OnBackpressure.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled = api.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled
+		} else if state.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure = api.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure
+		} else if state.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown = api.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.RetrySettings.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.RetrySettings.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.RetrySettings = api.OutputHpeAlletraStorageMpX10000S3.RetrySettings
+		} else if state.OutputHpeAlletraStorageMpX10000S3.RetrySettings.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.RetrySettings.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.RetrySettings = types.ObjectNull(OutputHpeAlletraStorageMpX10000S3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputHpeAlletraStorageMpX10000S3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHpeAlletraStorageMpX10000S3.RetrySettings = types.ObjectNull(OutputHpeAlletraStorageMpX10000S3RetrySettingsAttrTypes())
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Orphans.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Orphans.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Orphans = api.OutputHpeAlletraStorageMpX10000S3.Orphans
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Orphans.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Orphans.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Orphans = types.ObjectNull(OutputHpeAlletraStorageMpX10000S3OrphansAttrTypes())
+		}
+		if len(state.OutputHpeAlletraStorageMpX10000S3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputHpeAlletraStorageMpX10000S3.Orphans = types.ObjectNull(OutputHpeAlletraStorageMpX10000S3OrphansAttrTypes())
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Endpoint.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Endpoint.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Endpoint = api.OutputHpeAlletraStorageMpX10000S3.Endpoint
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Endpoint.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Endpoint.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Endpoint = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Description.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Description.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Description = api.OutputHpeAlletraStorageMpX10000S3.Description
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Description.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Description.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Description = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.AwsSecret.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.AwsSecret.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AwsSecret = api.OutputHpeAlletraStorageMpX10000S3.AwsSecret
+		} else if state.OutputHpeAlletraStorageMpX10000S3.AwsSecret.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.AwsSecret.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.Compress.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.Compress.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Compress = api.OutputHpeAlletraStorageMpX10000S3.Compress
+		} else if state.OutputHpeAlletraStorageMpX10000S3.Compress.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.Compress.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.Compress = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.CompressionLevel.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.CompressionLevel.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.CompressionLevel = api.OutputHpeAlletraStorageMpX10000S3.CompressionLevel
+		} else if state.OutputHpeAlletraStorageMpX10000S3.CompressionLevel.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.CompressionLevel.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema = api.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema
+		} else if state.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ParquetSchema.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ParquetSchema.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetSchema = api.OutputHpeAlletraStorageMpX10000S3.ParquetSchema
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ParquetSchema.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ParquetSchema.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ParquetVersion.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ParquetVersion.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetVersion = api.OutputHpeAlletraStorageMpX10000S3.ParquetVersion
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ParquetVersion.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ParquetVersion.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion = api.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength = api.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize = api.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows = api.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows
+		} else if state.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata = api.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata
+		} else if state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHpeAlletraStorageMpX10000S3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHpeAlletraStorageMpX10000S3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputHpeAlletraStorageMpX10000S3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputHpeAlletraStorageMpX10000S3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.EnableStatistics.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.EnableStatistics.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EnableStatistics = api.OutputHpeAlletraStorageMpX10000S3.EnableStatistics
+		} else if state.OutputHpeAlletraStorageMpX10000S3.EnableStatistics.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.EnableStatistics.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex = api.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex
+		} else if state.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum = api.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum
+		} else if state.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec = api.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec
+		} else if state.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize = api.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize
+		} else if state.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.DeadletterPath.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.DeadletterPath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DeadletterPath = api.OutputHpeAlletraStorageMpX10000S3.DeadletterPath
+		} else if state.OutputHpeAlletraStorageMpX10000S3.DeadletterPath.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.DeadletterPath.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum.IsNull() && !api.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum = api.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum
+		} else if state.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum.IsNull() || state.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum.IsUnknown() {
+			state.OutputHpeAlletraStorageMpX10000S3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputQumuloS3 != nil {
+		if state.OutputQumuloS3 == nil {
+			state.OutputQumuloS3 = &OutputQumuloS3Model{}
+		}
+		if !api.OutputQumuloS3.ID.IsNull() && !api.OutputQumuloS3.ID.IsUnknown() {
+			state.OutputQumuloS3.ID = api.OutputQumuloS3.ID
+		} else if state.OutputQumuloS3.ID.IsNull() || state.OutputQumuloS3.ID.IsUnknown() {
+			state.OutputQumuloS3.ID = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Type.IsNull() && !api.OutputQumuloS3.Type.IsUnknown() {
+			state.OutputQumuloS3.Type = api.OutputQumuloS3.Type
+		} else if state.OutputQumuloS3.Type.IsNull() || state.OutputQumuloS3.Type.IsUnknown() {
+			state.OutputQumuloS3.Type = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Pipeline.IsNull() && !api.OutputQumuloS3.Pipeline.IsUnknown() {
+			state.OutputQumuloS3.Pipeline = api.OutputQumuloS3.Pipeline
+		} else if state.OutputQumuloS3.Pipeline.IsNull() || state.OutputQumuloS3.Pipeline.IsUnknown() {
+			state.OutputQumuloS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputQumuloS3.SystemFields.IsNull() && !api.OutputQumuloS3.SystemFields.IsUnknown() {
+			state.OutputQumuloS3.SystemFields = api.OutputQumuloS3.SystemFields
+		} else if state.OutputQumuloS3.SystemFields.IsNull() || state.OutputQumuloS3.SystemFields.IsUnknown() {
+			state.OutputQumuloS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputQumuloS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputQumuloS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputQumuloS3.Environment.IsNull() && !api.OutputQumuloS3.Environment.IsUnknown() {
+			state.OutputQumuloS3.Environment = api.OutputQumuloS3.Environment
+		} else if state.OutputQumuloS3.Environment.IsNull() || state.OutputQumuloS3.Environment.IsUnknown() {
+			state.OutputQumuloS3.Environment = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Streamtags.IsNull() && !api.OutputQumuloS3.Streamtags.IsUnknown() {
+			state.OutputQumuloS3.Streamtags = api.OutputQumuloS3.Streamtags
+		} else if state.OutputQumuloS3.Streamtags.IsNull() || state.OutputQumuloS3.Streamtags.IsUnknown() {
+			state.OutputQumuloS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputQumuloS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputQumuloS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputQumuloS3.SchemaMonitorSettings.IsNull() && !api.OutputQumuloS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputQumuloS3.SchemaMonitorSettings = api.OutputQumuloS3.SchemaMonitorSettings
+		} else if state.OutputQumuloS3.SchemaMonitorSettings.IsNull() || state.OutputQumuloS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputQumuloS3.SchemaMonitorSettings = types.ObjectNull(OutputQumuloS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputQumuloS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputQumuloS3.SchemaMonitorSettings = types.ObjectNull(OutputQumuloS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputQumuloS3.AwsAuthenticationMethod.IsNull() && !api.OutputQumuloS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputQumuloS3.AwsAuthenticationMethod = api.OutputQumuloS3.AwsAuthenticationMethod
+		} else if state.OutputQumuloS3.AwsAuthenticationMethod.IsNull() || state.OutputQumuloS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputQumuloS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputQumuloS3.ReuseConnections.IsNull() && !api.OutputQumuloS3.ReuseConnections.IsUnknown() {
+			state.OutputQumuloS3.ReuseConnections = api.OutputQumuloS3.ReuseConnections
+		} else if state.OutputQumuloS3.ReuseConnections.IsNull() || state.OutputQumuloS3.ReuseConnections.IsUnknown() {
+			state.OutputQumuloS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.RejectUnauthorized.IsNull() && !api.OutputQumuloS3.RejectUnauthorized.IsUnknown() {
+			state.OutputQumuloS3.RejectUnauthorized = api.OutputQumuloS3.RejectUnauthorized
+		} else if state.OutputQumuloS3.RejectUnauthorized.IsNull() || state.OutputQumuloS3.RejectUnauthorized.IsUnknown() {
+			state.OutputQumuloS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.Bucket.IsNull() && !api.OutputQumuloS3.Bucket.IsUnknown() {
+			state.OutputQumuloS3.Bucket = api.OutputQumuloS3.Bucket
+		} else if state.OutputQumuloS3.Bucket.IsNull() || state.OutputQumuloS3.Bucket.IsUnknown() {
+			state.OutputQumuloS3.Bucket = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Region.IsNull() && !api.OutputQumuloS3.Region.IsUnknown() {
+			state.OutputQumuloS3.Region = api.OutputQumuloS3.Region
+		} else if state.OutputQumuloS3.Region.IsNull() || state.OutputQumuloS3.Region.IsUnknown() {
+			state.OutputQumuloS3.Region = types.StringNull()
+		}
+		if !api.OutputQumuloS3.DestPath.IsNull() && !api.OutputQumuloS3.DestPath.IsUnknown() {
+			state.OutputQumuloS3.DestPath = api.OutputQumuloS3.DestPath
+		} else if state.OutputQumuloS3.DestPath.IsNull() || state.OutputQumuloS3.DestPath.IsUnknown() {
+			state.OutputQumuloS3.DestPath = types.StringNull()
+		}
+		if !api.OutputQumuloS3.MaxConcurrentFileParts.IsNull() && !api.OutputQumuloS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputQumuloS3.MaxConcurrentFileParts = api.OutputQumuloS3.MaxConcurrentFileParts
+		} else if state.OutputQumuloS3.MaxConcurrentFileParts.IsNull() || state.OutputQumuloS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputQumuloS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.VerifyPermissions.IsNull() && !api.OutputQumuloS3.VerifyPermissions.IsUnknown() {
+			state.OutputQumuloS3.VerifyPermissions = api.OutputQumuloS3.VerifyPermissions
+		} else if state.OutputQumuloS3.VerifyPermissions.IsNull() || state.OutputQumuloS3.VerifyPermissions.IsUnknown() {
+			state.OutputQumuloS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputQumuloS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputQumuloS3.MaxClosingFilesToBackpressure = api.OutputQumuloS3.MaxClosingFilesToBackpressure
+		} else if state.OutputQumuloS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputQumuloS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputQumuloS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.StagePath.IsNull() && !api.OutputQumuloS3.StagePath.IsUnknown() {
+			state.OutputQumuloS3.StagePath = api.OutputQumuloS3.StagePath
+		} else if state.OutputQumuloS3.StagePath.IsNull() || state.OutputQumuloS3.StagePath.IsUnknown() {
+			state.OutputQumuloS3.StagePath = types.StringNull()
+		}
+		if !api.OutputQumuloS3.AddIDToStagePath.IsNull() && !api.OutputQumuloS3.AddIDToStagePath.IsUnknown() {
+			state.OutputQumuloS3.AddIDToStagePath = api.OutputQumuloS3.AddIDToStagePath
+		} else if state.OutputQumuloS3.AddIDToStagePath.IsNull() || state.OutputQumuloS3.AddIDToStagePath.IsUnknown() {
+			state.OutputQumuloS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.RemoveEmptyDirs.IsNull() && !api.OutputQumuloS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputQumuloS3.RemoveEmptyDirs = api.OutputQumuloS3.RemoveEmptyDirs
+		} else if state.OutputQumuloS3.RemoveEmptyDirs.IsNull() || state.OutputQumuloS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputQumuloS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.PartitionExpr.IsNull() && !api.OutputQumuloS3.PartitionExpr.IsUnknown() {
+			state.OutputQumuloS3.PartitionExpr = api.OutputQumuloS3.PartitionExpr
+		} else if state.OutputQumuloS3.PartitionExpr.IsNull() || state.OutputQumuloS3.PartitionExpr.IsUnknown() {
+			state.OutputQumuloS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Format.IsNull() && !api.OutputQumuloS3.Format.IsUnknown() {
+			state.OutputQumuloS3.Format = api.OutputQumuloS3.Format
+		} else if state.OutputQumuloS3.Format.IsNull() || state.OutputQumuloS3.Format.IsUnknown() {
+			state.OutputQumuloS3.Format = types.StringNull()
+		}
+		if !api.OutputQumuloS3.BaseFileName.IsNull() && !api.OutputQumuloS3.BaseFileName.IsUnknown() {
+			state.OutputQumuloS3.BaseFileName = api.OutputQumuloS3.BaseFileName
+		} else if state.OutputQumuloS3.BaseFileName.IsNull() || state.OutputQumuloS3.BaseFileName.IsUnknown() {
+			state.OutputQumuloS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputQumuloS3.FileNameSuffix.IsNull() && !api.OutputQumuloS3.FileNameSuffix.IsUnknown() {
+			state.OutputQumuloS3.FileNameSuffix = api.OutputQumuloS3.FileNameSuffix
+		} else if state.OutputQumuloS3.FileNameSuffix.IsNull() || state.OutputQumuloS3.FileNameSuffix.IsUnknown() {
+			state.OutputQumuloS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputQumuloS3.MaxFileSizeMB.IsNull() && !api.OutputQumuloS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputQumuloS3.MaxFileSizeMB = api.OutputQumuloS3.MaxFileSizeMB
+		} else if state.OutputQumuloS3.MaxFileSizeMB.IsNull() || state.OutputQumuloS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputQumuloS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.MaxFileOpenTimeSec.IsNull() && !api.OutputQumuloS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputQumuloS3.MaxFileOpenTimeSec = api.OutputQumuloS3.MaxFileOpenTimeSec
+		} else if state.OutputQumuloS3.MaxFileOpenTimeSec.IsNull() || state.OutputQumuloS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputQumuloS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.MaxFileIDleTimeSec.IsNull() && !api.OutputQumuloS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputQumuloS3.MaxFileIDleTimeSec = api.OutputQumuloS3.MaxFileIDleTimeSec
+		} else if state.OutputQumuloS3.MaxFileIDleTimeSec.IsNull() || state.OutputQumuloS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputQumuloS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.MaxOpenFiles.IsNull() && !api.OutputQumuloS3.MaxOpenFiles.IsUnknown() {
+			state.OutputQumuloS3.MaxOpenFiles = api.OutputQumuloS3.MaxOpenFiles
+		} else if state.OutputQumuloS3.MaxOpenFiles.IsNull() || state.OutputQumuloS3.MaxOpenFiles.IsUnknown() {
+			state.OutputQumuloS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.HeaderLine.IsNull() && !api.OutputQumuloS3.HeaderLine.IsUnknown() {
+			state.OutputQumuloS3.HeaderLine = api.OutputQumuloS3.HeaderLine
+		} else if state.OutputQumuloS3.HeaderLine.IsNull() || state.OutputQumuloS3.HeaderLine.IsUnknown() {
+			state.OutputQumuloS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputQumuloS3.WriteHighWaterMark.IsNull() && !api.OutputQumuloS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputQumuloS3.WriteHighWaterMark = api.OutputQumuloS3.WriteHighWaterMark
+		} else if state.OutputQumuloS3.WriteHighWaterMark.IsNull() || state.OutputQumuloS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputQumuloS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.OnBackpressure.IsNull() && !api.OutputQumuloS3.OnBackpressure.IsUnknown() {
+			state.OutputQumuloS3.OnBackpressure = api.OutputQumuloS3.OnBackpressure
+		} else if state.OutputQumuloS3.OnBackpressure.IsNull() || state.OutputQumuloS3.OnBackpressure.IsUnknown() {
+			state.OutputQumuloS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputQumuloS3.DeadletterEnabled.IsNull() && !api.OutputQumuloS3.DeadletterEnabled.IsUnknown() {
+			state.OutputQumuloS3.DeadletterEnabled = api.OutputQumuloS3.DeadletterEnabled
+		} else if state.OutputQumuloS3.DeadletterEnabled.IsNull() || state.OutputQumuloS3.DeadletterEnabled.IsUnknown() {
+			state.OutputQumuloS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.OnDiskFullBackpressure.IsNull() && !api.OutputQumuloS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputQumuloS3.OnDiskFullBackpressure = api.OutputQumuloS3.OnDiskFullBackpressure
+		} else if state.OutputQumuloS3.OnDiskFullBackpressure.IsNull() || state.OutputQumuloS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputQumuloS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputQumuloS3.ForceCloseOnShutdown.IsNull() && !api.OutputQumuloS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputQumuloS3.ForceCloseOnShutdown = api.OutputQumuloS3.ForceCloseOnShutdown
+		} else if state.OutputQumuloS3.ForceCloseOnShutdown.IsNull() || state.OutputQumuloS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputQumuloS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.RetrySettings.IsNull() && !api.OutputQumuloS3.RetrySettings.IsUnknown() {
+			state.OutputQumuloS3.RetrySettings = api.OutputQumuloS3.RetrySettings
+		} else if state.OutputQumuloS3.RetrySettings.IsNull() || state.OutputQumuloS3.RetrySettings.IsUnknown() {
+			state.OutputQumuloS3.RetrySettings = types.ObjectNull(OutputQumuloS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputQumuloS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputQumuloS3.RetrySettings = types.ObjectNull(OutputQumuloS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputQumuloS3.Orphans.IsNull() && !api.OutputQumuloS3.Orphans.IsUnknown() {
+			state.OutputQumuloS3.Orphans = api.OutputQumuloS3.Orphans
+		} else if state.OutputQumuloS3.Orphans.IsNull() || state.OutputQumuloS3.Orphans.IsUnknown() {
+			state.OutputQumuloS3.Orphans = types.ObjectNull(OutputQumuloS3OrphansAttrTypes())
+		}
+		if len(state.OutputQumuloS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputQumuloS3.Orphans = types.ObjectNull(OutputQumuloS3OrphansAttrTypes())
+		}
+		if !api.OutputQumuloS3.Endpoint.IsNull() && !api.OutputQumuloS3.Endpoint.IsUnknown() {
+			state.OutputQumuloS3.Endpoint = api.OutputQumuloS3.Endpoint
+		} else if state.OutputQumuloS3.Endpoint.IsNull() || state.OutputQumuloS3.Endpoint.IsUnknown() {
+			state.OutputQumuloS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Description.IsNull() && !api.OutputQumuloS3.Description.IsUnknown() {
+			state.OutputQumuloS3.Description = api.OutputQumuloS3.Description
+		} else if state.OutputQumuloS3.Description.IsNull() || state.OutputQumuloS3.Description.IsUnknown() {
+			state.OutputQumuloS3.Description = types.StringNull()
+		}
+		if !api.OutputQumuloS3.AwsSecret.IsNull() && !api.OutputQumuloS3.AwsSecret.IsUnknown() {
+			state.OutputQumuloS3.AwsSecret = api.OutputQumuloS3.AwsSecret
+		} else if state.OutputQumuloS3.AwsSecret.IsNull() || state.OutputQumuloS3.AwsSecret.IsUnknown() {
+			state.OutputQumuloS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputQumuloS3.Compress.IsNull() && !api.OutputQumuloS3.Compress.IsUnknown() {
+			state.OutputQumuloS3.Compress = api.OutputQumuloS3.Compress
+		} else if state.OutputQumuloS3.Compress.IsNull() || state.OutputQumuloS3.Compress.IsUnknown() {
+			state.OutputQumuloS3.Compress = types.StringNull()
+		}
+		if !api.OutputQumuloS3.CompressionLevel.IsNull() && !api.OutputQumuloS3.CompressionLevel.IsUnknown() {
+			state.OutputQumuloS3.CompressionLevel = api.OutputQumuloS3.CompressionLevel
+		} else if state.OutputQumuloS3.CompressionLevel.IsNull() || state.OutputQumuloS3.CompressionLevel.IsUnknown() {
+			state.OutputQumuloS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputQumuloS3.AutomaticSchema.IsNull() && !api.OutputQumuloS3.AutomaticSchema.IsUnknown() {
+			state.OutputQumuloS3.AutomaticSchema = api.OutputQumuloS3.AutomaticSchema
+		} else if state.OutputQumuloS3.AutomaticSchema.IsNull() || state.OutputQumuloS3.AutomaticSchema.IsUnknown() {
+			state.OutputQumuloS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.ParquetSchema.IsNull() && !api.OutputQumuloS3.ParquetSchema.IsUnknown() {
+			state.OutputQumuloS3.ParquetSchema = api.OutputQumuloS3.ParquetSchema
+		} else if state.OutputQumuloS3.ParquetSchema.IsNull() || state.OutputQumuloS3.ParquetSchema.IsUnknown() {
+			state.OutputQumuloS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputQumuloS3.ParquetVersion.IsNull() && !api.OutputQumuloS3.ParquetVersion.IsUnknown() {
+			state.OutputQumuloS3.ParquetVersion = api.OutputQumuloS3.ParquetVersion
+		} else if state.OutputQumuloS3.ParquetVersion.IsNull() || state.OutputQumuloS3.ParquetVersion.IsUnknown() {
+			state.OutputQumuloS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputQumuloS3.ParquetDataPageVersion.IsNull() && !api.OutputQumuloS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputQumuloS3.ParquetDataPageVersion = api.OutputQumuloS3.ParquetDataPageVersion
+		} else if state.OutputQumuloS3.ParquetDataPageVersion.IsNull() || state.OutputQumuloS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputQumuloS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputQumuloS3.ParquetRowGroupLength.IsNull() && !api.OutputQumuloS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputQumuloS3.ParquetRowGroupLength = api.OutputQumuloS3.ParquetRowGroupLength
+		} else if state.OutputQumuloS3.ParquetRowGroupLength.IsNull() || state.OutputQumuloS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputQumuloS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.ParquetPageSize.IsNull() && !api.OutputQumuloS3.ParquetPageSize.IsUnknown() {
+			state.OutputQumuloS3.ParquetPageSize = api.OutputQumuloS3.ParquetPageSize
+		} else if state.OutputQumuloS3.ParquetPageSize.IsNull() || state.OutputQumuloS3.ParquetPageSize.IsUnknown() {
+			state.OutputQumuloS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputQumuloS3.ShouldLogInvalidRows.IsNull() && !api.OutputQumuloS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputQumuloS3.ShouldLogInvalidRows = api.OutputQumuloS3.ShouldLogInvalidRows
+		} else if state.OutputQumuloS3.ShouldLogInvalidRows.IsNull() || state.OutputQumuloS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputQumuloS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.KeyValueMetadata.IsNull() && !api.OutputQumuloS3.KeyValueMetadata.IsUnknown() {
+			state.OutputQumuloS3.KeyValueMetadata = api.OutputQumuloS3.KeyValueMetadata
+		} else if state.OutputQumuloS3.KeyValueMetadata.IsNull() || state.OutputQumuloS3.KeyValueMetadata.IsUnknown() {
+			state.OutputQumuloS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputQumuloS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputQumuloS3.KeyValueMetadata.IsNull() || state.OutputQumuloS3.KeyValueMetadata.IsUnknown() {
+			state.OutputQumuloS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputQumuloS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputQumuloS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputQumuloS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputQumuloS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputQumuloS3.EnableStatistics.IsNull() && !api.OutputQumuloS3.EnableStatistics.IsUnknown() {
+			state.OutputQumuloS3.EnableStatistics = api.OutputQumuloS3.EnableStatistics
+		} else if state.OutputQumuloS3.EnableStatistics.IsNull() || state.OutputQumuloS3.EnableStatistics.IsUnknown() {
+			state.OutputQumuloS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.EnableWritePageIndex.IsNull() && !api.OutputQumuloS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputQumuloS3.EnableWritePageIndex = api.OutputQumuloS3.EnableWritePageIndex
+		} else if state.OutputQumuloS3.EnableWritePageIndex.IsNull() || state.OutputQumuloS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputQumuloS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.EnablePageChecksum.IsNull() && !api.OutputQumuloS3.EnablePageChecksum.IsUnknown() {
+			state.OutputQumuloS3.EnablePageChecksum = api.OutputQumuloS3.EnablePageChecksum
+		} else if state.OutputQumuloS3.EnablePageChecksum.IsNull() || state.OutputQumuloS3.EnablePageChecksum.IsUnknown() {
+			state.OutputQumuloS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputQumuloS3.EmptyDirCleanupSec.IsNull() && !api.OutputQumuloS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputQumuloS3.EmptyDirCleanupSec = api.OutputQumuloS3.EmptyDirCleanupSec
+		} else if state.OutputQumuloS3.EmptyDirCleanupSec.IsNull() || state.OutputQumuloS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputQumuloS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.DirectoryBatchSize.IsNull() && !api.OutputQumuloS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputQumuloS3.DirectoryBatchSize = api.OutputQumuloS3.DirectoryBatchSize
+		} else if state.OutputQumuloS3.DirectoryBatchSize.IsNull() || state.OutputQumuloS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputQumuloS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputQumuloS3.DeadletterPath.IsNull() && !api.OutputQumuloS3.DeadletterPath.IsUnknown() {
+			state.OutputQumuloS3.DeadletterPath = api.OutputQumuloS3.DeadletterPath
+		} else if state.OutputQumuloS3.DeadletterPath.IsNull() || state.OutputQumuloS3.DeadletterPath.IsUnknown() {
+			state.OutputQumuloS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputQumuloS3.MaxRetryNum.IsNull() && !api.OutputQumuloS3.MaxRetryNum.IsUnknown() {
+			state.OutputQumuloS3.MaxRetryNum = api.OutputQumuloS3.MaxRetryNum
+		} else if state.OutputQumuloS3.MaxRetryNum.IsNull() || state.OutputQumuloS3.MaxRetryNum.IsUnknown() {
+			state.OutputQumuloS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputInfinidatS3 != nil {
+		if state.OutputInfinidatS3 == nil {
+			state.OutputInfinidatS3 = &OutputInfinidatS3Model{}
+		}
+		if !api.OutputInfinidatS3.ID.IsNull() && !api.OutputInfinidatS3.ID.IsUnknown() {
+			state.OutputInfinidatS3.ID = api.OutputInfinidatS3.ID
+		} else if state.OutputInfinidatS3.ID.IsNull() || state.OutputInfinidatS3.ID.IsUnknown() {
+			state.OutputInfinidatS3.ID = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Type.IsNull() && !api.OutputInfinidatS3.Type.IsUnknown() {
+			state.OutputInfinidatS3.Type = api.OutputInfinidatS3.Type
+		} else if state.OutputInfinidatS3.Type.IsNull() || state.OutputInfinidatS3.Type.IsUnknown() {
+			state.OutputInfinidatS3.Type = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Pipeline.IsNull() && !api.OutputInfinidatS3.Pipeline.IsUnknown() {
+			state.OutputInfinidatS3.Pipeline = api.OutputInfinidatS3.Pipeline
+		} else if state.OutputInfinidatS3.Pipeline.IsNull() || state.OutputInfinidatS3.Pipeline.IsUnknown() {
+			state.OutputInfinidatS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.SystemFields.IsNull() && !api.OutputInfinidatS3.SystemFields.IsUnknown() {
+			state.OutputInfinidatS3.SystemFields = api.OutputInfinidatS3.SystemFields
+		} else if state.OutputInfinidatS3.SystemFields.IsNull() || state.OutputInfinidatS3.SystemFields.IsUnknown() {
+			state.OutputInfinidatS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputInfinidatS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputInfinidatS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputInfinidatS3.Environment.IsNull() && !api.OutputInfinidatS3.Environment.IsUnknown() {
+			state.OutputInfinidatS3.Environment = api.OutputInfinidatS3.Environment
+		} else if state.OutputInfinidatS3.Environment.IsNull() || state.OutputInfinidatS3.Environment.IsUnknown() {
+			state.OutputInfinidatS3.Environment = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Streamtags.IsNull() && !api.OutputInfinidatS3.Streamtags.IsUnknown() {
+			state.OutputInfinidatS3.Streamtags = api.OutputInfinidatS3.Streamtags
+		} else if state.OutputInfinidatS3.Streamtags.IsNull() || state.OutputInfinidatS3.Streamtags.IsUnknown() {
+			state.OutputInfinidatS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputInfinidatS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputInfinidatS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputInfinidatS3.SchemaMonitorSettings.IsNull() && !api.OutputInfinidatS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputInfinidatS3.SchemaMonitorSettings = api.OutputInfinidatS3.SchemaMonitorSettings
+		} else if state.OutputInfinidatS3.SchemaMonitorSettings.IsNull() || state.OutputInfinidatS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputInfinidatS3.SchemaMonitorSettings = types.ObjectNull(OutputInfinidatS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputInfinidatS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputInfinidatS3.SchemaMonitorSettings = types.ObjectNull(OutputInfinidatS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputInfinidatS3.AwsAuthenticationMethod.IsNull() && !api.OutputInfinidatS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputInfinidatS3.AwsAuthenticationMethod = api.OutputInfinidatS3.AwsAuthenticationMethod
+		} else if state.OutputInfinidatS3.AwsAuthenticationMethod.IsNull() || state.OutputInfinidatS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputInfinidatS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ReuseConnections.IsNull() && !api.OutputInfinidatS3.ReuseConnections.IsUnknown() {
+			state.OutputInfinidatS3.ReuseConnections = api.OutputInfinidatS3.ReuseConnections
+		} else if state.OutputInfinidatS3.ReuseConnections.IsNull() || state.OutputInfinidatS3.ReuseConnections.IsUnknown() {
+			state.OutputInfinidatS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.RejectUnauthorized.IsNull() && !api.OutputInfinidatS3.RejectUnauthorized.IsUnknown() {
+			state.OutputInfinidatS3.RejectUnauthorized = api.OutputInfinidatS3.RejectUnauthorized
+		} else if state.OutputInfinidatS3.RejectUnauthorized.IsNull() || state.OutputInfinidatS3.RejectUnauthorized.IsUnknown() {
+			state.OutputInfinidatS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.Bucket.IsNull() && !api.OutputInfinidatS3.Bucket.IsUnknown() {
+			state.OutputInfinidatS3.Bucket = api.OutputInfinidatS3.Bucket
+		} else if state.OutputInfinidatS3.Bucket.IsNull() || state.OutputInfinidatS3.Bucket.IsUnknown() {
+			state.OutputInfinidatS3.Bucket = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Region.IsNull() && !api.OutputInfinidatS3.Region.IsUnknown() {
+			state.OutputInfinidatS3.Region = api.OutputInfinidatS3.Region
+		} else if state.OutputInfinidatS3.Region.IsNull() || state.OutputInfinidatS3.Region.IsUnknown() {
+			state.OutputInfinidatS3.Region = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.DestPath.IsNull() && !api.OutputInfinidatS3.DestPath.IsUnknown() {
+			state.OutputInfinidatS3.DestPath = api.OutputInfinidatS3.DestPath
+		} else if state.OutputInfinidatS3.DestPath.IsNull() || state.OutputInfinidatS3.DestPath.IsUnknown() {
+			state.OutputInfinidatS3.DestPath = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.MaxConcurrentFileParts.IsNull() && !api.OutputInfinidatS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputInfinidatS3.MaxConcurrentFileParts = api.OutputInfinidatS3.MaxConcurrentFileParts
+		} else if state.OutputInfinidatS3.MaxConcurrentFileParts.IsNull() || state.OutputInfinidatS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputInfinidatS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.VerifyPermissions.IsNull() && !api.OutputInfinidatS3.VerifyPermissions.IsUnknown() {
+			state.OutputInfinidatS3.VerifyPermissions = api.OutputInfinidatS3.VerifyPermissions
+		} else if state.OutputInfinidatS3.VerifyPermissions.IsNull() || state.OutputInfinidatS3.VerifyPermissions.IsUnknown() {
+			state.OutputInfinidatS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputInfinidatS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputInfinidatS3.MaxClosingFilesToBackpressure = api.OutputInfinidatS3.MaxClosingFilesToBackpressure
+		} else if state.OutputInfinidatS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputInfinidatS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputInfinidatS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.StagePath.IsNull() && !api.OutputInfinidatS3.StagePath.IsUnknown() {
+			state.OutputInfinidatS3.StagePath = api.OutputInfinidatS3.StagePath
+		} else if state.OutputInfinidatS3.StagePath.IsNull() || state.OutputInfinidatS3.StagePath.IsUnknown() {
+			state.OutputInfinidatS3.StagePath = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.AddIDToStagePath.IsNull() && !api.OutputInfinidatS3.AddIDToStagePath.IsUnknown() {
+			state.OutputInfinidatS3.AddIDToStagePath = api.OutputInfinidatS3.AddIDToStagePath
+		} else if state.OutputInfinidatS3.AddIDToStagePath.IsNull() || state.OutputInfinidatS3.AddIDToStagePath.IsUnknown() {
+			state.OutputInfinidatS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.RemoveEmptyDirs.IsNull() && !api.OutputInfinidatS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputInfinidatS3.RemoveEmptyDirs = api.OutputInfinidatS3.RemoveEmptyDirs
+		} else if state.OutputInfinidatS3.RemoveEmptyDirs.IsNull() || state.OutputInfinidatS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputInfinidatS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.PartitionExpr.IsNull() && !api.OutputInfinidatS3.PartitionExpr.IsUnknown() {
+			state.OutputInfinidatS3.PartitionExpr = api.OutputInfinidatS3.PartitionExpr
+		} else if state.OutputInfinidatS3.PartitionExpr.IsNull() || state.OutputInfinidatS3.PartitionExpr.IsUnknown() {
+			state.OutputInfinidatS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Format.IsNull() && !api.OutputInfinidatS3.Format.IsUnknown() {
+			state.OutputInfinidatS3.Format = api.OutputInfinidatS3.Format
+		} else if state.OutputInfinidatS3.Format.IsNull() || state.OutputInfinidatS3.Format.IsUnknown() {
+			state.OutputInfinidatS3.Format = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.BaseFileName.IsNull() && !api.OutputInfinidatS3.BaseFileName.IsUnknown() {
+			state.OutputInfinidatS3.BaseFileName = api.OutputInfinidatS3.BaseFileName
+		} else if state.OutputInfinidatS3.BaseFileName.IsNull() || state.OutputInfinidatS3.BaseFileName.IsUnknown() {
+			state.OutputInfinidatS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.FileNameSuffix.IsNull() && !api.OutputInfinidatS3.FileNameSuffix.IsUnknown() {
+			state.OutputInfinidatS3.FileNameSuffix = api.OutputInfinidatS3.FileNameSuffix
+		} else if state.OutputInfinidatS3.FileNameSuffix.IsNull() || state.OutputInfinidatS3.FileNameSuffix.IsUnknown() {
+			state.OutputInfinidatS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.MaxFileSizeMB.IsNull() && !api.OutputInfinidatS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputInfinidatS3.MaxFileSizeMB = api.OutputInfinidatS3.MaxFileSizeMB
+		} else if state.OutputInfinidatS3.MaxFileSizeMB.IsNull() || state.OutputInfinidatS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputInfinidatS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.MaxFileOpenTimeSec.IsNull() && !api.OutputInfinidatS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputInfinidatS3.MaxFileOpenTimeSec = api.OutputInfinidatS3.MaxFileOpenTimeSec
+		} else if state.OutputInfinidatS3.MaxFileOpenTimeSec.IsNull() || state.OutputInfinidatS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputInfinidatS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.MaxFileIDleTimeSec.IsNull() && !api.OutputInfinidatS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputInfinidatS3.MaxFileIDleTimeSec = api.OutputInfinidatS3.MaxFileIDleTimeSec
+		} else if state.OutputInfinidatS3.MaxFileIDleTimeSec.IsNull() || state.OutputInfinidatS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputInfinidatS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.MaxOpenFiles.IsNull() && !api.OutputInfinidatS3.MaxOpenFiles.IsUnknown() {
+			state.OutputInfinidatS3.MaxOpenFiles = api.OutputInfinidatS3.MaxOpenFiles
+		} else if state.OutputInfinidatS3.MaxOpenFiles.IsNull() || state.OutputInfinidatS3.MaxOpenFiles.IsUnknown() {
+			state.OutputInfinidatS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.HeaderLine.IsNull() && !api.OutputInfinidatS3.HeaderLine.IsUnknown() {
+			state.OutputInfinidatS3.HeaderLine = api.OutputInfinidatS3.HeaderLine
+		} else if state.OutputInfinidatS3.HeaderLine.IsNull() || state.OutputInfinidatS3.HeaderLine.IsUnknown() {
+			state.OutputInfinidatS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.WriteHighWaterMark.IsNull() && !api.OutputInfinidatS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputInfinidatS3.WriteHighWaterMark = api.OutputInfinidatS3.WriteHighWaterMark
+		} else if state.OutputInfinidatS3.WriteHighWaterMark.IsNull() || state.OutputInfinidatS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputInfinidatS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.OnBackpressure.IsNull() && !api.OutputInfinidatS3.OnBackpressure.IsUnknown() {
+			state.OutputInfinidatS3.OnBackpressure = api.OutputInfinidatS3.OnBackpressure
+		} else if state.OutputInfinidatS3.OnBackpressure.IsNull() || state.OutputInfinidatS3.OnBackpressure.IsUnknown() {
+			state.OutputInfinidatS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.DeadletterEnabled.IsNull() && !api.OutputInfinidatS3.DeadletterEnabled.IsUnknown() {
+			state.OutputInfinidatS3.DeadletterEnabled = api.OutputInfinidatS3.DeadletterEnabled
+		} else if state.OutputInfinidatS3.DeadletterEnabled.IsNull() || state.OutputInfinidatS3.DeadletterEnabled.IsUnknown() {
+			state.OutputInfinidatS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.OnDiskFullBackpressure.IsNull() && !api.OutputInfinidatS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputInfinidatS3.OnDiskFullBackpressure = api.OutputInfinidatS3.OnDiskFullBackpressure
+		} else if state.OutputInfinidatS3.OnDiskFullBackpressure.IsNull() || state.OutputInfinidatS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputInfinidatS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ForceCloseOnShutdown.IsNull() && !api.OutputInfinidatS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputInfinidatS3.ForceCloseOnShutdown = api.OutputInfinidatS3.ForceCloseOnShutdown
+		} else if state.OutputInfinidatS3.ForceCloseOnShutdown.IsNull() || state.OutputInfinidatS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputInfinidatS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.RetrySettings.IsNull() && !api.OutputInfinidatS3.RetrySettings.IsUnknown() {
+			state.OutputInfinidatS3.RetrySettings = api.OutputInfinidatS3.RetrySettings
+		} else if state.OutputInfinidatS3.RetrySettings.IsNull() || state.OutputInfinidatS3.RetrySettings.IsUnknown() {
+			state.OutputInfinidatS3.RetrySettings = types.ObjectNull(OutputInfinidatS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputInfinidatS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputInfinidatS3.RetrySettings = types.ObjectNull(OutputInfinidatS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputInfinidatS3.Orphans.IsNull() && !api.OutputInfinidatS3.Orphans.IsUnknown() {
+			state.OutputInfinidatS3.Orphans = api.OutputInfinidatS3.Orphans
+		} else if state.OutputInfinidatS3.Orphans.IsNull() || state.OutputInfinidatS3.Orphans.IsUnknown() {
+			state.OutputInfinidatS3.Orphans = types.ObjectNull(OutputInfinidatS3OrphansAttrTypes())
+		}
+		if len(state.OutputInfinidatS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputInfinidatS3.Orphans = types.ObjectNull(OutputInfinidatS3OrphansAttrTypes())
+		}
+		if !api.OutputInfinidatS3.Endpoint.IsNull() && !api.OutputInfinidatS3.Endpoint.IsUnknown() {
+			state.OutputInfinidatS3.Endpoint = api.OutputInfinidatS3.Endpoint
+		} else if state.OutputInfinidatS3.Endpoint.IsNull() || state.OutputInfinidatS3.Endpoint.IsUnknown() {
+			state.OutputInfinidatS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ObjectACL.IsNull() && !api.OutputInfinidatS3.ObjectACL.IsUnknown() {
+			state.OutputInfinidatS3.ObjectACL = api.OutputInfinidatS3.ObjectACL
+		} else if state.OutputInfinidatS3.ObjectACL.IsNull() || state.OutputInfinidatS3.ObjectACL.IsUnknown() {
+			state.OutputInfinidatS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Description.IsNull() && !api.OutputInfinidatS3.Description.IsUnknown() {
+			state.OutputInfinidatS3.Description = api.OutputInfinidatS3.Description
+		} else if state.OutputInfinidatS3.Description.IsNull() || state.OutputInfinidatS3.Description.IsUnknown() {
+			state.OutputInfinidatS3.Description = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.AwsSecret.IsNull() && !api.OutputInfinidatS3.AwsSecret.IsUnknown() {
+			state.OutputInfinidatS3.AwsSecret = api.OutputInfinidatS3.AwsSecret
+		} else if state.OutputInfinidatS3.AwsSecret.IsNull() || state.OutputInfinidatS3.AwsSecret.IsUnknown() {
+			state.OutputInfinidatS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.Compress.IsNull() && !api.OutputInfinidatS3.Compress.IsUnknown() {
+			state.OutputInfinidatS3.Compress = api.OutputInfinidatS3.Compress
+		} else if state.OutputInfinidatS3.Compress.IsNull() || state.OutputInfinidatS3.Compress.IsUnknown() {
+			state.OutputInfinidatS3.Compress = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.CompressionLevel.IsNull() && !api.OutputInfinidatS3.CompressionLevel.IsUnknown() {
+			state.OutputInfinidatS3.CompressionLevel = api.OutputInfinidatS3.CompressionLevel
+		} else if state.OutputInfinidatS3.CompressionLevel.IsNull() || state.OutputInfinidatS3.CompressionLevel.IsUnknown() {
+			state.OutputInfinidatS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.AutomaticSchema.IsNull() && !api.OutputInfinidatS3.AutomaticSchema.IsUnknown() {
+			state.OutputInfinidatS3.AutomaticSchema = api.OutputInfinidatS3.AutomaticSchema
+		} else if state.OutputInfinidatS3.AutomaticSchema.IsNull() || state.OutputInfinidatS3.AutomaticSchema.IsUnknown() {
+			state.OutputInfinidatS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.ParquetSchema.IsNull() && !api.OutputInfinidatS3.ParquetSchema.IsUnknown() {
+			state.OutputInfinidatS3.ParquetSchema = api.OutputInfinidatS3.ParquetSchema
+		} else if state.OutputInfinidatS3.ParquetSchema.IsNull() || state.OutputInfinidatS3.ParquetSchema.IsUnknown() {
+			state.OutputInfinidatS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ParquetVersion.IsNull() && !api.OutputInfinidatS3.ParquetVersion.IsUnknown() {
+			state.OutputInfinidatS3.ParquetVersion = api.OutputInfinidatS3.ParquetVersion
+		} else if state.OutputInfinidatS3.ParquetVersion.IsNull() || state.OutputInfinidatS3.ParquetVersion.IsUnknown() {
+			state.OutputInfinidatS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ParquetDataPageVersion.IsNull() && !api.OutputInfinidatS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputInfinidatS3.ParquetDataPageVersion = api.OutputInfinidatS3.ParquetDataPageVersion
+		} else if state.OutputInfinidatS3.ParquetDataPageVersion.IsNull() || state.OutputInfinidatS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputInfinidatS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ParquetRowGroupLength.IsNull() && !api.OutputInfinidatS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputInfinidatS3.ParquetRowGroupLength = api.OutputInfinidatS3.ParquetRowGroupLength
+		} else if state.OutputInfinidatS3.ParquetRowGroupLength.IsNull() || state.OutputInfinidatS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputInfinidatS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.ParquetPageSize.IsNull() && !api.OutputInfinidatS3.ParquetPageSize.IsUnknown() {
+			state.OutputInfinidatS3.ParquetPageSize = api.OutputInfinidatS3.ParquetPageSize
+		} else if state.OutputInfinidatS3.ParquetPageSize.IsNull() || state.OutputInfinidatS3.ParquetPageSize.IsUnknown() {
+			state.OutputInfinidatS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.ShouldLogInvalidRows.IsNull() && !api.OutputInfinidatS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputInfinidatS3.ShouldLogInvalidRows = api.OutputInfinidatS3.ShouldLogInvalidRows
+		} else if state.OutputInfinidatS3.ShouldLogInvalidRows.IsNull() || state.OutputInfinidatS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputInfinidatS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.KeyValueMetadata.IsNull() && !api.OutputInfinidatS3.KeyValueMetadata.IsUnknown() {
+			state.OutputInfinidatS3.KeyValueMetadata = api.OutputInfinidatS3.KeyValueMetadata
+		} else if state.OutputInfinidatS3.KeyValueMetadata.IsNull() || state.OutputInfinidatS3.KeyValueMetadata.IsUnknown() {
+			state.OutputInfinidatS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputInfinidatS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputInfinidatS3.KeyValueMetadata.IsNull() || state.OutputInfinidatS3.KeyValueMetadata.IsUnknown() {
+			state.OutputInfinidatS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputInfinidatS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputInfinidatS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputInfinidatS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputInfinidatS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputInfinidatS3.EnableStatistics.IsNull() && !api.OutputInfinidatS3.EnableStatistics.IsUnknown() {
+			state.OutputInfinidatS3.EnableStatistics = api.OutputInfinidatS3.EnableStatistics
+		} else if state.OutputInfinidatS3.EnableStatistics.IsNull() || state.OutputInfinidatS3.EnableStatistics.IsUnknown() {
+			state.OutputInfinidatS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.EnableWritePageIndex.IsNull() && !api.OutputInfinidatS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputInfinidatS3.EnableWritePageIndex = api.OutputInfinidatS3.EnableWritePageIndex
+		} else if state.OutputInfinidatS3.EnableWritePageIndex.IsNull() || state.OutputInfinidatS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputInfinidatS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.EnablePageChecksum.IsNull() && !api.OutputInfinidatS3.EnablePageChecksum.IsUnknown() {
+			state.OutputInfinidatS3.EnablePageChecksum = api.OutputInfinidatS3.EnablePageChecksum
+		} else if state.OutputInfinidatS3.EnablePageChecksum.IsNull() || state.OutputInfinidatS3.EnablePageChecksum.IsUnknown() {
+			state.OutputInfinidatS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputInfinidatS3.EmptyDirCleanupSec.IsNull() && !api.OutputInfinidatS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputInfinidatS3.EmptyDirCleanupSec = api.OutputInfinidatS3.EmptyDirCleanupSec
+		} else if state.OutputInfinidatS3.EmptyDirCleanupSec.IsNull() || state.OutputInfinidatS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputInfinidatS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.DirectoryBatchSize.IsNull() && !api.OutputInfinidatS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputInfinidatS3.DirectoryBatchSize = api.OutputInfinidatS3.DirectoryBatchSize
+		} else if state.OutputInfinidatS3.DirectoryBatchSize.IsNull() || state.OutputInfinidatS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputInfinidatS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputInfinidatS3.DeadletterPath.IsNull() && !api.OutputInfinidatS3.DeadletterPath.IsUnknown() {
+			state.OutputInfinidatS3.DeadletterPath = api.OutputInfinidatS3.DeadletterPath
+		} else if state.OutputInfinidatS3.DeadletterPath.IsNull() || state.OutputInfinidatS3.DeadletterPath.IsUnknown() {
+			state.OutputInfinidatS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputInfinidatS3.MaxRetryNum.IsNull() && !api.OutputInfinidatS3.MaxRetryNum.IsUnknown() {
+			state.OutputInfinidatS3.MaxRetryNum = api.OutputInfinidatS3.MaxRetryNum
+		} else if state.OutputInfinidatS3.MaxRetryNum.IsNull() || state.OutputInfinidatS3.MaxRetryNum.IsUnknown() {
+			state.OutputInfinidatS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputEverpureFlashbladeS3 != nil {
+		if state.OutputEverpureFlashbladeS3 == nil {
+			state.OutputEverpureFlashbladeS3 = &OutputEverpureFlashbladeS3Model{}
+		}
+		if !api.OutputEverpureFlashbladeS3.ID.IsNull() && !api.OutputEverpureFlashbladeS3.ID.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ID = api.OutputEverpureFlashbladeS3.ID
+		} else if state.OutputEverpureFlashbladeS3.ID.IsNull() || state.OutputEverpureFlashbladeS3.ID.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ID = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Type.IsNull() && !api.OutputEverpureFlashbladeS3.Type.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Type = api.OutputEverpureFlashbladeS3.Type
+		} else if state.OutputEverpureFlashbladeS3.Type.IsNull() || state.OutputEverpureFlashbladeS3.Type.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Type = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Pipeline.IsNull() && !api.OutputEverpureFlashbladeS3.Pipeline.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Pipeline = api.OutputEverpureFlashbladeS3.Pipeline
+		} else if state.OutputEverpureFlashbladeS3.Pipeline.IsNull() || state.OutputEverpureFlashbladeS3.Pipeline.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.SystemFields.IsNull() && !api.OutputEverpureFlashbladeS3.SystemFields.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.SystemFields = api.OutputEverpureFlashbladeS3.SystemFields
+		} else if state.OutputEverpureFlashbladeS3.SystemFields.IsNull() || state.OutputEverpureFlashbladeS3.SystemFields.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputEverpureFlashbladeS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputEverpureFlashbladeS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputEverpureFlashbladeS3.Environment.IsNull() && !api.OutputEverpureFlashbladeS3.Environment.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Environment = api.OutputEverpureFlashbladeS3.Environment
+		} else if state.OutputEverpureFlashbladeS3.Environment.IsNull() || state.OutputEverpureFlashbladeS3.Environment.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Environment = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Streamtags.IsNull() && !api.OutputEverpureFlashbladeS3.Streamtags.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Streamtags = api.OutputEverpureFlashbladeS3.Streamtags
+		} else if state.OutputEverpureFlashbladeS3.Streamtags.IsNull() || state.OutputEverpureFlashbladeS3.Streamtags.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputEverpureFlashbladeS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputEverpureFlashbladeS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputEverpureFlashbladeS3.SchemaMonitorSettings.IsNull() && !api.OutputEverpureFlashbladeS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.SchemaMonitorSettings = api.OutputEverpureFlashbladeS3.SchemaMonitorSettings
+		} else if state.OutputEverpureFlashbladeS3.SchemaMonitorSettings.IsNull() || state.OutputEverpureFlashbladeS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.SchemaMonitorSettings = types.ObjectNull(OutputEverpureFlashbladeS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputEverpureFlashbladeS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputEverpureFlashbladeS3.SchemaMonitorSettings = types.ObjectNull(OutputEverpureFlashbladeS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputEverpureFlashbladeS3.AwsAuthenticationMethod.IsNull() && !api.OutputEverpureFlashbladeS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AwsAuthenticationMethod = api.OutputEverpureFlashbladeS3.AwsAuthenticationMethod
+		} else if state.OutputEverpureFlashbladeS3.AwsAuthenticationMethod.IsNull() || state.OutputEverpureFlashbladeS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ReuseConnections.IsNull() && !api.OutputEverpureFlashbladeS3.ReuseConnections.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ReuseConnections = api.OutputEverpureFlashbladeS3.ReuseConnections
+		} else if state.OutputEverpureFlashbladeS3.ReuseConnections.IsNull() || state.OutputEverpureFlashbladeS3.ReuseConnections.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.RejectUnauthorized.IsNull() && !api.OutputEverpureFlashbladeS3.RejectUnauthorized.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.RejectUnauthorized = api.OutputEverpureFlashbladeS3.RejectUnauthorized
+		} else if state.OutputEverpureFlashbladeS3.RejectUnauthorized.IsNull() || state.OutputEverpureFlashbladeS3.RejectUnauthorized.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Bucket.IsNull() && !api.OutputEverpureFlashbladeS3.Bucket.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Bucket = api.OutputEverpureFlashbladeS3.Bucket
+		} else if state.OutputEverpureFlashbladeS3.Bucket.IsNull() || state.OutputEverpureFlashbladeS3.Bucket.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Bucket = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Region.IsNull() && !api.OutputEverpureFlashbladeS3.Region.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Region = api.OutputEverpureFlashbladeS3.Region
+		} else if state.OutputEverpureFlashbladeS3.Region.IsNull() || state.OutputEverpureFlashbladeS3.Region.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Region = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.DestPath.IsNull() && !api.OutputEverpureFlashbladeS3.DestPath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DestPath = api.OutputEverpureFlashbladeS3.DestPath
+		} else if state.OutputEverpureFlashbladeS3.DestPath.IsNull() || state.OutputEverpureFlashbladeS3.DestPath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DestPath = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxConcurrentFileParts.IsNull() && !api.OutputEverpureFlashbladeS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxConcurrentFileParts = api.OutputEverpureFlashbladeS3.MaxConcurrentFileParts
+		} else if state.OutputEverpureFlashbladeS3.MaxConcurrentFileParts.IsNull() || state.OutputEverpureFlashbladeS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.VerifyPermissions.IsNull() && !api.OutputEverpureFlashbladeS3.VerifyPermissions.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.VerifyPermissions = api.OutputEverpureFlashbladeS3.VerifyPermissions
+		} else if state.OutputEverpureFlashbladeS3.VerifyPermissions.IsNull() || state.OutputEverpureFlashbladeS3.VerifyPermissions.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure = api.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure
+		} else if state.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.StagePath.IsNull() && !api.OutputEverpureFlashbladeS3.StagePath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.StagePath = api.OutputEverpureFlashbladeS3.StagePath
+		} else if state.OutputEverpureFlashbladeS3.StagePath.IsNull() || state.OutputEverpureFlashbladeS3.StagePath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.StagePath = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.AddIDToStagePath.IsNull() && !api.OutputEverpureFlashbladeS3.AddIDToStagePath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AddIDToStagePath = api.OutputEverpureFlashbladeS3.AddIDToStagePath
+		} else if state.OutputEverpureFlashbladeS3.AddIDToStagePath.IsNull() || state.OutputEverpureFlashbladeS3.AddIDToStagePath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.RemoveEmptyDirs.IsNull() && !api.OutputEverpureFlashbladeS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.RemoveEmptyDirs = api.OutputEverpureFlashbladeS3.RemoveEmptyDirs
+		} else if state.OutputEverpureFlashbladeS3.RemoveEmptyDirs.IsNull() || state.OutputEverpureFlashbladeS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.PartitionExpr.IsNull() && !api.OutputEverpureFlashbladeS3.PartitionExpr.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.PartitionExpr = api.OutputEverpureFlashbladeS3.PartitionExpr
+		} else if state.OutputEverpureFlashbladeS3.PartitionExpr.IsNull() || state.OutputEverpureFlashbladeS3.PartitionExpr.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Format.IsNull() && !api.OutputEverpureFlashbladeS3.Format.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Format = api.OutputEverpureFlashbladeS3.Format
+		} else if state.OutputEverpureFlashbladeS3.Format.IsNull() || state.OutputEverpureFlashbladeS3.Format.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Format = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.BaseFileName.IsNull() && !api.OutputEverpureFlashbladeS3.BaseFileName.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.BaseFileName = api.OutputEverpureFlashbladeS3.BaseFileName
+		} else if state.OutputEverpureFlashbladeS3.BaseFileName.IsNull() || state.OutputEverpureFlashbladeS3.BaseFileName.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.FileNameSuffix.IsNull() && !api.OutputEverpureFlashbladeS3.FileNameSuffix.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.FileNameSuffix = api.OutputEverpureFlashbladeS3.FileNameSuffix
+		} else if state.OutputEverpureFlashbladeS3.FileNameSuffix.IsNull() || state.OutputEverpureFlashbladeS3.FileNameSuffix.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxFileSizeMB.IsNull() && !api.OutputEverpureFlashbladeS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxFileSizeMB = api.OutputEverpureFlashbladeS3.MaxFileSizeMB
+		} else if state.OutputEverpureFlashbladeS3.MaxFileSizeMB.IsNull() || state.OutputEverpureFlashbladeS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec.IsNull() && !api.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec = api.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec
+		} else if state.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec.IsNull() || state.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec.IsNull() && !api.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec = api.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec
+		} else if state.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec.IsNull() || state.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxOpenFiles.IsNull() && !api.OutputEverpureFlashbladeS3.MaxOpenFiles.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxOpenFiles = api.OutputEverpureFlashbladeS3.MaxOpenFiles
+		} else if state.OutputEverpureFlashbladeS3.MaxOpenFiles.IsNull() || state.OutputEverpureFlashbladeS3.MaxOpenFiles.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.HeaderLine.IsNull() && !api.OutputEverpureFlashbladeS3.HeaderLine.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.HeaderLine = api.OutputEverpureFlashbladeS3.HeaderLine
+		} else if state.OutputEverpureFlashbladeS3.HeaderLine.IsNull() || state.OutputEverpureFlashbladeS3.HeaderLine.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.WriteHighWaterMark.IsNull() && !api.OutputEverpureFlashbladeS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.WriteHighWaterMark = api.OutputEverpureFlashbladeS3.WriteHighWaterMark
+		} else if state.OutputEverpureFlashbladeS3.WriteHighWaterMark.IsNull() || state.OutputEverpureFlashbladeS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.OnBackpressure.IsNull() && !api.OutputEverpureFlashbladeS3.OnBackpressure.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.OnBackpressure = api.OutputEverpureFlashbladeS3.OnBackpressure
+		} else if state.OutputEverpureFlashbladeS3.OnBackpressure.IsNull() || state.OutputEverpureFlashbladeS3.OnBackpressure.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.DeadletterEnabled.IsNull() && !api.OutputEverpureFlashbladeS3.DeadletterEnabled.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DeadletterEnabled = api.OutputEverpureFlashbladeS3.DeadletterEnabled
+		} else if state.OutputEverpureFlashbladeS3.DeadletterEnabled.IsNull() || state.OutputEverpureFlashbladeS3.DeadletterEnabled.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.OnDiskFullBackpressure.IsNull() && !api.OutputEverpureFlashbladeS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.OnDiskFullBackpressure = api.OutputEverpureFlashbladeS3.OnDiskFullBackpressure
+		} else if state.OutputEverpureFlashbladeS3.OnDiskFullBackpressure.IsNull() || state.OutputEverpureFlashbladeS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ForceCloseOnShutdown.IsNull() && !api.OutputEverpureFlashbladeS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ForceCloseOnShutdown = api.OutputEverpureFlashbladeS3.ForceCloseOnShutdown
+		} else if state.OutputEverpureFlashbladeS3.ForceCloseOnShutdown.IsNull() || state.OutputEverpureFlashbladeS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.RetrySettings.IsNull() && !api.OutputEverpureFlashbladeS3.RetrySettings.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.RetrySettings = api.OutputEverpureFlashbladeS3.RetrySettings
+		} else if state.OutputEverpureFlashbladeS3.RetrySettings.IsNull() || state.OutputEverpureFlashbladeS3.RetrySettings.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.RetrySettings = types.ObjectNull(OutputEverpureFlashbladeS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputEverpureFlashbladeS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputEverpureFlashbladeS3.RetrySettings = types.ObjectNull(OutputEverpureFlashbladeS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputEverpureFlashbladeS3.Orphans.IsNull() && !api.OutputEverpureFlashbladeS3.Orphans.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Orphans = api.OutputEverpureFlashbladeS3.Orphans
+		} else if state.OutputEverpureFlashbladeS3.Orphans.IsNull() || state.OutputEverpureFlashbladeS3.Orphans.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Orphans = types.ObjectNull(OutputEverpureFlashbladeS3OrphansAttrTypes())
+		}
+		if len(state.OutputEverpureFlashbladeS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputEverpureFlashbladeS3.Orphans = types.ObjectNull(OutputEverpureFlashbladeS3OrphansAttrTypes())
+		}
+		if !api.OutputEverpureFlashbladeS3.Endpoint.IsNull() && !api.OutputEverpureFlashbladeS3.Endpoint.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Endpoint = api.OutputEverpureFlashbladeS3.Endpoint
+		} else if state.OutputEverpureFlashbladeS3.Endpoint.IsNull() || state.OutputEverpureFlashbladeS3.Endpoint.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Description.IsNull() && !api.OutputEverpureFlashbladeS3.Description.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Description = api.OutputEverpureFlashbladeS3.Description
+		} else if state.OutputEverpureFlashbladeS3.Description.IsNull() || state.OutputEverpureFlashbladeS3.Description.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Description = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.AwsSecret.IsNull() && !api.OutputEverpureFlashbladeS3.AwsSecret.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AwsSecret = api.OutputEverpureFlashbladeS3.AwsSecret
+		} else if state.OutputEverpureFlashbladeS3.AwsSecret.IsNull() || state.OutputEverpureFlashbladeS3.AwsSecret.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.Compress.IsNull() && !api.OutputEverpureFlashbladeS3.Compress.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Compress = api.OutputEverpureFlashbladeS3.Compress
+		} else if state.OutputEverpureFlashbladeS3.Compress.IsNull() || state.OutputEverpureFlashbladeS3.Compress.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.Compress = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.CompressionLevel.IsNull() && !api.OutputEverpureFlashbladeS3.CompressionLevel.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.CompressionLevel = api.OutputEverpureFlashbladeS3.CompressionLevel
+		} else if state.OutputEverpureFlashbladeS3.CompressionLevel.IsNull() || state.OutputEverpureFlashbladeS3.CompressionLevel.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.AutomaticSchema.IsNull() && !api.OutputEverpureFlashbladeS3.AutomaticSchema.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AutomaticSchema = api.OutputEverpureFlashbladeS3.AutomaticSchema
+		} else if state.OutputEverpureFlashbladeS3.AutomaticSchema.IsNull() || state.OutputEverpureFlashbladeS3.AutomaticSchema.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ParquetSchema.IsNull() && !api.OutputEverpureFlashbladeS3.ParquetSchema.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetSchema = api.OutputEverpureFlashbladeS3.ParquetSchema
+		} else if state.OutputEverpureFlashbladeS3.ParquetSchema.IsNull() || state.OutputEverpureFlashbladeS3.ParquetSchema.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ParquetVersion.IsNull() && !api.OutputEverpureFlashbladeS3.ParquetVersion.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetVersion = api.OutputEverpureFlashbladeS3.ParquetVersion
+		} else if state.OutputEverpureFlashbladeS3.ParquetVersion.IsNull() || state.OutputEverpureFlashbladeS3.ParquetVersion.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ParquetDataPageVersion.IsNull() && !api.OutputEverpureFlashbladeS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetDataPageVersion = api.OutputEverpureFlashbladeS3.ParquetDataPageVersion
+		} else if state.OutputEverpureFlashbladeS3.ParquetDataPageVersion.IsNull() || state.OutputEverpureFlashbladeS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ParquetRowGroupLength.IsNull() && !api.OutputEverpureFlashbladeS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetRowGroupLength = api.OutputEverpureFlashbladeS3.ParquetRowGroupLength
+		} else if state.OutputEverpureFlashbladeS3.ParquetRowGroupLength.IsNull() || state.OutputEverpureFlashbladeS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.ParquetPageSize.IsNull() && !api.OutputEverpureFlashbladeS3.ParquetPageSize.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetPageSize = api.OutputEverpureFlashbladeS3.ParquetPageSize
+		} else if state.OutputEverpureFlashbladeS3.ParquetPageSize.IsNull() || state.OutputEverpureFlashbladeS3.ParquetPageSize.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.ShouldLogInvalidRows.IsNull() && !api.OutputEverpureFlashbladeS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ShouldLogInvalidRows = api.OutputEverpureFlashbladeS3.ShouldLogInvalidRows
+		} else if state.OutputEverpureFlashbladeS3.ShouldLogInvalidRows.IsNull() || state.OutputEverpureFlashbladeS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.KeyValueMetadata.IsNull() && !api.OutputEverpureFlashbladeS3.KeyValueMetadata.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.KeyValueMetadata = api.OutputEverpureFlashbladeS3.KeyValueMetadata
+		} else if state.OutputEverpureFlashbladeS3.KeyValueMetadata.IsNull() || state.OutputEverpureFlashbladeS3.KeyValueMetadata.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputEverpureFlashbladeS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputEverpureFlashbladeS3.KeyValueMetadata.IsNull() || state.OutputEverpureFlashbladeS3.KeyValueMetadata.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputEverpureFlashbladeS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputEverpureFlashbladeS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputEverpureFlashbladeS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputEverpureFlashbladeS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputEverpureFlashbladeS3.EnableStatistics.IsNull() && !api.OutputEverpureFlashbladeS3.EnableStatistics.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EnableStatistics = api.OutputEverpureFlashbladeS3.EnableStatistics
+		} else if state.OutputEverpureFlashbladeS3.EnableStatistics.IsNull() || state.OutputEverpureFlashbladeS3.EnableStatistics.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.EnableWritePageIndex.IsNull() && !api.OutputEverpureFlashbladeS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EnableWritePageIndex = api.OutputEverpureFlashbladeS3.EnableWritePageIndex
+		} else if state.OutputEverpureFlashbladeS3.EnableWritePageIndex.IsNull() || state.OutputEverpureFlashbladeS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.EnablePageChecksum.IsNull() && !api.OutputEverpureFlashbladeS3.EnablePageChecksum.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EnablePageChecksum = api.OutputEverpureFlashbladeS3.EnablePageChecksum
+		} else if state.OutputEverpureFlashbladeS3.EnablePageChecksum.IsNull() || state.OutputEverpureFlashbladeS3.EnablePageChecksum.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.EmptyDirCleanupSec.IsNull() && !api.OutputEverpureFlashbladeS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EmptyDirCleanupSec = api.OutputEverpureFlashbladeS3.EmptyDirCleanupSec
+		} else if state.OutputEverpureFlashbladeS3.EmptyDirCleanupSec.IsNull() || state.OutputEverpureFlashbladeS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.DirectoryBatchSize.IsNull() && !api.OutputEverpureFlashbladeS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DirectoryBatchSize = api.OutputEverpureFlashbladeS3.DirectoryBatchSize
+		} else if state.OutputEverpureFlashbladeS3.DirectoryBatchSize.IsNull() || state.OutputEverpureFlashbladeS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputEverpureFlashbladeS3.DeadletterPath.IsNull() && !api.OutputEverpureFlashbladeS3.DeadletterPath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DeadletterPath = api.OutputEverpureFlashbladeS3.DeadletterPath
+		} else if state.OutputEverpureFlashbladeS3.DeadletterPath.IsNull() || state.OutputEverpureFlashbladeS3.DeadletterPath.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputEverpureFlashbladeS3.MaxRetryNum.IsNull() && !api.OutputEverpureFlashbladeS3.MaxRetryNum.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxRetryNum = api.OutputEverpureFlashbladeS3.MaxRetryNum
+		} else if state.OutputEverpureFlashbladeS3.MaxRetryNum.IsNull() || state.OutputEverpureFlashbladeS3.MaxRetryNum.IsUnknown() {
+			state.OutputEverpureFlashbladeS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputHetznerObjectStorageS3 != nil {
+		if state.OutputHetznerObjectStorageS3 == nil {
+			state.OutputHetznerObjectStorageS3 = &OutputHetznerObjectStorageS3Model{}
+		}
+		if !api.OutputHetznerObjectStorageS3.ID.IsNull() && !api.OutputHetznerObjectStorageS3.ID.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ID = api.OutputHetznerObjectStorageS3.ID
+		} else if state.OutputHetznerObjectStorageS3.ID.IsNull() || state.OutputHetznerObjectStorageS3.ID.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ID = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Type.IsNull() && !api.OutputHetznerObjectStorageS3.Type.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Type = api.OutputHetznerObjectStorageS3.Type
+		} else if state.OutputHetznerObjectStorageS3.Type.IsNull() || state.OutputHetznerObjectStorageS3.Type.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Type = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Pipeline.IsNull() && !api.OutputHetznerObjectStorageS3.Pipeline.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Pipeline = api.OutputHetznerObjectStorageS3.Pipeline
+		} else if state.OutputHetznerObjectStorageS3.Pipeline.IsNull() || state.OutputHetznerObjectStorageS3.Pipeline.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.SystemFields.IsNull() && !api.OutputHetznerObjectStorageS3.SystemFields.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.SystemFields = api.OutputHetznerObjectStorageS3.SystemFields
+		} else if state.OutputHetznerObjectStorageS3.SystemFields.IsNull() || state.OutputHetznerObjectStorageS3.SystemFields.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHetznerObjectStorageS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputHetznerObjectStorageS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputHetznerObjectStorageS3.Environment.IsNull() && !api.OutputHetznerObjectStorageS3.Environment.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Environment = api.OutputHetznerObjectStorageS3.Environment
+		} else if state.OutputHetznerObjectStorageS3.Environment.IsNull() || state.OutputHetznerObjectStorageS3.Environment.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Environment = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Streamtags.IsNull() && !api.OutputHetznerObjectStorageS3.Streamtags.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Streamtags = api.OutputHetznerObjectStorageS3.Streamtags
+		} else if state.OutputHetznerObjectStorageS3.Streamtags.IsNull() || state.OutputHetznerObjectStorageS3.Streamtags.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHetznerObjectStorageS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputHetznerObjectStorageS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputHetznerObjectStorageS3.SchemaMonitorSettings.IsNull() && !api.OutputHetznerObjectStorageS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.SchemaMonitorSettings = api.OutputHetznerObjectStorageS3.SchemaMonitorSettings
+		} else if state.OutputHetznerObjectStorageS3.SchemaMonitorSettings.IsNull() || state.OutputHetznerObjectStorageS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.SchemaMonitorSettings = types.ObjectNull(OutputHetznerObjectStorageS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputHetznerObjectStorageS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHetznerObjectStorageS3.SchemaMonitorSettings = types.ObjectNull(OutputHetznerObjectStorageS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputHetznerObjectStorageS3.AwsAuthenticationMethod.IsNull() && !api.OutputHetznerObjectStorageS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AwsAuthenticationMethod = api.OutputHetznerObjectStorageS3.AwsAuthenticationMethod
+		} else if state.OutputHetznerObjectStorageS3.AwsAuthenticationMethod.IsNull() || state.OutputHetznerObjectStorageS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ReuseConnections.IsNull() && !api.OutputHetznerObjectStorageS3.ReuseConnections.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ReuseConnections = api.OutputHetznerObjectStorageS3.ReuseConnections
+		} else if state.OutputHetznerObjectStorageS3.ReuseConnections.IsNull() || state.OutputHetznerObjectStorageS3.ReuseConnections.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.RejectUnauthorized.IsNull() && !api.OutputHetznerObjectStorageS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.RejectUnauthorized = api.OutputHetznerObjectStorageS3.RejectUnauthorized
+		} else if state.OutputHetznerObjectStorageS3.RejectUnauthorized.IsNull() || state.OutputHetznerObjectStorageS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Bucket.IsNull() && !api.OutputHetznerObjectStorageS3.Bucket.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Bucket = api.OutputHetznerObjectStorageS3.Bucket
+		} else if state.OutputHetznerObjectStorageS3.Bucket.IsNull() || state.OutputHetznerObjectStorageS3.Bucket.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Bucket = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.DestPath.IsNull() && !api.OutputHetznerObjectStorageS3.DestPath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DestPath = api.OutputHetznerObjectStorageS3.DestPath
+		} else if state.OutputHetznerObjectStorageS3.DestPath.IsNull() || state.OutputHetznerObjectStorageS3.DestPath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DestPath = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxConcurrentFileParts.IsNull() && !api.OutputHetznerObjectStorageS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxConcurrentFileParts = api.OutputHetznerObjectStorageS3.MaxConcurrentFileParts
+		} else if state.OutputHetznerObjectStorageS3.MaxConcurrentFileParts.IsNull() || state.OutputHetznerObjectStorageS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.VerifyPermissions.IsNull() && !api.OutputHetznerObjectStorageS3.VerifyPermissions.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.VerifyPermissions = api.OutputHetznerObjectStorageS3.VerifyPermissions
+		} else if state.OutputHetznerObjectStorageS3.VerifyPermissions.IsNull() || state.OutputHetznerObjectStorageS3.VerifyPermissions.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure = api.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure
+		} else if state.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.StagePath.IsNull() && !api.OutputHetznerObjectStorageS3.StagePath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.StagePath = api.OutputHetznerObjectStorageS3.StagePath
+		} else if state.OutputHetznerObjectStorageS3.StagePath.IsNull() || state.OutputHetznerObjectStorageS3.StagePath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.StagePath = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.AddIDToStagePath.IsNull() && !api.OutputHetznerObjectStorageS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AddIDToStagePath = api.OutputHetznerObjectStorageS3.AddIDToStagePath
+		} else if state.OutputHetznerObjectStorageS3.AddIDToStagePath.IsNull() || state.OutputHetznerObjectStorageS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.RemoveEmptyDirs.IsNull() && !api.OutputHetznerObjectStorageS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.RemoveEmptyDirs = api.OutputHetznerObjectStorageS3.RemoveEmptyDirs
+		} else if state.OutputHetznerObjectStorageS3.RemoveEmptyDirs.IsNull() || state.OutputHetznerObjectStorageS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.PartitionExpr.IsNull() && !api.OutputHetznerObjectStorageS3.PartitionExpr.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.PartitionExpr = api.OutputHetznerObjectStorageS3.PartitionExpr
+		} else if state.OutputHetznerObjectStorageS3.PartitionExpr.IsNull() || state.OutputHetznerObjectStorageS3.PartitionExpr.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Format.IsNull() && !api.OutputHetznerObjectStorageS3.Format.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Format = api.OutputHetznerObjectStorageS3.Format
+		} else if state.OutputHetznerObjectStorageS3.Format.IsNull() || state.OutputHetznerObjectStorageS3.Format.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Format = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.BaseFileName.IsNull() && !api.OutputHetznerObjectStorageS3.BaseFileName.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.BaseFileName = api.OutputHetznerObjectStorageS3.BaseFileName
+		} else if state.OutputHetznerObjectStorageS3.BaseFileName.IsNull() || state.OutputHetznerObjectStorageS3.BaseFileName.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.FileNameSuffix.IsNull() && !api.OutputHetznerObjectStorageS3.FileNameSuffix.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.FileNameSuffix = api.OutputHetznerObjectStorageS3.FileNameSuffix
+		} else if state.OutputHetznerObjectStorageS3.FileNameSuffix.IsNull() || state.OutputHetznerObjectStorageS3.FileNameSuffix.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxFileSizeMB.IsNull() && !api.OutputHetznerObjectStorageS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxFileSizeMB = api.OutputHetznerObjectStorageS3.MaxFileSizeMB
+		} else if state.OutputHetznerObjectStorageS3.MaxFileSizeMB.IsNull() || state.OutputHetznerObjectStorageS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec.IsNull() && !api.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec = api.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec
+		} else if state.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec.IsNull() || state.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec.IsNull() && !api.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec = api.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec
+		} else if state.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec.IsNull() || state.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxOpenFiles.IsNull() && !api.OutputHetznerObjectStorageS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxOpenFiles = api.OutputHetznerObjectStorageS3.MaxOpenFiles
+		} else if state.OutputHetznerObjectStorageS3.MaxOpenFiles.IsNull() || state.OutputHetznerObjectStorageS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.HeaderLine.IsNull() && !api.OutputHetznerObjectStorageS3.HeaderLine.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.HeaderLine = api.OutputHetznerObjectStorageS3.HeaderLine
+		} else if state.OutputHetznerObjectStorageS3.HeaderLine.IsNull() || state.OutputHetznerObjectStorageS3.HeaderLine.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.WriteHighWaterMark.IsNull() && !api.OutputHetznerObjectStorageS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.WriteHighWaterMark = api.OutputHetznerObjectStorageS3.WriteHighWaterMark
+		} else if state.OutputHetznerObjectStorageS3.WriteHighWaterMark.IsNull() || state.OutputHetznerObjectStorageS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.OnBackpressure.IsNull() && !api.OutputHetznerObjectStorageS3.OnBackpressure.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.OnBackpressure = api.OutputHetznerObjectStorageS3.OnBackpressure
+		} else if state.OutputHetznerObjectStorageS3.OnBackpressure.IsNull() || state.OutputHetznerObjectStorageS3.OnBackpressure.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.DeadletterEnabled.IsNull() && !api.OutputHetznerObjectStorageS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DeadletterEnabled = api.OutputHetznerObjectStorageS3.DeadletterEnabled
+		} else if state.OutputHetznerObjectStorageS3.DeadletterEnabled.IsNull() || state.OutputHetznerObjectStorageS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.OnDiskFullBackpressure.IsNull() && !api.OutputHetznerObjectStorageS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.OnDiskFullBackpressure = api.OutputHetznerObjectStorageS3.OnDiskFullBackpressure
+		} else if state.OutputHetznerObjectStorageS3.OnDiskFullBackpressure.IsNull() || state.OutputHetznerObjectStorageS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ForceCloseOnShutdown.IsNull() && !api.OutputHetznerObjectStorageS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ForceCloseOnShutdown = api.OutputHetznerObjectStorageS3.ForceCloseOnShutdown
+		} else if state.OutputHetznerObjectStorageS3.ForceCloseOnShutdown.IsNull() || state.OutputHetznerObjectStorageS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.RetrySettings.IsNull() && !api.OutputHetznerObjectStorageS3.RetrySettings.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.RetrySettings = api.OutputHetznerObjectStorageS3.RetrySettings
+		} else if state.OutputHetznerObjectStorageS3.RetrySettings.IsNull() || state.OutputHetznerObjectStorageS3.RetrySettings.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.RetrySettings = types.ObjectNull(OutputHetznerObjectStorageS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputHetznerObjectStorageS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHetznerObjectStorageS3.RetrySettings = types.ObjectNull(OutputHetznerObjectStorageS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputHetznerObjectStorageS3.Orphans.IsNull() && !api.OutputHetznerObjectStorageS3.Orphans.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Orphans = api.OutputHetznerObjectStorageS3.Orphans
+		} else if state.OutputHetznerObjectStorageS3.Orphans.IsNull() || state.OutputHetznerObjectStorageS3.Orphans.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Orphans = types.ObjectNull(OutputHetznerObjectStorageS3OrphansAttrTypes())
+		}
+		if len(state.OutputHetznerObjectStorageS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputHetznerObjectStorageS3.Orphans = types.ObjectNull(OutputHetznerObjectStorageS3OrphansAttrTypes())
+		}
+		if !api.OutputHetznerObjectStorageS3.Endpoint.IsNull() && !api.OutputHetznerObjectStorageS3.Endpoint.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Endpoint = api.OutputHetznerObjectStorageS3.Endpoint
+		} else if state.OutputHetznerObjectStorageS3.Endpoint.IsNull() || state.OutputHetznerObjectStorageS3.Endpoint.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ObjectACL.IsNull() && !api.OutputHetznerObjectStorageS3.ObjectACL.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ObjectACL = api.OutputHetznerObjectStorageS3.ObjectACL
+		} else if state.OutputHetznerObjectStorageS3.ObjectACL.IsNull() || state.OutputHetznerObjectStorageS3.ObjectACL.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Description.IsNull() && !api.OutputHetznerObjectStorageS3.Description.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Description = api.OutputHetznerObjectStorageS3.Description
+		} else if state.OutputHetznerObjectStorageS3.Description.IsNull() || state.OutputHetznerObjectStorageS3.Description.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Description = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.AwsSecret.IsNull() && !api.OutputHetznerObjectStorageS3.AwsSecret.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AwsSecret = api.OutputHetznerObjectStorageS3.AwsSecret
+		} else if state.OutputHetznerObjectStorageS3.AwsSecret.IsNull() || state.OutputHetznerObjectStorageS3.AwsSecret.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.Compress.IsNull() && !api.OutputHetznerObjectStorageS3.Compress.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Compress = api.OutputHetznerObjectStorageS3.Compress
+		} else if state.OutputHetznerObjectStorageS3.Compress.IsNull() || state.OutputHetznerObjectStorageS3.Compress.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.Compress = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.CompressionLevel.IsNull() && !api.OutputHetznerObjectStorageS3.CompressionLevel.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.CompressionLevel = api.OutputHetznerObjectStorageS3.CompressionLevel
+		} else if state.OutputHetznerObjectStorageS3.CompressionLevel.IsNull() || state.OutputHetznerObjectStorageS3.CompressionLevel.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.AutomaticSchema.IsNull() && !api.OutputHetznerObjectStorageS3.AutomaticSchema.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AutomaticSchema = api.OutputHetznerObjectStorageS3.AutomaticSchema
+		} else if state.OutputHetznerObjectStorageS3.AutomaticSchema.IsNull() || state.OutputHetznerObjectStorageS3.AutomaticSchema.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ParquetSchema.IsNull() && !api.OutputHetznerObjectStorageS3.ParquetSchema.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetSchema = api.OutputHetznerObjectStorageS3.ParquetSchema
+		} else if state.OutputHetznerObjectStorageS3.ParquetSchema.IsNull() || state.OutputHetznerObjectStorageS3.ParquetSchema.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ParquetVersion.IsNull() && !api.OutputHetznerObjectStorageS3.ParquetVersion.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetVersion = api.OutputHetznerObjectStorageS3.ParquetVersion
+		} else if state.OutputHetznerObjectStorageS3.ParquetVersion.IsNull() || state.OutputHetznerObjectStorageS3.ParquetVersion.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ParquetDataPageVersion.IsNull() && !api.OutputHetznerObjectStorageS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetDataPageVersion = api.OutputHetznerObjectStorageS3.ParquetDataPageVersion
+		} else if state.OutputHetznerObjectStorageS3.ParquetDataPageVersion.IsNull() || state.OutputHetznerObjectStorageS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ParquetRowGroupLength.IsNull() && !api.OutputHetznerObjectStorageS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetRowGroupLength = api.OutputHetznerObjectStorageS3.ParquetRowGroupLength
+		} else if state.OutputHetznerObjectStorageS3.ParquetRowGroupLength.IsNull() || state.OutputHetznerObjectStorageS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.ParquetPageSize.IsNull() && !api.OutputHetznerObjectStorageS3.ParquetPageSize.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetPageSize = api.OutputHetznerObjectStorageS3.ParquetPageSize
+		} else if state.OutputHetznerObjectStorageS3.ParquetPageSize.IsNull() || state.OutputHetznerObjectStorageS3.ParquetPageSize.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.ShouldLogInvalidRows.IsNull() && !api.OutputHetznerObjectStorageS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ShouldLogInvalidRows = api.OutputHetznerObjectStorageS3.ShouldLogInvalidRows
+		} else if state.OutputHetznerObjectStorageS3.ShouldLogInvalidRows.IsNull() || state.OutputHetznerObjectStorageS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.KeyValueMetadata.IsNull() && !api.OutputHetznerObjectStorageS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.KeyValueMetadata = api.OutputHetznerObjectStorageS3.KeyValueMetadata
+		} else if state.OutputHetznerObjectStorageS3.KeyValueMetadata.IsNull() || state.OutputHetznerObjectStorageS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHetznerObjectStorageS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputHetznerObjectStorageS3.KeyValueMetadata.IsNull() || state.OutputHetznerObjectStorageS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHetznerObjectStorageS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputHetznerObjectStorageS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputHetznerObjectStorageS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputHetznerObjectStorageS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputHetznerObjectStorageS3.EnableStatistics.IsNull() && !api.OutputHetznerObjectStorageS3.EnableStatistics.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EnableStatistics = api.OutputHetznerObjectStorageS3.EnableStatistics
+		} else if state.OutputHetznerObjectStorageS3.EnableStatistics.IsNull() || state.OutputHetznerObjectStorageS3.EnableStatistics.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.EnableWritePageIndex.IsNull() && !api.OutputHetznerObjectStorageS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EnableWritePageIndex = api.OutputHetznerObjectStorageS3.EnableWritePageIndex
+		} else if state.OutputHetznerObjectStorageS3.EnableWritePageIndex.IsNull() || state.OutputHetznerObjectStorageS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.EnablePageChecksum.IsNull() && !api.OutputHetznerObjectStorageS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EnablePageChecksum = api.OutputHetznerObjectStorageS3.EnablePageChecksum
+		} else if state.OutputHetznerObjectStorageS3.EnablePageChecksum.IsNull() || state.OutputHetznerObjectStorageS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.EmptyDirCleanupSec.IsNull() && !api.OutputHetznerObjectStorageS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EmptyDirCleanupSec = api.OutputHetznerObjectStorageS3.EmptyDirCleanupSec
+		} else if state.OutputHetznerObjectStorageS3.EmptyDirCleanupSec.IsNull() || state.OutputHetznerObjectStorageS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.DirectoryBatchSize.IsNull() && !api.OutputHetznerObjectStorageS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DirectoryBatchSize = api.OutputHetznerObjectStorageS3.DirectoryBatchSize
+		} else if state.OutputHetznerObjectStorageS3.DirectoryBatchSize.IsNull() || state.OutputHetznerObjectStorageS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputHetznerObjectStorageS3.DeadletterPath.IsNull() && !api.OutputHetznerObjectStorageS3.DeadletterPath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DeadletterPath = api.OutputHetznerObjectStorageS3.DeadletterPath
+		} else if state.OutputHetznerObjectStorageS3.DeadletterPath.IsNull() || state.OutputHetznerObjectStorageS3.DeadletterPath.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputHetznerObjectStorageS3.MaxRetryNum.IsNull() && !api.OutputHetznerObjectStorageS3.MaxRetryNum.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxRetryNum = api.OutputHetznerObjectStorageS3.MaxRetryNum
+		} else if state.OutputHetznerObjectStorageS3.MaxRetryNum.IsNull() || state.OutputHetznerObjectStorageS3.MaxRetryNum.IsUnknown() {
+			state.OutputHetznerObjectStorageS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputHitachiContentPlatformS3 != nil {
+		if state.OutputHitachiContentPlatformS3 == nil {
+			state.OutputHitachiContentPlatformS3 = &OutputHitachiContentPlatformS3Model{}
+		}
+		if !api.OutputHitachiContentPlatformS3.ID.IsNull() && !api.OutputHitachiContentPlatformS3.ID.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ID = api.OutputHitachiContentPlatformS3.ID
+		} else if state.OutputHitachiContentPlatformS3.ID.IsNull() || state.OutputHitachiContentPlatformS3.ID.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ID = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Type.IsNull() && !api.OutputHitachiContentPlatformS3.Type.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Type = api.OutputHitachiContentPlatformS3.Type
+		} else if state.OutputHitachiContentPlatformS3.Type.IsNull() || state.OutputHitachiContentPlatformS3.Type.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Type = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Pipeline.IsNull() && !api.OutputHitachiContentPlatformS3.Pipeline.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Pipeline = api.OutputHitachiContentPlatformS3.Pipeline
+		} else if state.OutputHitachiContentPlatformS3.Pipeline.IsNull() || state.OutputHitachiContentPlatformS3.Pipeline.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.SystemFields.IsNull() && !api.OutputHitachiContentPlatformS3.SystemFields.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.SystemFields = api.OutputHitachiContentPlatformS3.SystemFields
+		} else if state.OutputHitachiContentPlatformS3.SystemFields.IsNull() || state.OutputHitachiContentPlatformS3.SystemFields.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHitachiContentPlatformS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputHitachiContentPlatformS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputHitachiContentPlatformS3.Environment.IsNull() && !api.OutputHitachiContentPlatformS3.Environment.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Environment = api.OutputHitachiContentPlatformS3.Environment
+		} else if state.OutputHitachiContentPlatformS3.Environment.IsNull() || state.OutputHitachiContentPlatformS3.Environment.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Environment = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Streamtags.IsNull() && !api.OutputHitachiContentPlatformS3.Streamtags.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Streamtags = api.OutputHitachiContentPlatformS3.Streamtags
+		} else if state.OutputHitachiContentPlatformS3.Streamtags.IsNull() || state.OutputHitachiContentPlatformS3.Streamtags.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputHitachiContentPlatformS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputHitachiContentPlatformS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputHitachiContentPlatformS3.SchemaMonitorSettings.IsNull() && !api.OutputHitachiContentPlatformS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.SchemaMonitorSettings = api.OutputHitachiContentPlatformS3.SchemaMonitorSettings
+		} else if state.OutputHitachiContentPlatformS3.SchemaMonitorSettings.IsNull() || state.OutputHitachiContentPlatformS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.SchemaMonitorSettings = types.ObjectNull(OutputHitachiContentPlatformS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputHitachiContentPlatformS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHitachiContentPlatformS3.SchemaMonitorSettings = types.ObjectNull(OutputHitachiContentPlatformS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputHitachiContentPlatformS3.AwsAuthenticationMethod.IsNull() && !api.OutputHitachiContentPlatformS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AwsAuthenticationMethod = api.OutputHitachiContentPlatformS3.AwsAuthenticationMethod
+		} else if state.OutputHitachiContentPlatformS3.AwsAuthenticationMethod.IsNull() || state.OutputHitachiContentPlatformS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ReuseConnections.IsNull() && !api.OutputHitachiContentPlatformS3.ReuseConnections.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ReuseConnections = api.OutputHitachiContentPlatformS3.ReuseConnections
+		} else if state.OutputHitachiContentPlatformS3.ReuseConnections.IsNull() || state.OutputHitachiContentPlatformS3.ReuseConnections.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.RejectUnauthorized.IsNull() && !api.OutputHitachiContentPlatformS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.RejectUnauthorized = api.OutputHitachiContentPlatformS3.RejectUnauthorized
+		} else if state.OutputHitachiContentPlatformS3.RejectUnauthorized.IsNull() || state.OutputHitachiContentPlatformS3.RejectUnauthorized.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Bucket.IsNull() && !api.OutputHitachiContentPlatformS3.Bucket.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Bucket = api.OutputHitachiContentPlatformS3.Bucket
+		} else if state.OutputHitachiContentPlatformS3.Bucket.IsNull() || state.OutputHitachiContentPlatformS3.Bucket.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Bucket = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Region.IsNull() && !api.OutputHitachiContentPlatformS3.Region.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Region = api.OutputHitachiContentPlatformS3.Region
+		} else if state.OutputHitachiContentPlatformS3.Region.IsNull() || state.OutputHitachiContentPlatformS3.Region.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Region = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.DestPath.IsNull() && !api.OutputHitachiContentPlatformS3.DestPath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DestPath = api.OutputHitachiContentPlatformS3.DestPath
+		} else if state.OutputHitachiContentPlatformS3.DestPath.IsNull() || state.OutputHitachiContentPlatformS3.DestPath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DestPath = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxConcurrentFileParts.IsNull() && !api.OutputHitachiContentPlatformS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxConcurrentFileParts = api.OutputHitachiContentPlatformS3.MaxConcurrentFileParts
+		} else if state.OutputHitachiContentPlatformS3.MaxConcurrentFileParts.IsNull() || state.OutputHitachiContentPlatformS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.VerifyPermissions.IsNull() && !api.OutputHitachiContentPlatformS3.VerifyPermissions.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.VerifyPermissions = api.OutputHitachiContentPlatformS3.VerifyPermissions
+		} else if state.OutputHitachiContentPlatformS3.VerifyPermissions.IsNull() || state.OutputHitachiContentPlatformS3.VerifyPermissions.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure = api.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure
+		} else if state.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.StagePath.IsNull() && !api.OutputHitachiContentPlatformS3.StagePath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.StagePath = api.OutputHitachiContentPlatformS3.StagePath
+		} else if state.OutputHitachiContentPlatformS3.StagePath.IsNull() || state.OutputHitachiContentPlatformS3.StagePath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.StagePath = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.AddIDToStagePath.IsNull() && !api.OutputHitachiContentPlatformS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AddIDToStagePath = api.OutputHitachiContentPlatformS3.AddIDToStagePath
+		} else if state.OutputHitachiContentPlatformS3.AddIDToStagePath.IsNull() || state.OutputHitachiContentPlatformS3.AddIDToStagePath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.RemoveEmptyDirs.IsNull() && !api.OutputHitachiContentPlatformS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.RemoveEmptyDirs = api.OutputHitachiContentPlatformS3.RemoveEmptyDirs
+		} else if state.OutputHitachiContentPlatformS3.RemoveEmptyDirs.IsNull() || state.OutputHitachiContentPlatformS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.PartitionExpr.IsNull() && !api.OutputHitachiContentPlatformS3.PartitionExpr.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.PartitionExpr = api.OutputHitachiContentPlatformS3.PartitionExpr
+		} else if state.OutputHitachiContentPlatformS3.PartitionExpr.IsNull() || state.OutputHitachiContentPlatformS3.PartitionExpr.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Format.IsNull() && !api.OutputHitachiContentPlatformS3.Format.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Format = api.OutputHitachiContentPlatformS3.Format
+		} else if state.OutputHitachiContentPlatformS3.Format.IsNull() || state.OutputHitachiContentPlatformS3.Format.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Format = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.BaseFileName.IsNull() && !api.OutputHitachiContentPlatformS3.BaseFileName.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.BaseFileName = api.OutputHitachiContentPlatformS3.BaseFileName
+		} else if state.OutputHitachiContentPlatformS3.BaseFileName.IsNull() || state.OutputHitachiContentPlatformS3.BaseFileName.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.FileNameSuffix.IsNull() && !api.OutputHitachiContentPlatformS3.FileNameSuffix.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.FileNameSuffix = api.OutputHitachiContentPlatformS3.FileNameSuffix
+		} else if state.OutputHitachiContentPlatformS3.FileNameSuffix.IsNull() || state.OutputHitachiContentPlatformS3.FileNameSuffix.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxFileSizeMB.IsNull() && !api.OutputHitachiContentPlatformS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxFileSizeMB = api.OutputHitachiContentPlatformS3.MaxFileSizeMB
+		} else if state.OutputHitachiContentPlatformS3.MaxFileSizeMB.IsNull() || state.OutputHitachiContentPlatformS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec.IsNull() && !api.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec = api.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec
+		} else if state.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec.IsNull() || state.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec.IsNull() && !api.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec = api.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec
+		} else if state.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec.IsNull() || state.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxOpenFiles.IsNull() && !api.OutputHitachiContentPlatformS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxOpenFiles = api.OutputHitachiContentPlatformS3.MaxOpenFiles
+		} else if state.OutputHitachiContentPlatformS3.MaxOpenFiles.IsNull() || state.OutputHitachiContentPlatformS3.MaxOpenFiles.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.HeaderLine.IsNull() && !api.OutputHitachiContentPlatformS3.HeaderLine.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.HeaderLine = api.OutputHitachiContentPlatformS3.HeaderLine
+		} else if state.OutputHitachiContentPlatformS3.HeaderLine.IsNull() || state.OutputHitachiContentPlatformS3.HeaderLine.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.WriteHighWaterMark.IsNull() && !api.OutputHitachiContentPlatformS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.WriteHighWaterMark = api.OutputHitachiContentPlatformS3.WriteHighWaterMark
+		} else if state.OutputHitachiContentPlatformS3.WriteHighWaterMark.IsNull() || state.OutputHitachiContentPlatformS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.OnBackpressure.IsNull() && !api.OutputHitachiContentPlatformS3.OnBackpressure.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.OnBackpressure = api.OutputHitachiContentPlatformS3.OnBackpressure
+		} else if state.OutputHitachiContentPlatformS3.OnBackpressure.IsNull() || state.OutputHitachiContentPlatformS3.OnBackpressure.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.DeadletterEnabled.IsNull() && !api.OutputHitachiContentPlatformS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DeadletterEnabled = api.OutputHitachiContentPlatformS3.DeadletterEnabled
+		} else if state.OutputHitachiContentPlatformS3.DeadletterEnabled.IsNull() || state.OutputHitachiContentPlatformS3.DeadletterEnabled.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.OnDiskFullBackpressure.IsNull() && !api.OutputHitachiContentPlatformS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.OnDiskFullBackpressure = api.OutputHitachiContentPlatformS3.OnDiskFullBackpressure
+		} else if state.OutputHitachiContentPlatformS3.OnDiskFullBackpressure.IsNull() || state.OutputHitachiContentPlatformS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ForceCloseOnShutdown.IsNull() && !api.OutputHitachiContentPlatformS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ForceCloseOnShutdown = api.OutputHitachiContentPlatformS3.ForceCloseOnShutdown
+		} else if state.OutputHitachiContentPlatformS3.ForceCloseOnShutdown.IsNull() || state.OutputHitachiContentPlatformS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.RetrySettings.IsNull() && !api.OutputHitachiContentPlatformS3.RetrySettings.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.RetrySettings = api.OutputHitachiContentPlatformS3.RetrySettings
+		} else if state.OutputHitachiContentPlatformS3.RetrySettings.IsNull() || state.OutputHitachiContentPlatformS3.RetrySettings.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.RetrySettings = types.ObjectNull(OutputHitachiContentPlatformS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputHitachiContentPlatformS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputHitachiContentPlatformS3.RetrySettings = types.ObjectNull(OutputHitachiContentPlatformS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputHitachiContentPlatformS3.Orphans.IsNull() && !api.OutputHitachiContentPlatformS3.Orphans.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Orphans = api.OutputHitachiContentPlatformS3.Orphans
+		} else if state.OutputHitachiContentPlatformS3.Orphans.IsNull() || state.OutputHitachiContentPlatformS3.Orphans.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Orphans = types.ObjectNull(OutputHitachiContentPlatformS3OrphansAttrTypes())
+		}
+		if len(state.OutputHitachiContentPlatformS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputHitachiContentPlatformS3.Orphans = types.ObjectNull(OutputHitachiContentPlatformS3OrphansAttrTypes())
+		}
+		if !api.OutputHitachiContentPlatformS3.ObjectACL.IsNull() && !api.OutputHitachiContentPlatformS3.ObjectACL.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ObjectACL = api.OutputHitachiContentPlatformS3.ObjectACL
+		} else if state.OutputHitachiContentPlatformS3.ObjectACL.IsNull() || state.OutputHitachiContentPlatformS3.ObjectACL.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Endpoint.IsNull() && !api.OutputHitachiContentPlatformS3.Endpoint.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Endpoint = api.OutputHitachiContentPlatformS3.Endpoint
+		} else if state.OutputHitachiContentPlatformS3.Endpoint.IsNull() || state.OutputHitachiContentPlatformS3.Endpoint.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Description.IsNull() && !api.OutputHitachiContentPlatformS3.Description.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Description = api.OutputHitachiContentPlatformS3.Description
+		} else if state.OutputHitachiContentPlatformS3.Description.IsNull() || state.OutputHitachiContentPlatformS3.Description.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Description = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.AwsSecret.IsNull() && !api.OutputHitachiContentPlatformS3.AwsSecret.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AwsSecret = api.OutputHitachiContentPlatformS3.AwsSecret
+		} else if state.OutputHitachiContentPlatformS3.AwsSecret.IsNull() || state.OutputHitachiContentPlatformS3.AwsSecret.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.Compress.IsNull() && !api.OutputHitachiContentPlatformS3.Compress.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Compress = api.OutputHitachiContentPlatformS3.Compress
+		} else if state.OutputHitachiContentPlatformS3.Compress.IsNull() || state.OutputHitachiContentPlatformS3.Compress.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.Compress = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.CompressionLevel.IsNull() && !api.OutputHitachiContentPlatformS3.CompressionLevel.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.CompressionLevel = api.OutputHitachiContentPlatformS3.CompressionLevel
+		} else if state.OutputHitachiContentPlatformS3.CompressionLevel.IsNull() || state.OutputHitachiContentPlatformS3.CompressionLevel.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.AutomaticSchema.IsNull() && !api.OutputHitachiContentPlatformS3.AutomaticSchema.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AutomaticSchema = api.OutputHitachiContentPlatformS3.AutomaticSchema
+		} else if state.OutputHitachiContentPlatformS3.AutomaticSchema.IsNull() || state.OutputHitachiContentPlatformS3.AutomaticSchema.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ParquetSchema.IsNull() && !api.OutputHitachiContentPlatformS3.ParquetSchema.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetSchema = api.OutputHitachiContentPlatformS3.ParquetSchema
+		} else if state.OutputHitachiContentPlatformS3.ParquetSchema.IsNull() || state.OutputHitachiContentPlatformS3.ParquetSchema.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ParquetVersion.IsNull() && !api.OutputHitachiContentPlatformS3.ParquetVersion.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetVersion = api.OutputHitachiContentPlatformS3.ParquetVersion
+		} else if state.OutputHitachiContentPlatformS3.ParquetVersion.IsNull() || state.OutputHitachiContentPlatformS3.ParquetVersion.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ParquetDataPageVersion.IsNull() && !api.OutputHitachiContentPlatformS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetDataPageVersion = api.OutputHitachiContentPlatformS3.ParquetDataPageVersion
+		} else if state.OutputHitachiContentPlatformS3.ParquetDataPageVersion.IsNull() || state.OutputHitachiContentPlatformS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ParquetRowGroupLength.IsNull() && !api.OutputHitachiContentPlatformS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetRowGroupLength = api.OutputHitachiContentPlatformS3.ParquetRowGroupLength
+		} else if state.OutputHitachiContentPlatformS3.ParquetRowGroupLength.IsNull() || state.OutputHitachiContentPlatformS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.ParquetPageSize.IsNull() && !api.OutputHitachiContentPlatformS3.ParquetPageSize.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetPageSize = api.OutputHitachiContentPlatformS3.ParquetPageSize
+		} else if state.OutputHitachiContentPlatformS3.ParquetPageSize.IsNull() || state.OutputHitachiContentPlatformS3.ParquetPageSize.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.ShouldLogInvalidRows.IsNull() && !api.OutputHitachiContentPlatformS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ShouldLogInvalidRows = api.OutputHitachiContentPlatformS3.ShouldLogInvalidRows
+		} else if state.OutputHitachiContentPlatformS3.ShouldLogInvalidRows.IsNull() || state.OutputHitachiContentPlatformS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.KeyValueMetadata.IsNull() && !api.OutputHitachiContentPlatformS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.KeyValueMetadata = api.OutputHitachiContentPlatformS3.KeyValueMetadata
+		} else if state.OutputHitachiContentPlatformS3.KeyValueMetadata.IsNull() || state.OutputHitachiContentPlatformS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHitachiContentPlatformS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputHitachiContentPlatformS3.KeyValueMetadata.IsNull() || state.OutputHitachiContentPlatformS3.KeyValueMetadata.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputHitachiContentPlatformS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputHitachiContentPlatformS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputHitachiContentPlatformS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputHitachiContentPlatformS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputHitachiContentPlatformS3.EnableStatistics.IsNull() && !api.OutputHitachiContentPlatformS3.EnableStatistics.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EnableStatistics = api.OutputHitachiContentPlatformS3.EnableStatistics
+		} else if state.OutputHitachiContentPlatformS3.EnableStatistics.IsNull() || state.OutputHitachiContentPlatformS3.EnableStatistics.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.EnableWritePageIndex.IsNull() && !api.OutputHitachiContentPlatformS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EnableWritePageIndex = api.OutputHitachiContentPlatformS3.EnableWritePageIndex
+		} else if state.OutputHitachiContentPlatformS3.EnableWritePageIndex.IsNull() || state.OutputHitachiContentPlatformS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.EnablePageChecksum.IsNull() && !api.OutputHitachiContentPlatformS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EnablePageChecksum = api.OutputHitachiContentPlatformS3.EnablePageChecksum
+		} else if state.OutputHitachiContentPlatformS3.EnablePageChecksum.IsNull() || state.OutputHitachiContentPlatformS3.EnablePageChecksum.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.EmptyDirCleanupSec.IsNull() && !api.OutputHitachiContentPlatformS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EmptyDirCleanupSec = api.OutputHitachiContentPlatformS3.EmptyDirCleanupSec
+		} else if state.OutputHitachiContentPlatformS3.EmptyDirCleanupSec.IsNull() || state.OutputHitachiContentPlatformS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.DirectoryBatchSize.IsNull() && !api.OutputHitachiContentPlatformS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DirectoryBatchSize = api.OutputHitachiContentPlatformS3.DirectoryBatchSize
+		} else if state.OutputHitachiContentPlatformS3.DirectoryBatchSize.IsNull() || state.OutputHitachiContentPlatformS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputHitachiContentPlatformS3.DeadletterPath.IsNull() && !api.OutputHitachiContentPlatformS3.DeadletterPath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DeadletterPath = api.OutputHitachiContentPlatformS3.DeadletterPath
+		} else if state.OutputHitachiContentPlatformS3.DeadletterPath.IsNull() || state.OutputHitachiContentPlatformS3.DeadletterPath.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputHitachiContentPlatformS3.MaxRetryNum.IsNull() && !api.OutputHitachiContentPlatformS3.MaxRetryNum.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxRetryNum = api.OutputHitachiContentPlatformS3.MaxRetryNum
+		} else if state.OutputHitachiContentPlatformS3.MaxRetryNum.IsNull() || state.OutputHitachiContentPlatformS3.MaxRetryNum.IsUnknown() {
+			state.OutputHitachiContentPlatformS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputCephS3 != nil {
+		if state.OutputCephS3 == nil {
+			state.OutputCephS3 = &OutputCephS3Model{}
+		}
+		if !api.OutputCephS3.ID.IsNull() && !api.OutputCephS3.ID.IsUnknown() {
+			state.OutputCephS3.ID = api.OutputCephS3.ID
+		} else if state.OutputCephS3.ID.IsNull() || state.OutputCephS3.ID.IsUnknown() {
+			state.OutputCephS3.ID = types.StringNull()
+		}
+		if !api.OutputCephS3.Type.IsNull() && !api.OutputCephS3.Type.IsUnknown() {
+			state.OutputCephS3.Type = api.OutputCephS3.Type
+		} else if state.OutputCephS3.Type.IsNull() || state.OutputCephS3.Type.IsUnknown() {
+			state.OutputCephS3.Type = types.StringNull()
+		}
+		if !api.OutputCephS3.Pipeline.IsNull() && !api.OutputCephS3.Pipeline.IsUnknown() {
+			state.OutputCephS3.Pipeline = api.OutputCephS3.Pipeline
+		} else if state.OutputCephS3.Pipeline.IsNull() || state.OutputCephS3.Pipeline.IsUnknown() {
+			state.OutputCephS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputCephS3.SystemFields.IsNull() && !api.OutputCephS3.SystemFields.IsUnknown() {
+			state.OutputCephS3.SystemFields = api.OutputCephS3.SystemFields
+		} else if state.OutputCephS3.SystemFields.IsNull() || state.OutputCephS3.SystemFields.IsUnknown() {
+			state.OutputCephS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputCephS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputCephS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputCephS3.Environment.IsNull() && !api.OutputCephS3.Environment.IsUnknown() {
+			state.OutputCephS3.Environment = api.OutputCephS3.Environment
+		} else if state.OutputCephS3.Environment.IsNull() || state.OutputCephS3.Environment.IsUnknown() {
+			state.OutputCephS3.Environment = types.StringNull()
+		}
+		if !api.OutputCephS3.Streamtags.IsNull() && !api.OutputCephS3.Streamtags.IsUnknown() {
+			state.OutputCephS3.Streamtags = api.OutputCephS3.Streamtags
+		} else if state.OutputCephS3.Streamtags.IsNull() || state.OutputCephS3.Streamtags.IsUnknown() {
+			state.OutputCephS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputCephS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputCephS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputCephS3.SchemaMonitorSettings.IsNull() && !api.OutputCephS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputCephS3.SchemaMonitorSettings = api.OutputCephS3.SchemaMonitorSettings
+		} else if state.OutputCephS3.SchemaMonitorSettings.IsNull() || state.OutputCephS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputCephS3.SchemaMonitorSettings = types.ObjectNull(OutputCephS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputCephS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputCephS3.SchemaMonitorSettings = types.ObjectNull(OutputCephS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputCephS3.AwsAuthenticationMethod.IsNull() && !api.OutputCephS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputCephS3.AwsAuthenticationMethod = api.OutputCephS3.AwsAuthenticationMethod
+		} else if state.OutputCephS3.AwsAuthenticationMethod.IsNull() || state.OutputCephS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputCephS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputCephS3.ReuseConnections.IsNull() && !api.OutputCephS3.ReuseConnections.IsUnknown() {
+			state.OutputCephS3.ReuseConnections = api.OutputCephS3.ReuseConnections
+		} else if state.OutputCephS3.ReuseConnections.IsNull() || state.OutputCephS3.ReuseConnections.IsUnknown() {
+			state.OutputCephS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputCephS3.RejectUnauthorized.IsNull() && !api.OutputCephS3.RejectUnauthorized.IsUnknown() {
+			state.OutputCephS3.RejectUnauthorized = api.OutputCephS3.RejectUnauthorized
+		} else if state.OutputCephS3.RejectUnauthorized.IsNull() || state.OutputCephS3.RejectUnauthorized.IsUnknown() {
+			state.OutputCephS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputCephS3.Bucket.IsNull() && !api.OutputCephS3.Bucket.IsUnknown() {
+			state.OutputCephS3.Bucket = api.OutputCephS3.Bucket
+		} else if state.OutputCephS3.Bucket.IsNull() || state.OutputCephS3.Bucket.IsUnknown() {
+			state.OutputCephS3.Bucket = types.StringNull()
+		}
+		if !api.OutputCephS3.Region.IsNull() && !api.OutputCephS3.Region.IsUnknown() {
+			state.OutputCephS3.Region = api.OutputCephS3.Region
+		} else if state.OutputCephS3.Region.IsNull() || state.OutputCephS3.Region.IsUnknown() {
+			state.OutputCephS3.Region = types.StringNull()
+		}
+		if !api.OutputCephS3.DestPath.IsNull() && !api.OutputCephS3.DestPath.IsUnknown() {
+			state.OutputCephS3.DestPath = api.OutputCephS3.DestPath
+		} else if state.OutputCephS3.DestPath.IsNull() || state.OutputCephS3.DestPath.IsUnknown() {
+			state.OutputCephS3.DestPath = types.StringNull()
+		}
+		if !api.OutputCephS3.MaxConcurrentFileParts.IsNull() && !api.OutputCephS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputCephS3.MaxConcurrentFileParts = api.OutputCephS3.MaxConcurrentFileParts
+		} else if state.OutputCephS3.MaxConcurrentFileParts.IsNull() || state.OutputCephS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputCephS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputCephS3.VerifyPermissions.IsNull() && !api.OutputCephS3.VerifyPermissions.IsUnknown() {
+			state.OutputCephS3.VerifyPermissions = api.OutputCephS3.VerifyPermissions
+		} else if state.OutputCephS3.VerifyPermissions.IsNull() || state.OutputCephS3.VerifyPermissions.IsUnknown() {
+			state.OutputCephS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputCephS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputCephS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputCephS3.MaxClosingFilesToBackpressure = api.OutputCephS3.MaxClosingFilesToBackpressure
+		} else if state.OutputCephS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputCephS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputCephS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputCephS3.StagePath.IsNull() && !api.OutputCephS3.StagePath.IsUnknown() {
+			state.OutputCephS3.StagePath = api.OutputCephS3.StagePath
+		} else if state.OutputCephS3.StagePath.IsNull() || state.OutputCephS3.StagePath.IsUnknown() {
+			state.OutputCephS3.StagePath = types.StringNull()
+		}
+		if !api.OutputCephS3.AddIDToStagePath.IsNull() && !api.OutputCephS3.AddIDToStagePath.IsUnknown() {
+			state.OutputCephS3.AddIDToStagePath = api.OutputCephS3.AddIDToStagePath
+		} else if state.OutputCephS3.AddIDToStagePath.IsNull() || state.OutputCephS3.AddIDToStagePath.IsUnknown() {
+			state.OutputCephS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputCephS3.RemoveEmptyDirs.IsNull() && !api.OutputCephS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputCephS3.RemoveEmptyDirs = api.OutputCephS3.RemoveEmptyDirs
+		} else if state.OutputCephS3.RemoveEmptyDirs.IsNull() || state.OutputCephS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputCephS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputCephS3.PartitionExpr.IsNull() && !api.OutputCephS3.PartitionExpr.IsUnknown() {
+			state.OutputCephS3.PartitionExpr = api.OutputCephS3.PartitionExpr
+		} else if state.OutputCephS3.PartitionExpr.IsNull() || state.OutputCephS3.PartitionExpr.IsUnknown() {
+			state.OutputCephS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputCephS3.Format.IsNull() && !api.OutputCephS3.Format.IsUnknown() {
+			state.OutputCephS3.Format = api.OutputCephS3.Format
+		} else if state.OutputCephS3.Format.IsNull() || state.OutputCephS3.Format.IsUnknown() {
+			state.OutputCephS3.Format = types.StringNull()
+		}
+		if !api.OutputCephS3.BaseFileName.IsNull() && !api.OutputCephS3.BaseFileName.IsUnknown() {
+			state.OutputCephS3.BaseFileName = api.OutputCephS3.BaseFileName
+		} else if state.OutputCephS3.BaseFileName.IsNull() || state.OutputCephS3.BaseFileName.IsUnknown() {
+			state.OutputCephS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputCephS3.FileNameSuffix.IsNull() && !api.OutputCephS3.FileNameSuffix.IsUnknown() {
+			state.OutputCephS3.FileNameSuffix = api.OutputCephS3.FileNameSuffix
+		} else if state.OutputCephS3.FileNameSuffix.IsNull() || state.OutputCephS3.FileNameSuffix.IsUnknown() {
+			state.OutputCephS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputCephS3.MaxFileSizeMB.IsNull() && !api.OutputCephS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputCephS3.MaxFileSizeMB = api.OutputCephS3.MaxFileSizeMB
+		} else if state.OutputCephS3.MaxFileSizeMB.IsNull() || state.OutputCephS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputCephS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputCephS3.MaxFileOpenTimeSec.IsNull() && !api.OutputCephS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputCephS3.MaxFileOpenTimeSec = api.OutputCephS3.MaxFileOpenTimeSec
+		} else if state.OutputCephS3.MaxFileOpenTimeSec.IsNull() || state.OutputCephS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputCephS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputCephS3.MaxFileIDleTimeSec.IsNull() && !api.OutputCephS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputCephS3.MaxFileIDleTimeSec = api.OutputCephS3.MaxFileIDleTimeSec
+		} else if state.OutputCephS3.MaxFileIDleTimeSec.IsNull() || state.OutputCephS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputCephS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputCephS3.MaxOpenFiles.IsNull() && !api.OutputCephS3.MaxOpenFiles.IsUnknown() {
+			state.OutputCephS3.MaxOpenFiles = api.OutputCephS3.MaxOpenFiles
+		} else if state.OutputCephS3.MaxOpenFiles.IsNull() || state.OutputCephS3.MaxOpenFiles.IsUnknown() {
+			state.OutputCephS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputCephS3.HeaderLine.IsNull() && !api.OutputCephS3.HeaderLine.IsUnknown() {
+			state.OutputCephS3.HeaderLine = api.OutputCephS3.HeaderLine
+		} else if state.OutputCephS3.HeaderLine.IsNull() || state.OutputCephS3.HeaderLine.IsUnknown() {
+			state.OutputCephS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputCephS3.WriteHighWaterMark.IsNull() && !api.OutputCephS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputCephS3.WriteHighWaterMark = api.OutputCephS3.WriteHighWaterMark
+		} else if state.OutputCephS3.WriteHighWaterMark.IsNull() || state.OutputCephS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputCephS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputCephS3.OnBackpressure.IsNull() && !api.OutputCephS3.OnBackpressure.IsUnknown() {
+			state.OutputCephS3.OnBackpressure = api.OutputCephS3.OnBackpressure
+		} else if state.OutputCephS3.OnBackpressure.IsNull() || state.OutputCephS3.OnBackpressure.IsUnknown() {
+			state.OutputCephS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputCephS3.DeadletterEnabled.IsNull() && !api.OutputCephS3.DeadletterEnabled.IsUnknown() {
+			state.OutputCephS3.DeadletterEnabled = api.OutputCephS3.DeadletterEnabled
+		} else if state.OutputCephS3.DeadletterEnabled.IsNull() || state.OutputCephS3.DeadletterEnabled.IsUnknown() {
+			state.OutputCephS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputCephS3.OnDiskFullBackpressure.IsNull() && !api.OutputCephS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputCephS3.OnDiskFullBackpressure = api.OutputCephS3.OnDiskFullBackpressure
+		} else if state.OutputCephS3.OnDiskFullBackpressure.IsNull() || state.OutputCephS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputCephS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputCephS3.ForceCloseOnShutdown.IsNull() && !api.OutputCephS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputCephS3.ForceCloseOnShutdown = api.OutputCephS3.ForceCloseOnShutdown
+		} else if state.OutputCephS3.ForceCloseOnShutdown.IsNull() || state.OutputCephS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputCephS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputCephS3.RetrySettings.IsNull() && !api.OutputCephS3.RetrySettings.IsUnknown() {
+			state.OutputCephS3.RetrySettings = api.OutputCephS3.RetrySettings
+		} else if state.OutputCephS3.RetrySettings.IsNull() || state.OutputCephS3.RetrySettings.IsUnknown() {
+			state.OutputCephS3.RetrySettings = types.ObjectNull(OutputCephS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputCephS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputCephS3.RetrySettings = types.ObjectNull(OutputCephS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputCephS3.Orphans.IsNull() && !api.OutputCephS3.Orphans.IsUnknown() {
+			state.OutputCephS3.Orphans = api.OutputCephS3.Orphans
+		} else if state.OutputCephS3.Orphans.IsNull() || state.OutputCephS3.Orphans.IsUnknown() {
+			state.OutputCephS3.Orphans = types.ObjectNull(OutputCephS3OrphansAttrTypes())
+		}
+		if len(state.OutputCephS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputCephS3.Orphans = types.ObjectNull(OutputCephS3OrphansAttrTypes())
+		}
+		if !api.OutputCephS3.Endpoint.IsNull() && !api.OutputCephS3.Endpoint.IsUnknown() {
+			state.OutputCephS3.Endpoint = api.OutputCephS3.Endpoint
+		} else if state.OutputCephS3.Endpoint.IsNull() || state.OutputCephS3.Endpoint.IsUnknown() {
+			state.OutputCephS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputCephS3.ObjectACL.IsNull() && !api.OutputCephS3.ObjectACL.IsUnknown() {
+			state.OutputCephS3.ObjectACL = api.OutputCephS3.ObjectACL
+		} else if state.OutputCephS3.ObjectACL.IsNull() || state.OutputCephS3.ObjectACL.IsUnknown() {
+			state.OutputCephS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputCephS3.Description.IsNull() && !api.OutputCephS3.Description.IsUnknown() {
+			state.OutputCephS3.Description = api.OutputCephS3.Description
+		} else if state.OutputCephS3.Description.IsNull() || state.OutputCephS3.Description.IsUnknown() {
+			state.OutputCephS3.Description = types.StringNull()
+		}
+		if !api.OutputCephS3.AwsSecret.IsNull() && !api.OutputCephS3.AwsSecret.IsUnknown() {
+			state.OutputCephS3.AwsSecret = api.OutputCephS3.AwsSecret
+		} else if state.OutputCephS3.AwsSecret.IsNull() || state.OutputCephS3.AwsSecret.IsUnknown() {
+			state.OutputCephS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputCephS3.Compress.IsNull() && !api.OutputCephS3.Compress.IsUnknown() {
+			state.OutputCephS3.Compress = api.OutputCephS3.Compress
+		} else if state.OutputCephS3.Compress.IsNull() || state.OutputCephS3.Compress.IsUnknown() {
+			state.OutputCephS3.Compress = types.StringNull()
+		}
+		if !api.OutputCephS3.CompressionLevel.IsNull() && !api.OutputCephS3.CompressionLevel.IsUnknown() {
+			state.OutputCephS3.CompressionLevel = api.OutputCephS3.CompressionLevel
+		} else if state.OutputCephS3.CompressionLevel.IsNull() || state.OutputCephS3.CompressionLevel.IsUnknown() {
+			state.OutputCephS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputCephS3.AutomaticSchema.IsNull() && !api.OutputCephS3.AutomaticSchema.IsUnknown() {
+			state.OutputCephS3.AutomaticSchema = api.OutputCephS3.AutomaticSchema
+		} else if state.OutputCephS3.AutomaticSchema.IsNull() || state.OutputCephS3.AutomaticSchema.IsUnknown() {
+			state.OutputCephS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputCephS3.ParquetSchema.IsNull() && !api.OutputCephS3.ParquetSchema.IsUnknown() {
+			state.OutputCephS3.ParquetSchema = api.OutputCephS3.ParquetSchema
+		} else if state.OutputCephS3.ParquetSchema.IsNull() || state.OutputCephS3.ParquetSchema.IsUnknown() {
+			state.OutputCephS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputCephS3.ParquetVersion.IsNull() && !api.OutputCephS3.ParquetVersion.IsUnknown() {
+			state.OutputCephS3.ParquetVersion = api.OutputCephS3.ParquetVersion
+		} else if state.OutputCephS3.ParquetVersion.IsNull() || state.OutputCephS3.ParquetVersion.IsUnknown() {
+			state.OutputCephS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputCephS3.ParquetDataPageVersion.IsNull() && !api.OutputCephS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputCephS3.ParquetDataPageVersion = api.OutputCephS3.ParquetDataPageVersion
+		} else if state.OutputCephS3.ParquetDataPageVersion.IsNull() || state.OutputCephS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputCephS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputCephS3.ParquetRowGroupLength.IsNull() && !api.OutputCephS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputCephS3.ParquetRowGroupLength = api.OutputCephS3.ParquetRowGroupLength
+		} else if state.OutputCephS3.ParquetRowGroupLength.IsNull() || state.OutputCephS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputCephS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputCephS3.ParquetPageSize.IsNull() && !api.OutputCephS3.ParquetPageSize.IsUnknown() {
+			state.OutputCephS3.ParquetPageSize = api.OutputCephS3.ParquetPageSize
+		} else if state.OutputCephS3.ParquetPageSize.IsNull() || state.OutputCephS3.ParquetPageSize.IsUnknown() {
+			state.OutputCephS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputCephS3.ShouldLogInvalidRows.IsNull() && !api.OutputCephS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputCephS3.ShouldLogInvalidRows = api.OutputCephS3.ShouldLogInvalidRows
+		} else if state.OutputCephS3.ShouldLogInvalidRows.IsNull() || state.OutputCephS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputCephS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputCephS3.KeyValueMetadata.IsNull() && !api.OutputCephS3.KeyValueMetadata.IsUnknown() {
+			state.OutputCephS3.KeyValueMetadata = api.OutputCephS3.KeyValueMetadata
+		} else if state.OutputCephS3.KeyValueMetadata.IsNull() || state.OutputCephS3.KeyValueMetadata.IsUnknown() {
+			state.OutputCephS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputCephS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputCephS3.KeyValueMetadata.IsNull() || state.OutputCephS3.KeyValueMetadata.IsUnknown() {
+			state.OutputCephS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputCephS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputCephS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputCephS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputCephS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputCephS3.EnableStatistics.IsNull() && !api.OutputCephS3.EnableStatistics.IsUnknown() {
+			state.OutputCephS3.EnableStatistics = api.OutputCephS3.EnableStatistics
+		} else if state.OutputCephS3.EnableStatistics.IsNull() || state.OutputCephS3.EnableStatistics.IsUnknown() {
+			state.OutputCephS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputCephS3.EnableWritePageIndex.IsNull() && !api.OutputCephS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputCephS3.EnableWritePageIndex = api.OutputCephS3.EnableWritePageIndex
+		} else if state.OutputCephS3.EnableWritePageIndex.IsNull() || state.OutputCephS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputCephS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputCephS3.EnablePageChecksum.IsNull() && !api.OutputCephS3.EnablePageChecksum.IsUnknown() {
+			state.OutputCephS3.EnablePageChecksum = api.OutputCephS3.EnablePageChecksum
+		} else if state.OutputCephS3.EnablePageChecksum.IsNull() || state.OutputCephS3.EnablePageChecksum.IsUnknown() {
+			state.OutputCephS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputCephS3.EmptyDirCleanupSec.IsNull() && !api.OutputCephS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputCephS3.EmptyDirCleanupSec = api.OutputCephS3.EmptyDirCleanupSec
+		} else if state.OutputCephS3.EmptyDirCleanupSec.IsNull() || state.OutputCephS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputCephS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputCephS3.DirectoryBatchSize.IsNull() && !api.OutputCephS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputCephS3.DirectoryBatchSize = api.OutputCephS3.DirectoryBatchSize
+		} else if state.OutputCephS3.DirectoryBatchSize.IsNull() || state.OutputCephS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputCephS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputCephS3.DeadletterPath.IsNull() && !api.OutputCephS3.DeadletterPath.IsUnknown() {
+			state.OutputCephS3.DeadletterPath = api.OutputCephS3.DeadletterPath
+		} else if state.OutputCephS3.DeadletterPath.IsNull() || state.OutputCephS3.DeadletterPath.IsUnknown() {
+			state.OutputCephS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputCephS3.MaxRetryNum.IsNull() && !api.OutputCephS3.MaxRetryNum.IsUnknown() {
+			state.OutputCephS3.MaxRetryNum = api.OutputCephS3.MaxRetryNum
+		} else if state.OutputCephS3.MaxRetryNum.IsNull() || state.OutputCephS3.MaxRetryNum.IsUnknown() {
+			state.OutputCephS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputNetappOntapS3 != nil {
+		if state.OutputNetappOntapS3 == nil {
+			state.OutputNetappOntapS3 = &OutputNetappOntapS3Model{}
+		}
+		if !api.OutputNetappOntapS3.ID.IsNull() && !api.OutputNetappOntapS3.ID.IsUnknown() {
+			state.OutputNetappOntapS3.ID = api.OutputNetappOntapS3.ID
+		} else if state.OutputNetappOntapS3.ID.IsNull() || state.OutputNetappOntapS3.ID.IsUnknown() {
+			state.OutputNetappOntapS3.ID = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Type.IsNull() && !api.OutputNetappOntapS3.Type.IsUnknown() {
+			state.OutputNetappOntapS3.Type = api.OutputNetappOntapS3.Type
+		} else if state.OutputNetappOntapS3.Type.IsNull() || state.OutputNetappOntapS3.Type.IsUnknown() {
+			state.OutputNetappOntapS3.Type = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Pipeline.IsNull() && !api.OutputNetappOntapS3.Pipeline.IsUnknown() {
+			state.OutputNetappOntapS3.Pipeline = api.OutputNetappOntapS3.Pipeline
+		} else if state.OutputNetappOntapS3.Pipeline.IsNull() || state.OutputNetappOntapS3.Pipeline.IsUnknown() {
+			state.OutputNetappOntapS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.SystemFields.IsNull() && !api.OutputNetappOntapS3.SystemFields.IsUnknown() {
+			state.OutputNetappOntapS3.SystemFields = api.OutputNetappOntapS3.SystemFields
+		} else if state.OutputNetappOntapS3.SystemFields.IsNull() || state.OutputNetappOntapS3.SystemFields.IsUnknown() {
+			state.OutputNetappOntapS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputNetappOntapS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputNetappOntapS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputNetappOntapS3.Environment.IsNull() && !api.OutputNetappOntapS3.Environment.IsUnknown() {
+			state.OutputNetappOntapS3.Environment = api.OutputNetappOntapS3.Environment
+		} else if state.OutputNetappOntapS3.Environment.IsNull() || state.OutputNetappOntapS3.Environment.IsUnknown() {
+			state.OutputNetappOntapS3.Environment = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Streamtags.IsNull() && !api.OutputNetappOntapS3.Streamtags.IsUnknown() {
+			state.OutputNetappOntapS3.Streamtags = api.OutputNetappOntapS3.Streamtags
+		} else if state.OutputNetappOntapS3.Streamtags.IsNull() || state.OutputNetappOntapS3.Streamtags.IsUnknown() {
+			state.OutputNetappOntapS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputNetappOntapS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputNetappOntapS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputNetappOntapS3.SchemaMonitorSettings.IsNull() && !api.OutputNetappOntapS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputNetappOntapS3.SchemaMonitorSettings = api.OutputNetappOntapS3.SchemaMonitorSettings
+		} else if state.OutputNetappOntapS3.SchemaMonitorSettings.IsNull() || state.OutputNetappOntapS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputNetappOntapS3.SchemaMonitorSettings = types.ObjectNull(OutputNetappOntapS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputNetappOntapS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputNetappOntapS3.SchemaMonitorSettings = types.ObjectNull(OutputNetappOntapS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputNetappOntapS3.AwsAuthenticationMethod.IsNull() && !api.OutputNetappOntapS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputNetappOntapS3.AwsAuthenticationMethod = api.OutputNetappOntapS3.AwsAuthenticationMethod
+		} else if state.OutputNetappOntapS3.AwsAuthenticationMethod.IsNull() || state.OutputNetappOntapS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputNetappOntapS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.ReuseConnections.IsNull() && !api.OutputNetappOntapS3.ReuseConnections.IsUnknown() {
+			state.OutputNetappOntapS3.ReuseConnections = api.OutputNetappOntapS3.ReuseConnections
+		} else if state.OutputNetappOntapS3.ReuseConnections.IsNull() || state.OutputNetappOntapS3.ReuseConnections.IsUnknown() {
+			state.OutputNetappOntapS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.RejectUnauthorized.IsNull() && !api.OutputNetappOntapS3.RejectUnauthorized.IsUnknown() {
+			state.OutputNetappOntapS3.RejectUnauthorized = api.OutputNetappOntapS3.RejectUnauthorized
+		} else if state.OutputNetappOntapS3.RejectUnauthorized.IsNull() || state.OutputNetappOntapS3.RejectUnauthorized.IsUnknown() {
+			state.OutputNetappOntapS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.Bucket.IsNull() && !api.OutputNetappOntapS3.Bucket.IsUnknown() {
+			state.OutputNetappOntapS3.Bucket = api.OutputNetappOntapS3.Bucket
+		} else if state.OutputNetappOntapS3.Bucket.IsNull() || state.OutputNetappOntapS3.Bucket.IsUnknown() {
+			state.OutputNetappOntapS3.Bucket = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Region.IsNull() && !api.OutputNetappOntapS3.Region.IsUnknown() {
+			state.OutputNetappOntapS3.Region = api.OutputNetappOntapS3.Region
+		} else if state.OutputNetappOntapS3.Region.IsNull() || state.OutputNetappOntapS3.Region.IsUnknown() {
+			state.OutputNetappOntapS3.Region = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.DestPath.IsNull() && !api.OutputNetappOntapS3.DestPath.IsUnknown() {
+			state.OutputNetappOntapS3.DestPath = api.OutputNetappOntapS3.DestPath
+		} else if state.OutputNetappOntapS3.DestPath.IsNull() || state.OutputNetappOntapS3.DestPath.IsUnknown() {
+			state.OutputNetappOntapS3.DestPath = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.MaxConcurrentFileParts.IsNull() && !api.OutputNetappOntapS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputNetappOntapS3.MaxConcurrentFileParts = api.OutputNetappOntapS3.MaxConcurrentFileParts
+		} else if state.OutputNetappOntapS3.MaxConcurrentFileParts.IsNull() || state.OutputNetappOntapS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputNetappOntapS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.VerifyPermissions.IsNull() && !api.OutputNetappOntapS3.VerifyPermissions.IsUnknown() {
+			state.OutputNetappOntapS3.VerifyPermissions = api.OutputNetappOntapS3.VerifyPermissions
+		} else if state.OutputNetappOntapS3.VerifyPermissions.IsNull() || state.OutputNetappOntapS3.VerifyPermissions.IsUnknown() {
+			state.OutputNetappOntapS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputNetappOntapS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputNetappOntapS3.MaxClosingFilesToBackpressure = api.OutputNetappOntapS3.MaxClosingFilesToBackpressure
+		} else if state.OutputNetappOntapS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputNetappOntapS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputNetappOntapS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.StagePath.IsNull() && !api.OutputNetappOntapS3.StagePath.IsUnknown() {
+			state.OutputNetappOntapS3.StagePath = api.OutputNetappOntapS3.StagePath
+		} else if state.OutputNetappOntapS3.StagePath.IsNull() || state.OutputNetappOntapS3.StagePath.IsUnknown() {
+			state.OutputNetappOntapS3.StagePath = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.AddIDToStagePath.IsNull() && !api.OutputNetappOntapS3.AddIDToStagePath.IsUnknown() {
+			state.OutputNetappOntapS3.AddIDToStagePath = api.OutputNetappOntapS3.AddIDToStagePath
+		} else if state.OutputNetappOntapS3.AddIDToStagePath.IsNull() || state.OutputNetappOntapS3.AddIDToStagePath.IsUnknown() {
+			state.OutputNetappOntapS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.RemoveEmptyDirs.IsNull() && !api.OutputNetappOntapS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputNetappOntapS3.RemoveEmptyDirs = api.OutputNetappOntapS3.RemoveEmptyDirs
+		} else if state.OutputNetappOntapS3.RemoveEmptyDirs.IsNull() || state.OutputNetappOntapS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputNetappOntapS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.PartitionExpr.IsNull() && !api.OutputNetappOntapS3.PartitionExpr.IsUnknown() {
+			state.OutputNetappOntapS3.PartitionExpr = api.OutputNetappOntapS3.PartitionExpr
+		} else if state.OutputNetappOntapS3.PartitionExpr.IsNull() || state.OutputNetappOntapS3.PartitionExpr.IsUnknown() {
+			state.OutputNetappOntapS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Format.IsNull() && !api.OutputNetappOntapS3.Format.IsUnknown() {
+			state.OutputNetappOntapS3.Format = api.OutputNetappOntapS3.Format
+		} else if state.OutputNetappOntapS3.Format.IsNull() || state.OutputNetappOntapS3.Format.IsUnknown() {
+			state.OutputNetappOntapS3.Format = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.BaseFileName.IsNull() && !api.OutputNetappOntapS3.BaseFileName.IsUnknown() {
+			state.OutputNetappOntapS3.BaseFileName = api.OutputNetappOntapS3.BaseFileName
+		} else if state.OutputNetappOntapS3.BaseFileName.IsNull() || state.OutputNetappOntapS3.BaseFileName.IsUnknown() {
+			state.OutputNetappOntapS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.FileNameSuffix.IsNull() && !api.OutputNetappOntapS3.FileNameSuffix.IsUnknown() {
+			state.OutputNetappOntapS3.FileNameSuffix = api.OutputNetappOntapS3.FileNameSuffix
+		} else if state.OutputNetappOntapS3.FileNameSuffix.IsNull() || state.OutputNetappOntapS3.FileNameSuffix.IsUnknown() {
+			state.OutputNetappOntapS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.MaxFileSizeMB.IsNull() && !api.OutputNetappOntapS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputNetappOntapS3.MaxFileSizeMB = api.OutputNetappOntapS3.MaxFileSizeMB
+		} else if state.OutputNetappOntapS3.MaxFileSizeMB.IsNull() || state.OutputNetappOntapS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputNetappOntapS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.MaxFileOpenTimeSec.IsNull() && !api.OutputNetappOntapS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputNetappOntapS3.MaxFileOpenTimeSec = api.OutputNetappOntapS3.MaxFileOpenTimeSec
+		} else if state.OutputNetappOntapS3.MaxFileOpenTimeSec.IsNull() || state.OutputNetappOntapS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputNetappOntapS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.MaxFileIDleTimeSec.IsNull() && !api.OutputNetappOntapS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputNetappOntapS3.MaxFileIDleTimeSec = api.OutputNetappOntapS3.MaxFileIDleTimeSec
+		} else if state.OutputNetappOntapS3.MaxFileIDleTimeSec.IsNull() || state.OutputNetappOntapS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputNetappOntapS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.MaxOpenFiles.IsNull() && !api.OutputNetappOntapS3.MaxOpenFiles.IsUnknown() {
+			state.OutputNetappOntapS3.MaxOpenFiles = api.OutputNetappOntapS3.MaxOpenFiles
+		} else if state.OutputNetappOntapS3.MaxOpenFiles.IsNull() || state.OutputNetappOntapS3.MaxOpenFiles.IsUnknown() {
+			state.OutputNetappOntapS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.HeaderLine.IsNull() && !api.OutputNetappOntapS3.HeaderLine.IsUnknown() {
+			state.OutputNetappOntapS3.HeaderLine = api.OutputNetappOntapS3.HeaderLine
+		} else if state.OutputNetappOntapS3.HeaderLine.IsNull() || state.OutputNetappOntapS3.HeaderLine.IsUnknown() {
+			state.OutputNetappOntapS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.WriteHighWaterMark.IsNull() && !api.OutputNetappOntapS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputNetappOntapS3.WriteHighWaterMark = api.OutputNetappOntapS3.WriteHighWaterMark
+		} else if state.OutputNetappOntapS3.WriteHighWaterMark.IsNull() || state.OutputNetappOntapS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputNetappOntapS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.OnBackpressure.IsNull() && !api.OutputNetappOntapS3.OnBackpressure.IsUnknown() {
+			state.OutputNetappOntapS3.OnBackpressure = api.OutputNetappOntapS3.OnBackpressure
+		} else if state.OutputNetappOntapS3.OnBackpressure.IsNull() || state.OutputNetappOntapS3.OnBackpressure.IsUnknown() {
+			state.OutputNetappOntapS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.DeadletterEnabled.IsNull() && !api.OutputNetappOntapS3.DeadletterEnabled.IsUnknown() {
+			state.OutputNetappOntapS3.DeadletterEnabled = api.OutputNetappOntapS3.DeadletterEnabled
+		} else if state.OutputNetappOntapS3.DeadletterEnabled.IsNull() || state.OutputNetappOntapS3.DeadletterEnabled.IsUnknown() {
+			state.OutputNetappOntapS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.OnDiskFullBackpressure.IsNull() && !api.OutputNetappOntapS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputNetappOntapS3.OnDiskFullBackpressure = api.OutputNetappOntapS3.OnDiskFullBackpressure
+		} else if state.OutputNetappOntapS3.OnDiskFullBackpressure.IsNull() || state.OutputNetappOntapS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputNetappOntapS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.ForceCloseOnShutdown.IsNull() && !api.OutputNetappOntapS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputNetappOntapS3.ForceCloseOnShutdown = api.OutputNetappOntapS3.ForceCloseOnShutdown
+		} else if state.OutputNetappOntapS3.ForceCloseOnShutdown.IsNull() || state.OutputNetappOntapS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputNetappOntapS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.RetrySettings.IsNull() && !api.OutputNetappOntapS3.RetrySettings.IsUnknown() {
+			state.OutputNetappOntapS3.RetrySettings = api.OutputNetappOntapS3.RetrySettings
+		} else if state.OutputNetappOntapS3.RetrySettings.IsNull() || state.OutputNetappOntapS3.RetrySettings.IsUnknown() {
+			state.OutputNetappOntapS3.RetrySettings = types.ObjectNull(OutputNetappOntapS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputNetappOntapS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputNetappOntapS3.RetrySettings = types.ObjectNull(OutputNetappOntapS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputNetappOntapS3.Orphans.IsNull() && !api.OutputNetappOntapS3.Orphans.IsUnknown() {
+			state.OutputNetappOntapS3.Orphans = api.OutputNetappOntapS3.Orphans
+		} else if state.OutputNetappOntapS3.Orphans.IsNull() || state.OutputNetappOntapS3.Orphans.IsUnknown() {
+			state.OutputNetappOntapS3.Orphans = types.ObjectNull(OutputNetappOntapS3OrphansAttrTypes())
+		}
+		if len(state.OutputNetappOntapS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputNetappOntapS3.Orphans = types.ObjectNull(OutputNetappOntapS3OrphansAttrTypes())
+		}
+		if !api.OutputNetappOntapS3.Endpoint.IsNull() && !api.OutputNetappOntapS3.Endpoint.IsUnknown() {
+			state.OutputNetappOntapS3.Endpoint = api.OutputNetappOntapS3.Endpoint
+		} else if state.OutputNetappOntapS3.Endpoint.IsNull() || state.OutputNetappOntapS3.Endpoint.IsUnknown() {
+			state.OutputNetappOntapS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Description.IsNull() && !api.OutputNetappOntapS3.Description.IsUnknown() {
+			state.OutputNetappOntapS3.Description = api.OutputNetappOntapS3.Description
+		} else if state.OutputNetappOntapS3.Description.IsNull() || state.OutputNetappOntapS3.Description.IsUnknown() {
+			state.OutputNetappOntapS3.Description = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.AwsSecret.IsNull() && !api.OutputNetappOntapS3.AwsSecret.IsUnknown() {
+			state.OutputNetappOntapS3.AwsSecret = api.OutputNetappOntapS3.AwsSecret
+		} else if state.OutputNetappOntapS3.AwsSecret.IsNull() || state.OutputNetappOntapS3.AwsSecret.IsUnknown() {
+			state.OutputNetappOntapS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.Compress.IsNull() && !api.OutputNetappOntapS3.Compress.IsUnknown() {
+			state.OutputNetappOntapS3.Compress = api.OutputNetappOntapS3.Compress
+		} else if state.OutputNetappOntapS3.Compress.IsNull() || state.OutputNetappOntapS3.Compress.IsUnknown() {
+			state.OutputNetappOntapS3.Compress = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.CompressionLevel.IsNull() && !api.OutputNetappOntapS3.CompressionLevel.IsUnknown() {
+			state.OutputNetappOntapS3.CompressionLevel = api.OutputNetappOntapS3.CompressionLevel
+		} else if state.OutputNetappOntapS3.CompressionLevel.IsNull() || state.OutputNetappOntapS3.CompressionLevel.IsUnknown() {
+			state.OutputNetappOntapS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.AutomaticSchema.IsNull() && !api.OutputNetappOntapS3.AutomaticSchema.IsUnknown() {
+			state.OutputNetappOntapS3.AutomaticSchema = api.OutputNetappOntapS3.AutomaticSchema
+		} else if state.OutputNetappOntapS3.AutomaticSchema.IsNull() || state.OutputNetappOntapS3.AutomaticSchema.IsUnknown() {
+			state.OutputNetappOntapS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.ParquetSchema.IsNull() && !api.OutputNetappOntapS3.ParquetSchema.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetSchema = api.OutputNetappOntapS3.ParquetSchema
+		} else if state.OutputNetappOntapS3.ParquetSchema.IsNull() || state.OutputNetappOntapS3.ParquetSchema.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.ParquetVersion.IsNull() && !api.OutputNetappOntapS3.ParquetVersion.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetVersion = api.OutputNetappOntapS3.ParquetVersion
+		} else if state.OutputNetappOntapS3.ParquetVersion.IsNull() || state.OutputNetappOntapS3.ParquetVersion.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.ParquetDataPageVersion.IsNull() && !api.OutputNetappOntapS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetDataPageVersion = api.OutputNetappOntapS3.ParquetDataPageVersion
+		} else if state.OutputNetappOntapS3.ParquetDataPageVersion.IsNull() || state.OutputNetappOntapS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.ParquetRowGroupLength.IsNull() && !api.OutputNetappOntapS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetRowGroupLength = api.OutputNetappOntapS3.ParquetRowGroupLength
+		} else if state.OutputNetappOntapS3.ParquetRowGroupLength.IsNull() || state.OutputNetappOntapS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.ParquetPageSize.IsNull() && !api.OutputNetappOntapS3.ParquetPageSize.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetPageSize = api.OutputNetappOntapS3.ParquetPageSize
+		} else if state.OutputNetappOntapS3.ParquetPageSize.IsNull() || state.OutputNetappOntapS3.ParquetPageSize.IsUnknown() {
+			state.OutputNetappOntapS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.ShouldLogInvalidRows.IsNull() && !api.OutputNetappOntapS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputNetappOntapS3.ShouldLogInvalidRows = api.OutputNetappOntapS3.ShouldLogInvalidRows
+		} else if state.OutputNetappOntapS3.ShouldLogInvalidRows.IsNull() || state.OutputNetappOntapS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputNetappOntapS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.KeyValueMetadata.IsNull() && !api.OutputNetappOntapS3.KeyValueMetadata.IsUnknown() {
+			state.OutputNetappOntapS3.KeyValueMetadata = api.OutputNetappOntapS3.KeyValueMetadata
+		} else if state.OutputNetappOntapS3.KeyValueMetadata.IsNull() || state.OutputNetappOntapS3.KeyValueMetadata.IsUnknown() {
+			state.OutputNetappOntapS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputNetappOntapS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputNetappOntapS3.KeyValueMetadata.IsNull() || state.OutputNetappOntapS3.KeyValueMetadata.IsUnknown() {
+			state.OutputNetappOntapS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputNetappOntapS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputNetappOntapS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputNetappOntapS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputNetappOntapS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputNetappOntapS3.EnableStatistics.IsNull() && !api.OutputNetappOntapS3.EnableStatistics.IsUnknown() {
+			state.OutputNetappOntapS3.EnableStatistics = api.OutputNetappOntapS3.EnableStatistics
+		} else if state.OutputNetappOntapS3.EnableStatistics.IsNull() || state.OutputNetappOntapS3.EnableStatistics.IsUnknown() {
+			state.OutputNetappOntapS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.EnableWritePageIndex.IsNull() && !api.OutputNetappOntapS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputNetappOntapS3.EnableWritePageIndex = api.OutputNetappOntapS3.EnableWritePageIndex
+		} else if state.OutputNetappOntapS3.EnableWritePageIndex.IsNull() || state.OutputNetappOntapS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputNetappOntapS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.EnablePageChecksum.IsNull() && !api.OutputNetappOntapS3.EnablePageChecksum.IsUnknown() {
+			state.OutputNetappOntapS3.EnablePageChecksum = api.OutputNetappOntapS3.EnablePageChecksum
+		} else if state.OutputNetappOntapS3.EnablePageChecksum.IsNull() || state.OutputNetappOntapS3.EnablePageChecksum.IsUnknown() {
+			state.OutputNetappOntapS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputNetappOntapS3.EmptyDirCleanupSec.IsNull() && !api.OutputNetappOntapS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputNetappOntapS3.EmptyDirCleanupSec = api.OutputNetappOntapS3.EmptyDirCleanupSec
+		} else if state.OutputNetappOntapS3.EmptyDirCleanupSec.IsNull() || state.OutputNetappOntapS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputNetappOntapS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.DirectoryBatchSize.IsNull() && !api.OutputNetappOntapS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputNetappOntapS3.DirectoryBatchSize = api.OutputNetappOntapS3.DirectoryBatchSize
+		} else if state.OutputNetappOntapS3.DirectoryBatchSize.IsNull() || state.OutputNetappOntapS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputNetappOntapS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputNetappOntapS3.DeadletterPath.IsNull() && !api.OutputNetappOntapS3.DeadletterPath.IsUnknown() {
+			state.OutputNetappOntapS3.DeadletterPath = api.OutputNetappOntapS3.DeadletterPath
+		} else if state.OutputNetappOntapS3.DeadletterPath.IsNull() || state.OutputNetappOntapS3.DeadletterPath.IsUnknown() {
+			state.OutputNetappOntapS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputNetappOntapS3.MaxRetryNum.IsNull() && !api.OutputNetappOntapS3.MaxRetryNum.IsUnknown() {
+			state.OutputNetappOntapS3.MaxRetryNum = api.OutputNetappOntapS3.MaxRetryNum
+		} else if state.OutputNetappOntapS3.MaxRetryNum.IsNull() || state.OutputNetappOntapS3.MaxRetryNum.IsUnknown() {
+			state.OutputNetappOntapS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputVultrObjectStorageS3 != nil {
+		if state.OutputVultrObjectStorageS3 == nil {
+			state.OutputVultrObjectStorageS3 = &OutputVultrObjectStorageS3Model{}
+		}
+		if !api.OutputVultrObjectStorageS3.ID.IsNull() && !api.OutputVultrObjectStorageS3.ID.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ID = api.OutputVultrObjectStorageS3.ID
+		} else if state.OutputVultrObjectStorageS3.ID.IsNull() || state.OutputVultrObjectStorageS3.ID.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ID = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Type.IsNull() && !api.OutputVultrObjectStorageS3.Type.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Type = api.OutputVultrObjectStorageS3.Type
+		} else if state.OutputVultrObjectStorageS3.Type.IsNull() || state.OutputVultrObjectStorageS3.Type.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Type = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Pipeline.IsNull() && !api.OutputVultrObjectStorageS3.Pipeline.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Pipeline = api.OutputVultrObjectStorageS3.Pipeline
+		} else if state.OutputVultrObjectStorageS3.Pipeline.IsNull() || state.OutputVultrObjectStorageS3.Pipeline.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.SystemFields.IsNull() && !api.OutputVultrObjectStorageS3.SystemFields.IsUnknown() {
+			state.OutputVultrObjectStorageS3.SystemFields = api.OutputVultrObjectStorageS3.SystemFields
+		} else if state.OutputVultrObjectStorageS3.SystemFields.IsNull() || state.OutputVultrObjectStorageS3.SystemFields.IsUnknown() {
+			state.OutputVultrObjectStorageS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputVultrObjectStorageS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputVultrObjectStorageS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputVultrObjectStorageS3.Environment.IsNull() && !api.OutputVultrObjectStorageS3.Environment.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Environment = api.OutputVultrObjectStorageS3.Environment
+		} else if state.OutputVultrObjectStorageS3.Environment.IsNull() || state.OutputVultrObjectStorageS3.Environment.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Environment = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Streamtags.IsNull() && !api.OutputVultrObjectStorageS3.Streamtags.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Streamtags = api.OutputVultrObjectStorageS3.Streamtags
+		} else if state.OutputVultrObjectStorageS3.Streamtags.IsNull() || state.OutputVultrObjectStorageS3.Streamtags.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputVultrObjectStorageS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputVultrObjectStorageS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputVultrObjectStorageS3.SchemaMonitorSettings.IsNull() && !api.OutputVultrObjectStorageS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputVultrObjectStorageS3.SchemaMonitorSettings = api.OutputVultrObjectStorageS3.SchemaMonitorSettings
+		} else if state.OutputVultrObjectStorageS3.SchemaMonitorSettings.IsNull() || state.OutputVultrObjectStorageS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputVultrObjectStorageS3.SchemaMonitorSettings = types.ObjectNull(OutputVultrObjectStorageS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputVultrObjectStorageS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputVultrObjectStorageS3.SchemaMonitorSettings = types.ObjectNull(OutputVultrObjectStorageS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputVultrObjectStorageS3.AwsAuthenticationMethod.IsNull() && !api.OutputVultrObjectStorageS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AwsAuthenticationMethod = api.OutputVultrObjectStorageS3.AwsAuthenticationMethod
+		} else if state.OutputVultrObjectStorageS3.AwsAuthenticationMethod.IsNull() || state.OutputVultrObjectStorageS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ReuseConnections.IsNull() && !api.OutputVultrObjectStorageS3.ReuseConnections.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ReuseConnections = api.OutputVultrObjectStorageS3.ReuseConnections
+		} else if state.OutputVultrObjectStorageS3.ReuseConnections.IsNull() || state.OutputVultrObjectStorageS3.ReuseConnections.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.RejectUnauthorized.IsNull() && !api.OutputVultrObjectStorageS3.RejectUnauthorized.IsUnknown() {
+			state.OutputVultrObjectStorageS3.RejectUnauthorized = api.OutputVultrObjectStorageS3.RejectUnauthorized
+		} else if state.OutputVultrObjectStorageS3.RejectUnauthorized.IsNull() || state.OutputVultrObjectStorageS3.RejectUnauthorized.IsUnknown() {
+			state.OutputVultrObjectStorageS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Bucket.IsNull() && !api.OutputVultrObjectStorageS3.Bucket.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Bucket = api.OutputVultrObjectStorageS3.Bucket
+		} else if state.OutputVultrObjectStorageS3.Bucket.IsNull() || state.OutputVultrObjectStorageS3.Bucket.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Bucket = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.DestPath.IsNull() && !api.OutputVultrObjectStorageS3.DestPath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DestPath = api.OutputVultrObjectStorageS3.DestPath
+		} else if state.OutputVultrObjectStorageS3.DestPath.IsNull() || state.OutputVultrObjectStorageS3.DestPath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DestPath = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxConcurrentFileParts.IsNull() && !api.OutputVultrObjectStorageS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxConcurrentFileParts = api.OutputVultrObjectStorageS3.MaxConcurrentFileParts
+		} else if state.OutputVultrObjectStorageS3.MaxConcurrentFileParts.IsNull() || state.OutputVultrObjectStorageS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.VerifyPermissions.IsNull() && !api.OutputVultrObjectStorageS3.VerifyPermissions.IsUnknown() {
+			state.OutputVultrObjectStorageS3.VerifyPermissions = api.OutputVultrObjectStorageS3.VerifyPermissions
+		} else if state.OutputVultrObjectStorageS3.VerifyPermissions.IsNull() || state.OutputVultrObjectStorageS3.VerifyPermissions.IsUnknown() {
+			state.OutputVultrObjectStorageS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure = api.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure
+		} else if state.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.StagePath.IsNull() && !api.OutputVultrObjectStorageS3.StagePath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.StagePath = api.OutputVultrObjectStorageS3.StagePath
+		} else if state.OutputVultrObjectStorageS3.StagePath.IsNull() || state.OutputVultrObjectStorageS3.StagePath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.StagePath = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.AddIDToStagePath.IsNull() && !api.OutputVultrObjectStorageS3.AddIDToStagePath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AddIDToStagePath = api.OutputVultrObjectStorageS3.AddIDToStagePath
+		} else if state.OutputVultrObjectStorageS3.AddIDToStagePath.IsNull() || state.OutputVultrObjectStorageS3.AddIDToStagePath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.RemoveEmptyDirs.IsNull() && !api.OutputVultrObjectStorageS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputVultrObjectStorageS3.RemoveEmptyDirs = api.OutputVultrObjectStorageS3.RemoveEmptyDirs
+		} else if state.OutputVultrObjectStorageS3.RemoveEmptyDirs.IsNull() || state.OutputVultrObjectStorageS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputVultrObjectStorageS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.PartitionExpr.IsNull() && !api.OutputVultrObjectStorageS3.PartitionExpr.IsUnknown() {
+			state.OutputVultrObjectStorageS3.PartitionExpr = api.OutputVultrObjectStorageS3.PartitionExpr
+		} else if state.OutputVultrObjectStorageS3.PartitionExpr.IsNull() || state.OutputVultrObjectStorageS3.PartitionExpr.IsUnknown() {
+			state.OutputVultrObjectStorageS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Format.IsNull() && !api.OutputVultrObjectStorageS3.Format.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Format = api.OutputVultrObjectStorageS3.Format
+		} else if state.OutputVultrObjectStorageS3.Format.IsNull() || state.OutputVultrObjectStorageS3.Format.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Format = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.BaseFileName.IsNull() && !api.OutputVultrObjectStorageS3.BaseFileName.IsUnknown() {
+			state.OutputVultrObjectStorageS3.BaseFileName = api.OutputVultrObjectStorageS3.BaseFileName
+		} else if state.OutputVultrObjectStorageS3.BaseFileName.IsNull() || state.OutputVultrObjectStorageS3.BaseFileName.IsUnknown() {
+			state.OutputVultrObjectStorageS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.FileNameSuffix.IsNull() && !api.OutputVultrObjectStorageS3.FileNameSuffix.IsUnknown() {
+			state.OutputVultrObjectStorageS3.FileNameSuffix = api.OutputVultrObjectStorageS3.FileNameSuffix
+		} else if state.OutputVultrObjectStorageS3.FileNameSuffix.IsNull() || state.OutputVultrObjectStorageS3.FileNameSuffix.IsUnknown() {
+			state.OutputVultrObjectStorageS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxFileSizeMB.IsNull() && !api.OutputVultrObjectStorageS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxFileSizeMB = api.OutputVultrObjectStorageS3.MaxFileSizeMB
+		} else if state.OutputVultrObjectStorageS3.MaxFileSizeMB.IsNull() || state.OutputVultrObjectStorageS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxFileOpenTimeSec.IsNull() && !api.OutputVultrObjectStorageS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxFileOpenTimeSec = api.OutputVultrObjectStorageS3.MaxFileOpenTimeSec
+		} else if state.OutputVultrObjectStorageS3.MaxFileOpenTimeSec.IsNull() || state.OutputVultrObjectStorageS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxFileIDleTimeSec.IsNull() && !api.OutputVultrObjectStorageS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxFileIDleTimeSec = api.OutputVultrObjectStorageS3.MaxFileIDleTimeSec
+		} else if state.OutputVultrObjectStorageS3.MaxFileIDleTimeSec.IsNull() || state.OutputVultrObjectStorageS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxOpenFiles.IsNull() && !api.OutputVultrObjectStorageS3.MaxOpenFiles.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxOpenFiles = api.OutputVultrObjectStorageS3.MaxOpenFiles
+		} else if state.OutputVultrObjectStorageS3.MaxOpenFiles.IsNull() || state.OutputVultrObjectStorageS3.MaxOpenFiles.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.HeaderLine.IsNull() && !api.OutputVultrObjectStorageS3.HeaderLine.IsUnknown() {
+			state.OutputVultrObjectStorageS3.HeaderLine = api.OutputVultrObjectStorageS3.HeaderLine
+		} else if state.OutputVultrObjectStorageS3.HeaderLine.IsNull() || state.OutputVultrObjectStorageS3.HeaderLine.IsUnknown() {
+			state.OutputVultrObjectStorageS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.WriteHighWaterMark.IsNull() && !api.OutputVultrObjectStorageS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputVultrObjectStorageS3.WriteHighWaterMark = api.OutputVultrObjectStorageS3.WriteHighWaterMark
+		} else if state.OutputVultrObjectStorageS3.WriteHighWaterMark.IsNull() || state.OutputVultrObjectStorageS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputVultrObjectStorageS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.OnBackpressure.IsNull() && !api.OutputVultrObjectStorageS3.OnBackpressure.IsUnknown() {
+			state.OutputVultrObjectStorageS3.OnBackpressure = api.OutputVultrObjectStorageS3.OnBackpressure
+		} else if state.OutputVultrObjectStorageS3.OnBackpressure.IsNull() || state.OutputVultrObjectStorageS3.OnBackpressure.IsUnknown() {
+			state.OutputVultrObjectStorageS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.DeadletterEnabled.IsNull() && !api.OutputVultrObjectStorageS3.DeadletterEnabled.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DeadletterEnabled = api.OutputVultrObjectStorageS3.DeadletterEnabled
+		} else if state.OutputVultrObjectStorageS3.DeadletterEnabled.IsNull() || state.OutputVultrObjectStorageS3.DeadletterEnabled.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.OnDiskFullBackpressure.IsNull() && !api.OutputVultrObjectStorageS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputVultrObjectStorageS3.OnDiskFullBackpressure = api.OutputVultrObjectStorageS3.OnDiskFullBackpressure
+		} else if state.OutputVultrObjectStorageS3.OnDiskFullBackpressure.IsNull() || state.OutputVultrObjectStorageS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputVultrObjectStorageS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ForceCloseOnShutdown.IsNull() && !api.OutputVultrObjectStorageS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ForceCloseOnShutdown = api.OutputVultrObjectStorageS3.ForceCloseOnShutdown
+		} else if state.OutputVultrObjectStorageS3.ForceCloseOnShutdown.IsNull() || state.OutputVultrObjectStorageS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.RetrySettings.IsNull() && !api.OutputVultrObjectStorageS3.RetrySettings.IsUnknown() {
+			state.OutputVultrObjectStorageS3.RetrySettings = api.OutputVultrObjectStorageS3.RetrySettings
+		} else if state.OutputVultrObjectStorageS3.RetrySettings.IsNull() || state.OutputVultrObjectStorageS3.RetrySettings.IsUnknown() {
+			state.OutputVultrObjectStorageS3.RetrySettings = types.ObjectNull(OutputVultrObjectStorageS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputVultrObjectStorageS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputVultrObjectStorageS3.RetrySettings = types.ObjectNull(OutputVultrObjectStorageS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputVultrObjectStorageS3.Orphans.IsNull() && !api.OutputVultrObjectStorageS3.Orphans.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Orphans = api.OutputVultrObjectStorageS3.Orphans
+		} else if state.OutputVultrObjectStorageS3.Orphans.IsNull() || state.OutputVultrObjectStorageS3.Orphans.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Orphans = types.ObjectNull(OutputVultrObjectStorageS3OrphansAttrTypes())
+		}
+		if len(state.OutputVultrObjectStorageS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputVultrObjectStorageS3.Orphans = types.ObjectNull(OutputVultrObjectStorageS3OrphansAttrTypes())
+		}
+		if !api.OutputVultrObjectStorageS3.Endpoint.IsNull() && !api.OutputVultrObjectStorageS3.Endpoint.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Endpoint = api.OutputVultrObjectStorageS3.Endpoint
+		} else if state.OutputVultrObjectStorageS3.Endpoint.IsNull() || state.OutputVultrObjectStorageS3.Endpoint.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ObjectACL.IsNull() && !api.OutputVultrObjectStorageS3.ObjectACL.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ObjectACL = api.OutputVultrObjectStorageS3.ObjectACL
+		} else if state.OutputVultrObjectStorageS3.ObjectACL.IsNull() || state.OutputVultrObjectStorageS3.ObjectACL.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Description.IsNull() && !api.OutputVultrObjectStorageS3.Description.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Description = api.OutputVultrObjectStorageS3.Description
+		} else if state.OutputVultrObjectStorageS3.Description.IsNull() || state.OutputVultrObjectStorageS3.Description.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Description = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.AwsSecret.IsNull() && !api.OutputVultrObjectStorageS3.AwsSecret.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AwsSecret = api.OutputVultrObjectStorageS3.AwsSecret
+		} else if state.OutputVultrObjectStorageS3.AwsSecret.IsNull() || state.OutputVultrObjectStorageS3.AwsSecret.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.Compress.IsNull() && !api.OutputVultrObjectStorageS3.Compress.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Compress = api.OutputVultrObjectStorageS3.Compress
+		} else if state.OutputVultrObjectStorageS3.Compress.IsNull() || state.OutputVultrObjectStorageS3.Compress.IsUnknown() {
+			state.OutputVultrObjectStorageS3.Compress = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.CompressionLevel.IsNull() && !api.OutputVultrObjectStorageS3.CompressionLevel.IsUnknown() {
+			state.OutputVultrObjectStorageS3.CompressionLevel = api.OutputVultrObjectStorageS3.CompressionLevel
+		} else if state.OutputVultrObjectStorageS3.CompressionLevel.IsNull() || state.OutputVultrObjectStorageS3.CompressionLevel.IsUnknown() {
+			state.OutputVultrObjectStorageS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.AutomaticSchema.IsNull() && !api.OutputVultrObjectStorageS3.AutomaticSchema.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AutomaticSchema = api.OutputVultrObjectStorageS3.AutomaticSchema
+		} else if state.OutputVultrObjectStorageS3.AutomaticSchema.IsNull() || state.OutputVultrObjectStorageS3.AutomaticSchema.IsUnknown() {
+			state.OutputVultrObjectStorageS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ParquetSchema.IsNull() && !api.OutputVultrObjectStorageS3.ParquetSchema.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetSchema = api.OutputVultrObjectStorageS3.ParquetSchema
+		} else if state.OutputVultrObjectStorageS3.ParquetSchema.IsNull() || state.OutputVultrObjectStorageS3.ParquetSchema.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ParquetVersion.IsNull() && !api.OutputVultrObjectStorageS3.ParquetVersion.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetVersion = api.OutputVultrObjectStorageS3.ParquetVersion
+		} else if state.OutputVultrObjectStorageS3.ParquetVersion.IsNull() || state.OutputVultrObjectStorageS3.ParquetVersion.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ParquetDataPageVersion.IsNull() && !api.OutputVultrObjectStorageS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetDataPageVersion = api.OutputVultrObjectStorageS3.ParquetDataPageVersion
+		} else if state.OutputVultrObjectStorageS3.ParquetDataPageVersion.IsNull() || state.OutputVultrObjectStorageS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ParquetRowGroupLength.IsNull() && !api.OutputVultrObjectStorageS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetRowGroupLength = api.OutputVultrObjectStorageS3.ParquetRowGroupLength
+		} else if state.OutputVultrObjectStorageS3.ParquetRowGroupLength.IsNull() || state.OutputVultrObjectStorageS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.ParquetPageSize.IsNull() && !api.OutputVultrObjectStorageS3.ParquetPageSize.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetPageSize = api.OutputVultrObjectStorageS3.ParquetPageSize
+		} else if state.OutputVultrObjectStorageS3.ParquetPageSize.IsNull() || state.OutputVultrObjectStorageS3.ParquetPageSize.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.ShouldLogInvalidRows.IsNull() && !api.OutputVultrObjectStorageS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ShouldLogInvalidRows = api.OutputVultrObjectStorageS3.ShouldLogInvalidRows
+		} else if state.OutputVultrObjectStorageS3.ShouldLogInvalidRows.IsNull() || state.OutputVultrObjectStorageS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputVultrObjectStorageS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.KeyValueMetadata.IsNull() && !api.OutputVultrObjectStorageS3.KeyValueMetadata.IsUnknown() {
+			state.OutputVultrObjectStorageS3.KeyValueMetadata = api.OutputVultrObjectStorageS3.KeyValueMetadata
+		} else if state.OutputVultrObjectStorageS3.KeyValueMetadata.IsNull() || state.OutputVultrObjectStorageS3.KeyValueMetadata.IsUnknown() {
+			state.OutputVultrObjectStorageS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputVultrObjectStorageS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputVultrObjectStorageS3.KeyValueMetadata.IsNull() || state.OutputVultrObjectStorageS3.KeyValueMetadata.IsUnknown() {
+			state.OutputVultrObjectStorageS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputVultrObjectStorageS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputVultrObjectStorageS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputVultrObjectStorageS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputVultrObjectStorageS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputVultrObjectStorageS3.EnableStatistics.IsNull() && !api.OutputVultrObjectStorageS3.EnableStatistics.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EnableStatistics = api.OutputVultrObjectStorageS3.EnableStatistics
+		} else if state.OutputVultrObjectStorageS3.EnableStatistics.IsNull() || state.OutputVultrObjectStorageS3.EnableStatistics.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.EnableWritePageIndex.IsNull() && !api.OutputVultrObjectStorageS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EnableWritePageIndex = api.OutputVultrObjectStorageS3.EnableWritePageIndex
+		} else if state.OutputVultrObjectStorageS3.EnableWritePageIndex.IsNull() || state.OutputVultrObjectStorageS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.EnablePageChecksum.IsNull() && !api.OutputVultrObjectStorageS3.EnablePageChecksum.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EnablePageChecksum = api.OutputVultrObjectStorageS3.EnablePageChecksum
+		} else if state.OutputVultrObjectStorageS3.EnablePageChecksum.IsNull() || state.OutputVultrObjectStorageS3.EnablePageChecksum.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputVultrObjectStorageS3.EmptyDirCleanupSec.IsNull() && !api.OutputVultrObjectStorageS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EmptyDirCleanupSec = api.OutputVultrObjectStorageS3.EmptyDirCleanupSec
+		} else if state.OutputVultrObjectStorageS3.EmptyDirCleanupSec.IsNull() || state.OutputVultrObjectStorageS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputVultrObjectStorageS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.DirectoryBatchSize.IsNull() && !api.OutputVultrObjectStorageS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DirectoryBatchSize = api.OutputVultrObjectStorageS3.DirectoryBatchSize
+		} else if state.OutputVultrObjectStorageS3.DirectoryBatchSize.IsNull() || state.OutputVultrObjectStorageS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputVultrObjectStorageS3.DeadletterPath.IsNull() && !api.OutputVultrObjectStorageS3.DeadletterPath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DeadletterPath = api.OutputVultrObjectStorageS3.DeadletterPath
+		} else if state.OutputVultrObjectStorageS3.DeadletterPath.IsNull() || state.OutputVultrObjectStorageS3.DeadletterPath.IsUnknown() {
+			state.OutputVultrObjectStorageS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputVultrObjectStorageS3.MaxRetryNum.IsNull() && !api.OutputVultrObjectStorageS3.MaxRetryNum.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxRetryNum = api.OutputVultrObjectStorageS3.MaxRetryNum
+		} else if state.OutputVultrObjectStorageS3.MaxRetryNum.IsNull() || state.OutputVultrObjectStorageS3.MaxRetryNum.IsUnknown() {
+			state.OutputVultrObjectStorageS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputZadaraS3 != nil {
+		if state.OutputZadaraS3 == nil {
+			state.OutputZadaraS3 = &OutputZadaraS3Model{}
+		}
+		if !api.OutputZadaraS3.ID.IsNull() && !api.OutputZadaraS3.ID.IsUnknown() {
+			state.OutputZadaraS3.ID = api.OutputZadaraS3.ID
+		} else if state.OutputZadaraS3.ID.IsNull() || state.OutputZadaraS3.ID.IsUnknown() {
+			state.OutputZadaraS3.ID = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Type.IsNull() && !api.OutputZadaraS3.Type.IsUnknown() {
+			state.OutputZadaraS3.Type = api.OutputZadaraS3.Type
+		} else if state.OutputZadaraS3.Type.IsNull() || state.OutputZadaraS3.Type.IsUnknown() {
+			state.OutputZadaraS3.Type = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Pipeline.IsNull() && !api.OutputZadaraS3.Pipeline.IsUnknown() {
+			state.OutputZadaraS3.Pipeline = api.OutputZadaraS3.Pipeline
+		} else if state.OutputZadaraS3.Pipeline.IsNull() || state.OutputZadaraS3.Pipeline.IsUnknown() {
+			state.OutputZadaraS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputZadaraS3.SystemFields.IsNull() && !api.OutputZadaraS3.SystemFields.IsUnknown() {
+			state.OutputZadaraS3.SystemFields = api.OutputZadaraS3.SystemFields
+		} else if state.OutputZadaraS3.SystemFields.IsNull() || state.OutputZadaraS3.SystemFields.IsUnknown() {
+			state.OutputZadaraS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputZadaraS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputZadaraS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputZadaraS3.Environment.IsNull() && !api.OutputZadaraS3.Environment.IsUnknown() {
+			state.OutputZadaraS3.Environment = api.OutputZadaraS3.Environment
+		} else if state.OutputZadaraS3.Environment.IsNull() || state.OutputZadaraS3.Environment.IsUnknown() {
+			state.OutputZadaraS3.Environment = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Streamtags.IsNull() && !api.OutputZadaraS3.Streamtags.IsUnknown() {
+			state.OutputZadaraS3.Streamtags = api.OutputZadaraS3.Streamtags
+		} else if state.OutputZadaraS3.Streamtags.IsNull() || state.OutputZadaraS3.Streamtags.IsUnknown() {
+			state.OutputZadaraS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputZadaraS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputZadaraS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputZadaraS3.SchemaMonitorSettings.IsNull() && !api.OutputZadaraS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputZadaraS3.SchemaMonitorSettings = api.OutputZadaraS3.SchemaMonitorSettings
+		} else if state.OutputZadaraS3.SchemaMonitorSettings.IsNull() || state.OutputZadaraS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputZadaraS3.SchemaMonitorSettings = types.ObjectNull(OutputZadaraS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputZadaraS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputZadaraS3.SchemaMonitorSettings = types.ObjectNull(OutputZadaraS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputZadaraS3.AwsAuthenticationMethod.IsNull() && !api.OutputZadaraS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputZadaraS3.AwsAuthenticationMethod = api.OutputZadaraS3.AwsAuthenticationMethod
+		} else if state.OutputZadaraS3.AwsAuthenticationMethod.IsNull() || state.OutputZadaraS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputZadaraS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ReuseConnections.IsNull() && !api.OutputZadaraS3.ReuseConnections.IsUnknown() {
+			state.OutputZadaraS3.ReuseConnections = api.OutputZadaraS3.ReuseConnections
+		} else if state.OutputZadaraS3.ReuseConnections.IsNull() || state.OutputZadaraS3.ReuseConnections.IsUnknown() {
+			state.OutputZadaraS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.RejectUnauthorized.IsNull() && !api.OutputZadaraS3.RejectUnauthorized.IsUnknown() {
+			state.OutputZadaraS3.RejectUnauthorized = api.OutputZadaraS3.RejectUnauthorized
+		} else if state.OutputZadaraS3.RejectUnauthorized.IsNull() || state.OutputZadaraS3.RejectUnauthorized.IsUnknown() {
+			state.OutputZadaraS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.Bucket.IsNull() && !api.OutputZadaraS3.Bucket.IsUnknown() {
+			state.OutputZadaraS3.Bucket = api.OutputZadaraS3.Bucket
+		} else if state.OutputZadaraS3.Bucket.IsNull() || state.OutputZadaraS3.Bucket.IsUnknown() {
+			state.OutputZadaraS3.Bucket = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Region.IsNull() && !api.OutputZadaraS3.Region.IsUnknown() {
+			state.OutputZadaraS3.Region = api.OutputZadaraS3.Region
+		} else if state.OutputZadaraS3.Region.IsNull() || state.OutputZadaraS3.Region.IsUnknown() {
+			state.OutputZadaraS3.Region = types.StringNull()
+		}
+		if !api.OutputZadaraS3.DestPath.IsNull() && !api.OutputZadaraS3.DestPath.IsUnknown() {
+			state.OutputZadaraS3.DestPath = api.OutputZadaraS3.DestPath
+		} else if state.OutputZadaraS3.DestPath.IsNull() || state.OutputZadaraS3.DestPath.IsUnknown() {
+			state.OutputZadaraS3.DestPath = types.StringNull()
+		}
+		if !api.OutputZadaraS3.MaxConcurrentFileParts.IsNull() && !api.OutputZadaraS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputZadaraS3.MaxConcurrentFileParts = api.OutputZadaraS3.MaxConcurrentFileParts
+		} else if state.OutputZadaraS3.MaxConcurrentFileParts.IsNull() || state.OutputZadaraS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputZadaraS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.VerifyPermissions.IsNull() && !api.OutputZadaraS3.VerifyPermissions.IsUnknown() {
+			state.OutputZadaraS3.VerifyPermissions = api.OutputZadaraS3.VerifyPermissions
+		} else if state.OutputZadaraS3.VerifyPermissions.IsNull() || state.OutputZadaraS3.VerifyPermissions.IsUnknown() {
+			state.OutputZadaraS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputZadaraS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputZadaraS3.MaxClosingFilesToBackpressure = api.OutputZadaraS3.MaxClosingFilesToBackpressure
+		} else if state.OutputZadaraS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputZadaraS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputZadaraS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.StagePath.IsNull() && !api.OutputZadaraS3.StagePath.IsUnknown() {
+			state.OutputZadaraS3.StagePath = api.OutputZadaraS3.StagePath
+		} else if state.OutputZadaraS3.StagePath.IsNull() || state.OutputZadaraS3.StagePath.IsUnknown() {
+			state.OutputZadaraS3.StagePath = types.StringNull()
+		}
+		if !api.OutputZadaraS3.AddIDToStagePath.IsNull() && !api.OutputZadaraS3.AddIDToStagePath.IsUnknown() {
+			state.OutputZadaraS3.AddIDToStagePath = api.OutputZadaraS3.AddIDToStagePath
+		} else if state.OutputZadaraS3.AddIDToStagePath.IsNull() || state.OutputZadaraS3.AddIDToStagePath.IsUnknown() {
+			state.OutputZadaraS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.RemoveEmptyDirs.IsNull() && !api.OutputZadaraS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputZadaraS3.RemoveEmptyDirs = api.OutputZadaraS3.RemoveEmptyDirs
+		} else if state.OutputZadaraS3.RemoveEmptyDirs.IsNull() || state.OutputZadaraS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputZadaraS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.PartitionExpr.IsNull() && !api.OutputZadaraS3.PartitionExpr.IsUnknown() {
+			state.OutputZadaraS3.PartitionExpr = api.OutputZadaraS3.PartitionExpr
+		} else if state.OutputZadaraS3.PartitionExpr.IsNull() || state.OutputZadaraS3.PartitionExpr.IsUnknown() {
+			state.OutputZadaraS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Format.IsNull() && !api.OutputZadaraS3.Format.IsUnknown() {
+			state.OutputZadaraS3.Format = api.OutputZadaraS3.Format
+		} else if state.OutputZadaraS3.Format.IsNull() || state.OutputZadaraS3.Format.IsUnknown() {
+			state.OutputZadaraS3.Format = types.StringNull()
+		}
+		if !api.OutputZadaraS3.BaseFileName.IsNull() && !api.OutputZadaraS3.BaseFileName.IsUnknown() {
+			state.OutputZadaraS3.BaseFileName = api.OutputZadaraS3.BaseFileName
+		} else if state.OutputZadaraS3.BaseFileName.IsNull() || state.OutputZadaraS3.BaseFileName.IsUnknown() {
+			state.OutputZadaraS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputZadaraS3.FileNameSuffix.IsNull() && !api.OutputZadaraS3.FileNameSuffix.IsUnknown() {
+			state.OutputZadaraS3.FileNameSuffix = api.OutputZadaraS3.FileNameSuffix
+		} else if state.OutputZadaraS3.FileNameSuffix.IsNull() || state.OutputZadaraS3.FileNameSuffix.IsUnknown() {
+			state.OutputZadaraS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputZadaraS3.MaxFileSizeMB.IsNull() && !api.OutputZadaraS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputZadaraS3.MaxFileSizeMB = api.OutputZadaraS3.MaxFileSizeMB
+		} else if state.OutputZadaraS3.MaxFileSizeMB.IsNull() || state.OutputZadaraS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputZadaraS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.MaxFileOpenTimeSec.IsNull() && !api.OutputZadaraS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputZadaraS3.MaxFileOpenTimeSec = api.OutputZadaraS3.MaxFileOpenTimeSec
+		} else if state.OutputZadaraS3.MaxFileOpenTimeSec.IsNull() || state.OutputZadaraS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputZadaraS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.MaxFileIDleTimeSec.IsNull() && !api.OutputZadaraS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputZadaraS3.MaxFileIDleTimeSec = api.OutputZadaraS3.MaxFileIDleTimeSec
+		} else if state.OutputZadaraS3.MaxFileIDleTimeSec.IsNull() || state.OutputZadaraS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputZadaraS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.MaxOpenFiles.IsNull() && !api.OutputZadaraS3.MaxOpenFiles.IsUnknown() {
+			state.OutputZadaraS3.MaxOpenFiles = api.OutputZadaraS3.MaxOpenFiles
+		} else if state.OutputZadaraS3.MaxOpenFiles.IsNull() || state.OutputZadaraS3.MaxOpenFiles.IsUnknown() {
+			state.OutputZadaraS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.HeaderLine.IsNull() && !api.OutputZadaraS3.HeaderLine.IsUnknown() {
+			state.OutputZadaraS3.HeaderLine = api.OutputZadaraS3.HeaderLine
+		} else if state.OutputZadaraS3.HeaderLine.IsNull() || state.OutputZadaraS3.HeaderLine.IsUnknown() {
+			state.OutputZadaraS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputZadaraS3.WriteHighWaterMark.IsNull() && !api.OutputZadaraS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputZadaraS3.WriteHighWaterMark = api.OutputZadaraS3.WriteHighWaterMark
+		} else if state.OutputZadaraS3.WriteHighWaterMark.IsNull() || state.OutputZadaraS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputZadaraS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.OnBackpressure.IsNull() && !api.OutputZadaraS3.OnBackpressure.IsUnknown() {
+			state.OutputZadaraS3.OnBackpressure = api.OutputZadaraS3.OnBackpressure
+		} else if state.OutputZadaraS3.OnBackpressure.IsNull() || state.OutputZadaraS3.OnBackpressure.IsUnknown() {
+			state.OutputZadaraS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputZadaraS3.DeadletterEnabled.IsNull() && !api.OutputZadaraS3.DeadletterEnabled.IsUnknown() {
+			state.OutputZadaraS3.DeadletterEnabled = api.OutputZadaraS3.DeadletterEnabled
+		} else if state.OutputZadaraS3.DeadletterEnabled.IsNull() || state.OutputZadaraS3.DeadletterEnabled.IsUnknown() {
+			state.OutputZadaraS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.OnDiskFullBackpressure.IsNull() && !api.OutputZadaraS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputZadaraS3.OnDiskFullBackpressure = api.OutputZadaraS3.OnDiskFullBackpressure
+		} else if state.OutputZadaraS3.OnDiskFullBackpressure.IsNull() || state.OutputZadaraS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputZadaraS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ForceCloseOnShutdown.IsNull() && !api.OutputZadaraS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputZadaraS3.ForceCloseOnShutdown = api.OutputZadaraS3.ForceCloseOnShutdown
+		} else if state.OutputZadaraS3.ForceCloseOnShutdown.IsNull() || state.OutputZadaraS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputZadaraS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.RetrySettings.IsNull() && !api.OutputZadaraS3.RetrySettings.IsUnknown() {
+			state.OutputZadaraS3.RetrySettings = api.OutputZadaraS3.RetrySettings
+		} else if state.OutputZadaraS3.RetrySettings.IsNull() || state.OutputZadaraS3.RetrySettings.IsUnknown() {
+			state.OutputZadaraS3.RetrySettings = types.ObjectNull(OutputZadaraS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputZadaraS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputZadaraS3.RetrySettings = types.ObjectNull(OutputZadaraS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputZadaraS3.Orphans.IsNull() && !api.OutputZadaraS3.Orphans.IsUnknown() {
+			state.OutputZadaraS3.Orphans = api.OutputZadaraS3.Orphans
+		} else if state.OutputZadaraS3.Orphans.IsNull() || state.OutputZadaraS3.Orphans.IsUnknown() {
+			state.OutputZadaraS3.Orphans = types.ObjectNull(OutputZadaraS3OrphansAttrTypes())
+		}
+		if len(state.OutputZadaraS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputZadaraS3.Orphans = types.ObjectNull(OutputZadaraS3OrphansAttrTypes())
+		}
+		if !api.OutputZadaraS3.Endpoint.IsNull() && !api.OutputZadaraS3.Endpoint.IsUnknown() {
+			state.OutputZadaraS3.Endpoint = api.OutputZadaraS3.Endpoint
+		} else if state.OutputZadaraS3.Endpoint.IsNull() || state.OutputZadaraS3.Endpoint.IsUnknown() {
+			state.OutputZadaraS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ObjectACL.IsNull() && !api.OutputZadaraS3.ObjectACL.IsUnknown() {
+			state.OutputZadaraS3.ObjectACL = api.OutputZadaraS3.ObjectACL
+		} else if state.OutputZadaraS3.ObjectACL.IsNull() || state.OutputZadaraS3.ObjectACL.IsUnknown() {
+			state.OutputZadaraS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Description.IsNull() && !api.OutputZadaraS3.Description.IsUnknown() {
+			state.OutputZadaraS3.Description = api.OutputZadaraS3.Description
+		} else if state.OutputZadaraS3.Description.IsNull() || state.OutputZadaraS3.Description.IsUnknown() {
+			state.OutputZadaraS3.Description = types.StringNull()
+		}
+		if !api.OutputZadaraS3.AwsSecret.IsNull() && !api.OutputZadaraS3.AwsSecret.IsUnknown() {
+			state.OutputZadaraS3.AwsSecret = api.OutputZadaraS3.AwsSecret
+		} else if state.OutputZadaraS3.AwsSecret.IsNull() || state.OutputZadaraS3.AwsSecret.IsUnknown() {
+			state.OutputZadaraS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputZadaraS3.Compress.IsNull() && !api.OutputZadaraS3.Compress.IsUnknown() {
+			state.OutputZadaraS3.Compress = api.OutputZadaraS3.Compress
+		} else if state.OutputZadaraS3.Compress.IsNull() || state.OutputZadaraS3.Compress.IsUnknown() {
+			state.OutputZadaraS3.Compress = types.StringNull()
+		}
+		if !api.OutputZadaraS3.CompressionLevel.IsNull() && !api.OutputZadaraS3.CompressionLevel.IsUnknown() {
+			state.OutputZadaraS3.CompressionLevel = api.OutputZadaraS3.CompressionLevel
+		} else if state.OutputZadaraS3.CompressionLevel.IsNull() || state.OutputZadaraS3.CompressionLevel.IsUnknown() {
+			state.OutputZadaraS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputZadaraS3.AutomaticSchema.IsNull() && !api.OutputZadaraS3.AutomaticSchema.IsUnknown() {
+			state.OutputZadaraS3.AutomaticSchema = api.OutputZadaraS3.AutomaticSchema
+		} else if state.OutputZadaraS3.AutomaticSchema.IsNull() || state.OutputZadaraS3.AutomaticSchema.IsUnknown() {
+			state.OutputZadaraS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.ParquetSchema.IsNull() && !api.OutputZadaraS3.ParquetSchema.IsUnknown() {
+			state.OutputZadaraS3.ParquetSchema = api.OutputZadaraS3.ParquetSchema
+		} else if state.OutputZadaraS3.ParquetSchema.IsNull() || state.OutputZadaraS3.ParquetSchema.IsUnknown() {
+			state.OutputZadaraS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ParquetVersion.IsNull() && !api.OutputZadaraS3.ParquetVersion.IsUnknown() {
+			state.OutputZadaraS3.ParquetVersion = api.OutputZadaraS3.ParquetVersion
+		} else if state.OutputZadaraS3.ParquetVersion.IsNull() || state.OutputZadaraS3.ParquetVersion.IsUnknown() {
+			state.OutputZadaraS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ParquetDataPageVersion.IsNull() && !api.OutputZadaraS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputZadaraS3.ParquetDataPageVersion = api.OutputZadaraS3.ParquetDataPageVersion
+		} else if state.OutputZadaraS3.ParquetDataPageVersion.IsNull() || state.OutputZadaraS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputZadaraS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ParquetRowGroupLength.IsNull() && !api.OutputZadaraS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputZadaraS3.ParquetRowGroupLength = api.OutputZadaraS3.ParquetRowGroupLength
+		} else if state.OutputZadaraS3.ParquetRowGroupLength.IsNull() || state.OutputZadaraS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputZadaraS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.ParquetPageSize.IsNull() && !api.OutputZadaraS3.ParquetPageSize.IsUnknown() {
+			state.OutputZadaraS3.ParquetPageSize = api.OutputZadaraS3.ParquetPageSize
+		} else if state.OutputZadaraS3.ParquetPageSize.IsNull() || state.OutputZadaraS3.ParquetPageSize.IsUnknown() {
+			state.OutputZadaraS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputZadaraS3.ShouldLogInvalidRows.IsNull() && !api.OutputZadaraS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputZadaraS3.ShouldLogInvalidRows = api.OutputZadaraS3.ShouldLogInvalidRows
+		} else if state.OutputZadaraS3.ShouldLogInvalidRows.IsNull() || state.OutputZadaraS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputZadaraS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.KeyValueMetadata.IsNull() && !api.OutputZadaraS3.KeyValueMetadata.IsUnknown() {
+			state.OutputZadaraS3.KeyValueMetadata = api.OutputZadaraS3.KeyValueMetadata
+		} else if state.OutputZadaraS3.KeyValueMetadata.IsNull() || state.OutputZadaraS3.KeyValueMetadata.IsUnknown() {
+			state.OutputZadaraS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputZadaraS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputZadaraS3.KeyValueMetadata.IsNull() || state.OutputZadaraS3.KeyValueMetadata.IsUnknown() {
+			state.OutputZadaraS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputZadaraS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputZadaraS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputZadaraS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputZadaraS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputZadaraS3.EnableStatistics.IsNull() && !api.OutputZadaraS3.EnableStatistics.IsUnknown() {
+			state.OutputZadaraS3.EnableStatistics = api.OutputZadaraS3.EnableStatistics
+		} else if state.OutputZadaraS3.EnableStatistics.IsNull() || state.OutputZadaraS3.EnableStatistics.IsUnknown() {
+			state.OutputZadaraS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.EnableWritePageIndex.IsNull() && !api.OutputZadaraS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputZadaraS3.EnableWritePageIndex = api.OutputZadaraS3.EnableWritePageIndex
+		} else if state.OutputZadaraS3.EnableWritePageIndex.IsNull() || state.OutputZadaraS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputZadaraS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.EnablePageChecksum.IsNull() && !api.OutputZadaraS3.EnablePageChecksum.IsUnknown() {
+			state.OutputZadaraS3.EnablePageChecksum = api.OutputZadaraS3.EnablePageChecksum
+		} else if state.OutputZadaraS3.EnablePageChecksum.IsNull() || state.OutputZadaraS3.EnablePageChecksum.IsUnknown() {
+			state.OutputZadaraS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputZadaraS3.EmptyDirCleanupSec.IsNull() && !api.OutputZadaraS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputZadaraS3.EmptyDirCleanupSec = api.OutputZadaraS3.EmptyDirCleanupSec
+		} else if state.OutputZadaraS3.EmptyDirCleanupSec.IsNull() || state.OutputZadaraS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputZadaraS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.DirectoryBatchSize.IsNull() && !api.OutputZadaraS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputZadaraS3.DirectoryBatchSize = api.OutputZadaraS3.DirectoryBatchSize
+		} else if state.OutputZadaraS3.DirectoryBatchSize.IsNull() || state.OutputZadaraS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputZadaraS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputZadaraS3.DeadletterPath.IsNull() && !api.OutputZadaraS3.DeadletterPath.IsUnknown() {
+			state.OutputZadaraS3.DeadletterPath = api.OutputZadaraS3.DeadletterPath
+		} else if state.OutputZadaraS3.DeadletterPath.IsNull() || state.OutputZadaraS3.DeadletterPath.IsUnknown() {
+			state.OutputZadaraS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputZadaraS3.MaxRetryNum.IsNull() && !api.OutputZadaraS3.MaxRetryNum.IsUnknown() {
+			state.OutputZadaraS3.MaxRetryNum = api.OutputZadaraS3.MaxRetryNum
+		} else if state.OutputZadaraS3.MaxRetryNum.IsNull() || state.OutputZadaraS3.MaxRetryNum.IsUnknown() {
+			state.OutputZadaraS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputFujitsuEternusS3 != nil {
+		if state.OutputFujitsuEternusS3 == nil {
+			state.OutputFujitsuEternusS3 = &OutputFujitsuEternusS3Model{}
+		}
+		if !api.OutputFujitsuEternusS3.ID.IsNull() && !api.OutputFujitsuEternusS3.ID.IsUnknown() {
+			state.OutputFujitsuEternusS3.ID = api.OutputFujitsuEternusS3.ID
+		} else if state.OutputFujitsuEternusS3.ID.IsNull() || state.OutputFujitsuEternusS3.ID.IsUnknown() {
+			state.OutputFujitsuEternusS3.ID = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Type.IsNull() && !api.OutputFujitsuEternusS3.Type.IsUnknown() {
+			state.OutputFujitsuEternusS3.Type = api.OutputFujitsuEternusS3.Type
+		} else if state.OutputFujitsuEternusS3.Type.IsNull() || state.OutputFujitsuEternusS3.Type.IsUnknown() {
+			state.OutputFujitsuEternusS3.Type = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Pipeline.IsNull() && !api.OutputFujitsuEternusS3.Pipeline.IsUnknown() {
+			state.OutputFujitsuEternusS3.Pipeline = api.OutputFujitsuEternusS3.Pipeline
+		} else if state.OutputFujitsuEternusS3.Pipeline.IsNull() || state.OutputFujitsuEternusS3.Pipeline.IsUnknown() {
+			state.OutputFujitsuEternusS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.SystemFields.IsNull() && !api.OutputFujitsuEternusS3.SystemFields.IsUnknown() {
+			state.OutputFujitsuEternusS3.SystemFields = api.OutputFujitsuEternusS3.SystemFields
+		} else if state.OutputFujitsuEternusS3.SystemFields.IsNull() || state.OutputFujitsuEternusS3.SystemFields.IsUnknown() {
+			state.OutputFujitsuEternusS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputFujitsuEternusS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputFujitsuEternusS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputFujitsuEternusS3.Environment.IsNull() && !api.OutputFujitsuEternusS3.Environment.IsUnknown() {
+			state.OutputFujitsuEternusS3.Environment = api.OutputFujitsuEternusS3.Environment
+		} else if state.OutputFujitsuEternusS3.Environment.IsNull() || state.OutputFujitsuEternusS3.Environment.IsUnknown() {
+			state.OutputFujitsuEternusS3.Environment = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Streamtags.IsNull() && !api.OutputFujitsuEternusS3.Streamtags.IsUnknown() {
+			state.OutputFujitsuEternusS3.Streamtags = api.OutputFujitsuEternusS3.Streamtags
+		} else if state.OutputFujitsuEternusS3.Streamtags.IsNull() || state.OutputFujitsuEternusS3.Streamtags.IsUnknown() {
+			state.OutputFujitsuEternusS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputFujitsuEternusS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputFujitsuEternusS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputFujitsuEternusS3.SchemaMonitorSettings.IsNull() && !api.OutputFujitsuEternusS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputFujitsuEternusS3.SchemaMonitorSettings = api.OutputFujitsuEternusS3.SchemaMonitorSettings
+		} else if state.OutputFujitsuEternusS3.SchemaMonitorSettings.IsNull() || state.OutputFujitsuEternusS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputFujitsuEternusS3.SchemaMonitorSettings = types.ObjectNull(OutputFujitsuEternusS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputFujitsuEternusS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputFujitsuEternusS3.SchemaMonitorSettings = types.ObjectNull(OutputFujitsuEternusS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputFujitsuEternusS3.AwsAuthenticationMethod.IsNull() && !api.OutputFujitsuEternusS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputFujitsuEternusS3.AwsAuthenticationMethod = api.OutputFujitsuEternusS3.AwsAuthenticationMethod
+		} else if state.OutputFujitsuEternusS3.AwsAuthenticationMethod.IsNull() || state.OutputFujitsuEternusS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputFujitsuEternusS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.ReuseConnections.IsNull() && !api.OutputFujitsuEternusS3.ReuseConnections.IsUnknown() {
+			state.OutputFujitsuEternusS3.ReuseConnections = api.OutputFujitsuEternusS3.ReuseConnections
+		} else if state.OutputFujitsuEternusS3.ReuseConnections.IsNull() || state.OutputFujitsuEternusS3.ReuseConnections.IsUnknown() {
+			state.OutputFujitsuEternusS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.RejectUnauthorized.IsNull() && !api.OutputFujitsuEternusS3.RejectUnauthorized.IsUnknown() {
+			state.OutputFujitsuEternusS3.RejectUnauthorized = api.OutputFujitsuEternusS3.RejectUnauthorized
+		} else if state.OutputFujitsuEternusS3.RejectUnauthorized.IsNull() || state.OutputFujitsuEternusS3.RejectUnauthorized.IsUnknown() {
+			state.OutputFujitsuEternusS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.Bucket.IsNull() && !api.OutputFujitsuEternusS3.Bucket.IsUnknown() {
+			state.OutputFujitsuEternusS3.Bucket = api.OutputFujitsuEternusS3.Bucket
+		} else if state.OutputFujitsuEternusS3.Bucket.IsNull() || state.OutputFujitsuEternusS3.Bucket.IsUnknown() {
+			state.OutputFujitsuEternusS3.Bucket = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Region.IsNull() && !api.OutputFujitsuEternusS3.Region.IsUnknown() {
+			state.OutputFujitsuEternusS3.Region = api.OutputFujitsuEternusS3.Region
+		} else if state.OutputFujitsuEternusS3.Region.IsNull() || state.OutputFujitsuEternusS3.Region.IsUnknown() {
+			state.OutputFujitsuEternusS3.Region = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.DestPath.IsNull() && !api.OutputFujitsuEternusS3.DestPath.IsUnknown() {
+			state.OutputFujitsuEternusS3.DestPath = api.OutputFujitsuEternusS3.DestPath
+		} else if state.OutputFujitsuEternusS3.DestPath.IsNull() || state.OutputFujitsuEternusS3.DestPath.IsUnknown() {
+			state.OutputFujitsuEternusS3.DestPath = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.MaxConcurrentFileParts.IsNull() && !api.OutputFujitsuEternusS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxConcurrentFileParts = api.OutputFujitsuEternusS3.MaxConcurrentFileParts
+		} else if state.OutputFujitsuEternusS3.MaxConcurrentFileParts.IsNull() || state.OutputFujitsuEternusS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.VerifyPermissions.IsNull() && !api.OutputFujitsuEternusS3.VerifyPermissions.IsUnknown() {
+			state.OutputFujitsuEternusS3.VerifyPermissions = api.OutputFujitsuEternusS3.VerifyPermissions
+		} else if state.OutputFujitsuEternusS3.VerifyPermissions.IsNull() || state.OutputFujitsuEternusS3.VerifyPermissions.IsUnknown() {
+			state.OutputFujitsuEternusS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure = api.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure
+		} else if state.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.StagePath.IsNull() && !api.OutputFujitsuEternusS3.StagePath.IsUnknown() {
+			state.OutputFujitsuEternusS3.StagePath = api.OutputFujitsuEternusS3.StagePath
+		} else if state.OutputFujitsuEternusS3.StagePath.IsNull() || state.OutputFujitsuEternusS3.StagePath.IsUnknown() {
+			state.OutputFujitsuEternusS3.StagePath = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.AddIDToStagePath.IsNull() && !api.OutputFujitsuEternusS3.AddIDToStagePath.IsUnknown() {
+			state.OutputFujitsuEternusS3.AddIDToStagePath = api.OutputFujitsuEternusS3.AddIDToStagePath
+		} else if state.OutputFujitsuEternusS3.AddIDToStagePath.IsNull() || state.OutputFujitsuEternusS3.AddIDToStagePath.IsUnknown() {
+			state.OutputFujitsuEternusS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.RemoveEmptyDirs.IsNull() && !api.OutputFujitsuEternusS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputFujitsuEternusS3.RemoveEmptyDirs = api.OutputFujitsuEternusS3.RemoveEmptyDirs
+		} else if state.OutputFujitsuEternusS3.RemoveEmptyDirs.IsNull() || state.OutputFujitsuEternusS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputFujitsuEternusS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.PartitionExpr.IsNull() && !api.OutputFujitsuEternusS3.PartitionExpr.IsUnknown() {
+			state.OutputFujitsuEternusS3.PartitionExpr = api.OutputFujitsuEternusS3.PartitionExpr
+		} else if state.OutputFujitsuEternusS3.PartitionExpr.IsNull() || state.OutputFujitsuEternusS3.PartitionExpr.IsUnknown() {
+			state.OutputFujitsuEternusS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Format.IsNull() && !api.OutputFujitsuEternusS3.Format.IsUnknown() {
+			state.OutputFujitsuEternusS3.Format = api.OutputFujitsuEternusS3.Format
+		} else if state.OutputFujitsuEternusS3.Format.IsNull() || state.OutputFujitsuEternusS3.Format.IsUnknown() {
+			state.OutputFujitsuEternusS3.Format = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.BaseFileName.IsNull() && !api.OutputFujitsuEternusS3.BaseFileName.IsUnknown() {
+			state.OutputFujitsuEternusS3.BaseFileName = api.OutputFujitsuEternusS3.BaseFileName
+		} else if state.OutputFujitsuEternusS3.BaseFileName.IsNull() || state.OutputFujitsuEternusS3.BaseFileName.IsUnknown() {
+			state.OutputFujitsuEternusS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.FileNameSuffix.IsNull() && !api.OutputFujitsuEternusS3.FileNameSuffix.IsUnknown() {
+			state.OutputFujitsuEternusS3.FileNameSuffix = api.OutputFujitsuEternusS3.FileNameSuffix
+		} else if state.OutputFujitsuEternusS3.FileNameSuffix.IsNull() || state.OutputFujitsuEternusS3.FileNameSuffix.IsUnknown() {
+			state.OutputFujitsuEternusS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.MaxFileSizeMB.IsNull() && !api.OutputFujitsuEternusS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxFileSizeMB = api.OutputFujitsuEternusS3.MaxFileSizeMB
+		} else if state.OutputFujitsuEternusS3.MaxFileSizeMB.IsNull() || state.OutputFujitsuEternusS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.MaxFileOpenTimeSec.IsNull() && !api.OutputFujitsuEternusS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxFileOpenTimeSec = api.OutputFujitsuEternusS3.MaxFileOpenTimeSec
+		} else if state.OutputFujitsuEternusS3.MaxFileOpenTimeSec.IsNull() || state.OutputFujitsuEternusS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.MaxFileIDleTimeSec.IsNull() && !api.OutputFujitsuEternusS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxFileIDleTimeSec = api.OutputFujitsuEternusS3.MaxFileIDleTimeSec
+		} else if state.OutputFujitsuEternusS3.MaxFileIDleTimeSec.IsNull() || state.OutputFujitsuEternusS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.MaxOpenFiles.IsNull() && !api.OutputFujitsuEternusS3.MaxOpenFiles.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxOpenFiles = api.OutputFujitsuEternusS3.MaxOpenFiles
+		} else if state.OutputFujitsuEternusS3.MaxOpenFiles.IsNull() || state.OutputFujitsuEternusS3.MaxOpenFiles.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.HeaderLine.IsNull() && !api.OutputFujitsuEternusS3.HeaderLine.IsUnknown() {
+			state.OutputFujitsuEternusS3.HeaderLine = api.OutputFujitsuEternusS3.HeaderLine
+		} else if state.OutputFujitsuEternusS3.HeaderLine.IsNull() || state.OutputFujitsuEternusS3.HeaderLine.IsUnknown() {
+			state.OutputFujitsuEternusS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.WriteHighWaterMark.IsNull() && !api.OutputFujitsuEternusS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputFujitsuEternusS3.WriteHighWaterMark = api.OutputFujitsuEternusS3.WriteHighWaterMark
+		} else if state.OutputFujitsuEternusS3.WriteHighWaterMark.IsNull() || state.OutputFujitsuEternusS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputFujitsuEternusS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.OnBackpressure.IsNull() && !api.OutputFujitsuEternusS3.OnBackpressure.IsUnknown() {
+			state.OutputFujitsuEternusS3.OnBackpressure = api.OutputFujitsuEternusS3.OnBackpressure
+		} else if state.OutputFujitsuEternusS3.OnBackpressure.IsNull() || state.OutputFujitsuEternusS3.OnBackpressure.IsUnknown() {
+			state.OutputFujitsuEternusS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.DeadletterEnabled.IsNull() && !api.OutputFujitsuEternusS3.DeadletterEnabled.IsUnknown() {
+			state.OutputFujitsuEternusS3.DeadletterEnabled = api.OutputFujitsuEternusS3.DeadletterEnabled
+		} else if state.OutputFujitsuEternusS3.DeadletterEnabled.IsNull() || state.OutputFujitsuEternusS3.DeadletterEnabled.IsUnknown() {
+			state.OutputFujitsuEternusS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.OnDiskFullBackpressure.IsNull() && !api.OutputFujitsuEternusS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputFujitsuEternusS3.OnDiskFullBackpressure = api.OutputFujitsuEternusS3.OnDiskFullBackpressure
+		} else if state.OutputFujitsuEternusS3.OnDiskFullBackpressure.IsNull() || state.OutputFujitsuEternusS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputFujitsuEternusS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.ForceCloseOnShutdown.IsNull() && !api.OutputFujitsuEternusS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputFujitsuEternusS3.ForceCloseOnShutdown = api.OutputFujitsuEternusS3.ForceCloseOnShutdown
+		} else if state.OutputFujitsuEternusS3.ForceCloseOnShutdown.IsNull() || state.OutputFujitsuEternusS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputFujitsuEternusS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.RetrySettings.IsNull() && !api.OutputFujitsuEternusS3.RetrySettings.IsUnknown() {
+			state.OutputFujitsuEternusS3.RetrySettings = api.OutputFujitsuEternusS3.RetrySettings
+		} else if state.OutputFujitsuEternusS3.RetrySettings.IsNull() || state.OutputFujitsuEternusS3.RetrySettings.IsUnknown() {
+			state.OutputFujitsuEternusS3.RetrySettings = types.ObjectNull(OutputFujitsuEternusS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputFujitsuEternusS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputFujitsuEternusS3.RetrySettings = types.ObjectNull(OutputFujitsuEternusS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputFujitsuEternusS3.Orphans.IsNull() && !api.OutputFujitsuEternusS3.Orphans.IsUnknown() {
+			state.OutputFujitsuEternusS3.Orphans = api.OutputFujitsuEternusS3.Orphans
+		} else if state.OutputFujitsuEternusS3.Orphans.IsNull() || state.OutputFujitsuEternusS3.Orphans.IsUnknown() {
+			state.OutputFujitsuEternusS3.Orphans = types.ObjectNull(OutputFujitsuEternusS3OrphansAttrTypes())
+		}
+		if len(state.OutputFujitsuEternusS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputFujitsuEternusS3.Orphans = types.ObjectNull(OutputFujitsuEternusS3OrphansAttrTypes())
+		}
+		if !api.OutputFujitsuEternusS3.Endpoint.IsNull() && !api.OutputFujitsuEternusS3.Endpoint.IsUnknown() {
+			state.OutputFujitsuEternusS3.Endpoint = api.OutputFujitsuEternusS3.Endpoint
+		} else if state.OutputFujitsuEternusS3.Endpoint.IsNull() || state.OutputFujitsuEternusS3.Endpoint.IsUnknown() {
+			state.OutputFujitsuEternusS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Description.IsNull() && !api.OutputFujitsuEternusS3.Description.IsUnknown() {
+			state.OutputFujitsuEternusS3.Description = api.OutputFujitsuEternusS3.Description
+		} else if state.OutputFujitsuEternusS3.Description.IsNull() || state.OutputFujitsuEternusS3.Description.IsUnknown() {
+			state.OutputFujitsuEternusS3.Description = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.AwsSecret.IsNull() && !api.OutputFujitsuEternusS3.AwsSecret.IsUnknown() {
+			state.OutputFujitsuEternusS3.AwsSecret = api.OutputFujitsuEternusS3.AwsSecret
+		} else if state.OutputFujitsuEternusS3.AwsSecret.IsNull() || state.OutputFujitsuEternusS3.AwsSecret.IsUnknown() {
+			state.OutputFujitsuEternusS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.Compress.IsNull() && !api.OutputFujitsuEternusS3.Compress.IsUnknown() {
+			state.OutputFujitsuEternusS3.Compress = api.OutputFujitsuEternusS3.Compress
+		} else if state.OutputFujitsuEternusS3.Compress.IsNull() || state.OutputFujitsuEternusS3.Compress.IsUnknown() {
+			state.OutputFujitsuEternusS3.Compress = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.CompressionLevel.IsNull() && !api.OutputFujitsuEternusS3.CompressionLevel.IsUnknown() {
+			state.OutputFujitsuEternusS3.CompressionLevel = api.OutputFujitsuEternusS3.CompressionLevel
+		} else if state.OutputFujitsuEternusS3.CompressionLevel.IsNull() || state.OutputFujitsuEternusS3.CompressionLevel.IsUnknown() {
+			state.OutputFujitsuEternusS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.AutomaticSchema.IsNull() && !api.OutputFujitsuEternusS3.AutomaticSchema.IsUnknown() {
+			state.OutputFujitsuEternusS3.AutomaticSchema = api.OutputFujitsuEternusS3.AutomaticSchema
+		} else if state.OutputFujitsuEternusS3.AutomaticSchema.IsNull() || state.OutputFujitsuEternusS3.AutomaticSchema.IsUnknown() {
+			state.OutputFujitsuEternusS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.ParquetSchema.IsNull() && !api.OutputFujitsuEternusS3.ParquetSchema.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetSchema = api.OutputFujitsuEternusS3.ParquetSchema
+		} else if state.OutputFujitsuEternusS3.ParquetSchema.IsNull() || state.OutputFujitsuEternusS3.ParquetSchema.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.ParquetVersion.IsNull() && !api.OutputFujitsuEternusS3.ParquetVersion.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetVersion = api.OutputFujitsuEternusS3.ParquetVersion
+		} else if state.OutputFujitsuEternusS3.ParquetVersion.IsNull() || state.OutputFujitsuEternusS3.ParquetVersion.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.ParquetDataPageVersion.IsNull() && !api.OutputFujitsuEternusS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetDataPageVersion = api.OutputFujitsuEternusS3.ParquetDataPageVersion
+		} else if state.OutputFujitsuEternusS3.ParquetDataPageVersion.IsNull() || state.OutputFujitsuEternusS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.ParquetRowGroupLength.IsNull() && !api.OutputFujitsuEternusS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetRowGroupLength = api.OutputFujitsuEternusS3.ParquetRowGroupLength
+		} else if state.OutputFujitsuEternusS3.ParquetRowGroupLength.IsNull() || state.OutputFujitsuEternusS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.ParquetPageSize.IsNull() && !api.OutputFujitsuEternusS3.ParquetPageSize.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetPageSize = api.OutputFujitsuEternusS3.ParquetPageSize
+		} else if state.OutputFujitsuEternusS3.ParquetPageSize.IsNull() || state.OutputFujitsuEternusS3.ParquetPageSize.IsUnknown() {
+			state.OutputFujitsuEternusS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.ShouldLogInvalidRows.IsNull() && !api.OutputFujitsuEternusS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputFujitsuEternusS3.ShouldLogInvalidRows = api.OutputFujitsuEternusS3.ShouldLogInvalidRows
+		} else if state.OutputFujitsuEternusS3.ShouldLogInvalidRows.IsNull() || state.OutputFujitsuEternusS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputFujitsuEternusS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.KeyValueMetadata.IsNull() && !api.OutputFujitsuEternusS3.KeyValueMetadata.IsUnknown() {
+			state.OutputFujitsuEternusS3.KeyValueMetadata = api.OutputFujitsuEternusS3.KeyValueMetadata
+		} else if state.OutputFujitsuEternusS3.KeyValueMetadata.IsNull() || state.OutputFujitsuEternusS3.KeyValueMetadata.IsUnknown() {
+			state.OutputFujitsuEternusS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputFujitsuEternusS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputFujitsuEternusS3.KeyValueMetadata.IsNull() || state.OutputFujitsuEternusS3.KeyValueMetadata.IsUnknown() {
+			state.OutputFujitsuEternusS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputFujitsuEternusS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputFujitsuEternusS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputFujitsuEternusS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputFujitsuEternusS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputFujitsuEternusS3.EnableStatistics.IsNull() && !api.OutputFujitsuEternusS3.EnableStatistics.IsUnknown() {
+			state.OutputFujitsuEternusS3.EnableStatistics = api.OutputFujitsuEternusS3.EnableStatistics
+		} else if state.OutputFujitsuEternusS3.EnableStatistics.IsNull() || state.OutputFujitsuEternusS3.EnableStatistics.IsUnknown() {
+			state.OutputFujitsuEternusS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.EnableWritePageIndex.IsNull() && !api.OutputFujitsuEternusS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputFujitsuEternusS3.EnableWritePageIndex = api.OutputFujitsuEternusS3.EnableWritePageIndex
+		} else if state.OutputFujitsuEternusS3.EnableWritePageIndex.IsNull() || state.OutputFujitsuEternusS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputFujitsuEternusS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.EnablePageChecksum.IsNull() && !api.OutputFujitsuEternusS3.EnablePageChecksum.IsUnknown() {
+			state.OutputFujitsuEternusS3.EnablePageChecksum = api.OutputFujitsuEternusS3.EnablePageChecksum
+		} else if state.OutputFujitsuEternusS3.EnablePageChecksum.IsNull() || state.OutputFujitsuEternusS3.EnablePageChecksum.IsUnknown() {
+			state.OutputFujitsuEternusS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputFujitsuEternusS3.EmptyDirCleanupSec.IsNull() && !api.OutputFujitsuEternusS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputFujitsuEternusS3.EmptyDirCleanupSec = api.OutputFujitsuEternusS3.EmptyDirCleanupSec
+		} else if state.OutputFujitsuEternusS3.EmptyDirCleanupSec.IsNull() || state.OutputFujitsuEternusS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputFujitsuEternusS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.DirectoryBatchSize.IsNull() && !api.OutputFujitsuEternusS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputFujitsuEternusS3.DirectoryBatchSize = api.OutputFujitsuEternusS3.DirectoryBatchSize
+		} else if state.OutputFujitsuEternusS3.DirectoryBatchSize.IsNull() || state.OutputFujitsuEternusS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputFujitsuEternusS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputFujitsuEternusS3.DeadletterPath.IsNull() && !api.OutputFujitsuEternusS3.DeadletterPath.IsUnknown() {
+			state.OutputFujitsuEternusS3.DeadletterPath = api.OutputFujitsuEternusS3.DeadletterPath
+		} else if state.OutputFujitsuEternusS3.DeadletterPath.IsNull() || state.OutputFujitsuEternusS3.DeadletterPath.IsUnknown() {
+			state.OutputFujitsuEternusS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputFujitsuEternusS3.MaxRetryNum.IsNull() && !api.OutputFujitsuEternusS3.MaxRetryNum.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxRetryNum = api.OutputFujitsuEternusS3.MaxRetryNum
+		} else if state.OutputFujitsuEternusS3.MaxRetryNum.IsNull() || state.OutputFujitsuEternusS3.MaxRetryNum.IsUnknown() {
+			state.OutputFujitsuEternusS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputDatacoreSwarmS3 != nil {
+		if state.OutputDatacoreSwarmS3 == nil {
+			state.OutputDatacoreSwarmS3 = &OutputDatacoreSwarmS3Model{}
+		}
+		if !api.OutputDatacoreSwarmS3.ID.IsNull() && !api.OutputDatacoreSwarmS3.ID.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ID = api.OutputDatacoreSwarmS3.ID
+		} else if state.OutputDatacoreSwarmS3.ID.IsNull() || state.OutputDatacoreSwarmS3.ID.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ID = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Type.IsNull() && !api.OutputDatacoreSwarmS3.Type.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Type = api.OutputDatacoreSwarmS3.Type
+		} else if state.OutputDatacoreSwarmS3.Type.IsNull() || state.OutputDatacoreSwarmS3.Type.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Type = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Pipeline.IsNull() && !api.OutputDatacoreSwarmS3.Pipeline.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Pipeline = api.OutputDatacoreSwarmS3.Pipeline
+		} else if state.OutputDatacoreSwarmS3.Pipeline.IsNull() || state.OutputDatacoreSwarmS3.Pipeline.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.SystemFields.IsNull() && !api.OutputDatacoreSwarmS3.SystemFields.IsUnknown() {
+			state.OutputDatacoreSwarmS3.SystemFields = api.OutputDatacoreSwarmS3.SystemFields
+		} else if state.OutputDatacoreSwarmS3.SystemFields.IsNull() || state.OutputDatacoreSwarmS3.SystemFields.IsUnknown() {
+			state.OutputDatacoreSwarmS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputDatacoreSwarmS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputDatacoreSwarmS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputDatacoreSwarmS3.Environment.IsNull() && !api.OutputDatacoreSwarmS3.Environment.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Environment = api.OutputDatacoreSwarmS3.Environment
+		} else if state.OutputDatacoreSwarmS3.Environment.IsNull() || state.OutputDatacoreSwarmS3.Environment.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Environment = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Streamtags.IsNull() && !api.OutputDatacoreSwarmS3.Streamtags.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Streamtags = api.OutputDatacoreSwarmS3.Streamtags
+		} else if state.OutputDatacoreSwarmS3.Streamtags.IsNull() || state.OutputDatacoreSwarmS3.Streamtags.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputDatacoreSwarmS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputDatacoreSwarmS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputDatacoreSwarmS3.SchemaMonitorSettings.IsNull() && !api.OutputDatacoreSwarmS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputDatacoreSwarmS3.SchemaMonitorSettings = api.OutputDatacoreSwarmS3.SchemaMonitorSettings
+		} else if state.OutputDatacoreSwarmS3.SchemaMonitorSettings.IsNull() || state.OutputDatacoreSwarmS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputDatacoreSwarmS3.SchemaMonitorSettings = types.ObjectNull(OutputDatacoreSwarmS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputDatacoreSwarmS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputDatacoreSwarmS3.SchemaMonitorSettings = types.ObjectNull(OutputDatacoreSwarmS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputDatacoreSwarmS3.AwsAuthenticationMethod.IsNull() && !api.OutputDatacoreSwarmS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AwsAuthenticationMethod = api.OutputDatacoreSwarmS3.AwsAuthenticationMethod
+		} else if state.OutputDatacoreSwarmS3.AwsAuthenticationMethod.IsNull() || state.OutputDatacoreSwarmS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ReuseConnections.IsNull() && !api.OutputDatacoreSwarmS3.ReuseConnections.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ReuseConnections = api.OutputDatacoreSwarmS3.ReuseConnections
+		} else if state.OutputDatacoreSwarmS3.ReuseConnections.IsNull() || state.OutputDatacoreSwarmS3.ReuseConnections.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.RejectUnauthorized.IsNull() && !api.OutputDatacoreSwarmS3.RejectUnauthorized.IsUnknown() {
+			state.OutputDatacoreSwarmS3.RejectUnauthorized = api.OutputDatacoreSwarmS3.RejectUnauthorized
+		} else if state.OutputDatacoreSwarmS3.RejectUnauthorized.IsNull() || state.OutputDatacoreSwarmS3.RejectUnauthorized.IsUnknown() {
+			state.OutputDatacoreSwarmS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Bucket.IsNull() && !api.OutputDatacoreSwarmS3.Bucket.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Bucket = api.OutputDatacoreSwarmS3.Bucket
+		} else if state.OutputDatacoreSwarmS3.Bucket.IsNull() || state.OutputDatacoreSwarmS3.Bucket.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Bucket = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Region.IsNull() && !api.OutputDatacoreSwarmS3.Region.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Region = api.OutputDatacoreSwarmS3.Region
+		} else if state.OutputDatacoreSwarmS3.Region.IsNull() || state.OutputDatacoreSwarmS3.Region.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Region = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.DestPath.IsNull() && !api.OutputDatacoreSwarmS3.DestPath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DestPath = api.OutputDatacoreSwarmS3.DestPath
+		} else if state.OutputDatacoreSwarmS3.DestPath.IsNull() || state.OutputDatacoreSwarmS3.DestPath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DestPath = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxConcurrentFileParts.IsNull() && !api.OutputDatacoreSwarmS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxConcurrentFileParts = api.OutputDatacoreSwarmS3.MaxConcurrentFileParts
+		} else if state.OutputDatacoreSwarmS3.MaxConcurrentFileParts.IsNull() || state.OutputDatacoreSwarmS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.VerifyPermissions.IsNull() && !api.OutputDatacoreSwarmS3.VerifyPermissions.IsUnknown() {
+			state.OutputDatacoreSwarmS3.VerifyPermissions = api.OutputDatacoreSwarmS3.VerifyPermissions
+		} else if state.OutputDatacoreSwarmS3.VerifyPermissions.IsNull() || state.OutputDatacoreSwarmS3.VerifyPermissions.IsUnknown() {
+			state.OutputDatacoreSwarmS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure = api.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure
+		} else if state.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.StagePath.IsNull() && !api.OutputDatacoreSwarmS3.StagePath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.StagePath = api.OutputDatacoreSwarmS3.StagePath
+		} else if state.OutputDatacoreSwarmS3.StagePath.IsNull() || state.OutputDatacoreSwarmS3.StagePath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.StagePath = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.AddIDToStagePath.IsNull() && !api.OutputDatacoreSwarmS3.AddIDToStagePath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AddIDToStagePath = api.OutputDatacoreSwarmS3.AddIDToStagePath
+		} else if state.OutputDatacoreSwarmS3.AddIDToStagePath.IsNull() || state.OutputDatacoreSwarmS3.AddIDToStagePath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.RemoveEmptyDirs.IsNull() && !api.OutputDatacoreSwarmS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputDatacoreSwarmS3.RemoveEmptyDirs = api.OutputDatacoreSwarmS3.RemoveEmptyDirs
+		} else if state.OutputDatacoreSwarmS3.RemoveEmptyDirs.IsNull() || state.OutputDatacoreSwarmS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputDatacoreSwarmS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.PartitionExpr.IsNull() && !api.OutputDatacoreSwarmS3.PartitionExpr.IsUnknown() {
+			state.OutputDatacoreSwarmS3.PartitionExpr = api.OutputDatacoreSwarmS3.PartitionExpr
+		} else if state.OutputDatacoreSwarmS3.PartitionExpr.IsNull() || state.OutputDatacoreSwarmS3.PartitionExpr.IsUnknown() {
+			state.OutputDatacoreSwarmS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Format.IsNull() && !api.OutputDatacoreSwarmS3.Format.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Format = api.OutputDatacoreSwarmS3.Format
+		} else if state.OutputDatacoreSwarmS3.Format.IsNull() || state.OutputDatacoreSwarmS3.Format.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Format = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.BaseFileName.IsNull() && !api.OutputDatacoreSwarmS3.BaseFileName.IsUnknown() {
+			state.OutputDatacoreSwarmS3.BaseFileName = api.OutputDatacoreSwarmS3.BaseFileName
+		} else if state.OutputDatacoreSwarmS3.BaseFileName.IsNull() || state.OutputDatacoreSwarmS3.BaseFileName.IsUnknown() {
+			state.OutputDatacoreSwarmS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.FileNameSuffix.IsNull() && !api.OutputDatacoreSwarmS3.FileNameSuffix.IsUnknown() {
+			state.OutputDatacoreSwarmS3.FileNameSuffix = api.OutputDatacoreSwarmS3.FileNameSuffix
+		} else if state.OutputDatacoreSwarmS3.FileNameSuffix.IsNull() || state.OutputDatacoreSwarmS3.FileNameSuffix.IsUnknown() {
+			state.OutputDatacoreSwarmS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxFileSizeMB.IsNull() && !api.OutputDatacoreSwarmS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxFileSizeMB = api.OutputDatacoreSwarmS3.MaxFileSizeMB
+		} else if state.OutputDatacoreSwarmS3.MaxFileSizeMB.IsNull() || state.OutputDatacoreSwarmS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxFileOpenTimeSec.IsNull() && !api.OutputDatacoreSwarmS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxFileOpenTimeSec = api.OutputDatacoreSwarmS3.MaxFileOpenTimeSec
+		} else if state.OutputDatacoreSwarmS3.MaxFileOpenTimeSec.IsNull() || state.OutputDatacoreSwarmS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxFileIDleTimeSec.IsNull() && !api.OutputDatacoreSwarmS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxFileIDleTimeSec = api.OutputDatacoreSwarmS3.MaxFileIDleTimeSec
+		} else if state.OutputDatacoreSwarmS3.MaxFileIDleTimeSec.IsNull() || state.OutputDatacoreSwarmS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxOpenFiles.IsNull() && !api.OutputDatacoreSwarmS3.MaxOpenFiles.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxOpenFiles = api.OutputDatacoreSwarmS3.MaxOpenFiles
+		} else if state.OutputDatacoreSwarmS3.MaxOpenFiles.IsNull() || state.OutputDatacoreSwarmS3.MaxOpenFiles.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.HeaderLine.IsNull() && !api.OutputDatacoreSwarmS3.HeaderLine.IsUnknown() {
+			state.OutputDatacoreSwarmS3.HeaderLine = api.OutputDatacoreSwarmS3.HeaderLine
+		} else if state.OutputDatacoreSwarmS3.HeaderLine.IsNull() || state.OutputDatacoreSwarmS3.HeaderLine.IsUnknown() {
+			state.OutputDatacoreSwarmS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.WriteHighWaterMark.IsNull() && !api.OutputDatacoreSwarmS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputDatacoreSwarmS3.WriteHighWaterMark = api.OutputDatacoreSwarmS3.WriteHighWaterMark
+		} else if state.OutputDatacoreSwarmS3.WriteHighWaterMark.IsNull() || state.OutputDatacoreSwarmS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputDatacoreSwarmS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.OnBackpressure.IsNull() && !api.OutputDatacoreSwarmS3.OnBackpressure.IsUnknown() {
+			state.OutputDatacoreSwarmS3.OnBackpressure = api.OutputDatacoreSwarmS3.OnBackpressure
+		} else if state.OutputDatacoreSwarmS3.OnBackpressure.IsNull() || state.OutputDatacoreSwarmS3.OnBackpressure.IsUnknown() {
+			state.OutputDatacoreSwarmS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.DeadletterEnabled.IsNull() && !api.OutputDatacoreSwarmS3.DeadletterEnabled.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DeadletterEnabled = api.OutputDatacoreSwarmS3.DeadletterEnabled
+		} else if state.OutputDatacoreSwarmS3.DeadletterEnabled.IsNull() || state.OutputDatacoreSwarmS3.DeadletterEnabled.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.OnDiskFullBackpressure.IsNull() && !api.OutputDatacoreSwarmS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputDatacoreSwarmS3.OnDiskFullBackpressure = api.OutputDatacoreSwarmS3.OnDiskFullBackpressure
+		} else if state.OutputDatacoreSwarmS3.OnDiskFullBackpressure.IsNull() || state.OutputDatacoreSwarmS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputDatacoreSwarmS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ForceCloseOnShutdown.IsNull() && !api.OutputDatacoreSwarmS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ForceCloseOnShutdown = api.OutputDatacoreSwarmS3.ForceCloseOnShutdown
+		} else if state.OutputDatacoreSwarmS3.ForceCloseOnShutdown.IsNull() || state.OutputDatacoreSwarmS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.RetrySettings.IsNull() && !api.OutputDatacoreSwarmS3.RetrySettings.IsUnknown() {
+			state.OutputDatacoreSwarmS3.RetrySettings = api.OutputDatacoreSwarmS3.RetrySettings
+		} else if state.OutputDatacoreSwarmS3.RetrySettings.IsNull() || state.OutputDatacoreSwarmS3.RetrySettings.IsUnknown() {
+			state.OutputDatacoreSwarmS3.RetrySettings = types.ObjectNull(OutputDatacoreSwarmS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputDatacoreSwarmS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputDatacoreSwarmS3.RetrySettings = types.ObjectNull(OutputDatacoreSwarmS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputDatacoreSwarmS3.Orphans.IsNull() && !api.OutputDatacoreSwarmS3.Orphans.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Orphans = api.OutputDatacoreSwarmS3.Orphans
+		} else if state.OutputDatacoreSwarmS3.Orphans.IsNull() || state.OutputDatacoreSwarmS3.Orphans.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Orphans = types.ObjectNull(OutputDatacoreSwarmS3OrphansAttrTypes())
+		}
+		if len(state.OutputDatacoreSwarmS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputDatacoreSwarmS3.Orphans = types.ObjectNull(OutputDatacoreSwarmS3OrphansAttrTypes())
+		}
+		if !api.OutputDatacoreSwarmS3.ObjectACL.IsNull() && !api.OutputDatacoreSwarmS3.ObjectACL.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ObjectACL = api.OutputDatacoreSwarmS3.ObjectACL
+		} else if state.OutputDatacoreSwarmS3.ObjectACL.IsNull() || state.OutputDatacoreSwarmS3.ObjectACL.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Endpoint.IsNull() && !api.OutputDatacoreSwarmS3.Endpoint.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Endpoint = api.OutputDatacoreSwarmS3.Endpoint
+		} else if state.OutputDatacoreSwarmS3.Endpoint.IsNull() || state.OutputDatacoreSwarmS3.Endpoint.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Description.IsNull() && !api.OutputDatacoreSwarmS3.Description.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Description = api.OutputDatacoreSwarmS3.Description
+		} else if state.OutputDatacoreSwarmS3.Description.IsNull() || state.OutputDatacoreSwarmS3.Description.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Description = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.AwsSecret.IsNull() && !api.OutputDatacoreSwarmS3.AwsSecret.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AwsSecret = api.OutputDatacoreSwarmS3.AwsSecret
+		} else if state.OutputDatacoreSwarmS3.AwsSecret.IsNull() || state.OutputDatacoreSwarmS3.AwsSecret.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.Compress.IsNull() && !api.OutputDatacoreSwarmS3.Compress.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Compress = api.OutputDatacoreSwarmS3.Compress
+		} else if state.OutputDatacoreSwarmS3.Compress.IsNull() || state.OutputDatacoreSwarmS3.Compress.IsUnknown() {
+			state.OutputDatacoreSwarmS3.Compress = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.CompressionLevel.IsNull() && !api.OutputDatacoreSwarmS3.CompressionLevel.IsUnknown() {
+			state.OutputDatacoreSwarmS3.CompressionLevel = api.OutputDatacoreSwarmS3.CompressionLevel
+		} else if state.OutputDatacoreSwarmS3.CompressionLevel.IsNull() || state.OutputDatacoreSwarmS3.CompressionLevel.IsUnknown() {
+			state.OutputDatacoreSwarmS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.AutomaticSchema.IsNull() && !api.OutputDatacoreSwarmS3.AutomaticSchema.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AutomaticSchema = api.OutputDatacoreSwarmS3.AutomaticSchema
+		} else if state.OutputDatacoreSwarmS3.AutomaticSchema.IsNull() || state.OutputDatacoreSwarmS3.AutomaticSchema.IsUnknown() {
+			state.OutputDatacoreSwarmS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ParquetSchema.IsNull() && !api.OutputDatacoreSwarmS3.ParquetSchema.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetSchema = api.OutputDatacoreSwarmS3.ParquetSchema
+		} else if state.OutputDatacoreSwarmS3.ParquetSchema.IsNull() || state.OutputDatacoreSwarmS3.ParquetSchema.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ParquetVersion.IsNull() && !api.OutputDatacoreSwarmS3.ParquetVersion.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetVersion = api.OutputDatacoreSwarmS3.ParquetVersion
+		} else if state.OutputDatacoreSwarmS3.ParquetVersion.IsNull() || state.OutputDatacoreSwarmS3.ParquetVersion.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ParquetDataPageVersion.IsNull() && !api.OutputDatacoreSwarmS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetDataPageVersion = api.OutputDatacoreSwarmS3.ParquetDataPageVersion
+		} else if state.OutputDatacoreSwarmS3.ParquetDataPageVersion.IsNull() || state.OutputDatacoreSwarmS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ParquetRowGroupLength.IsNull() && !api.OutputDatacoreSwarmS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetRowGroupLength = api.OutputDatacoreSwarmS3.ParquetRowGroupLength
+		} else if state.OutputDatacoreSwarmS3.ParquetRowGroupLength.IsNull() || state.OutputDatacoreSwarmS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.ParquetPageSize.IsNull() && !api.OutputDatacoreSwarmS3.ParquetPageSize.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetPageSize = api.OutputDatacoreSwarmS3.ParquetPageSize
+		} else if state.OutputDatacoreSwarmS3.ParquetPageSize.IsNull() || state.OutputDatacoreSwarmS3.ParquetPageSize.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.ShouldLogInvalidRows.IsNull() && !api.OutputDatacoreSwarmS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ShouldLogInvalidRows = api.OutputDatacoreSwarmS3.ShouldLogInvalidRows
+		} else if state.OutputDatacoreSwarmS3.ShouldLogInvalidRows.IsNull() || state.OutputDatacoreSwarmS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputDatacoreSwarmS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.KeyValueMetadata.IsNull() && !api.OutputDatacoreSwarmS3.KeyValueMetadata.IsUnknown() {
+			state.OutputDatacoreSwarmS3.KeyValueMetadata = api.OutputDatacoreSwarmS3.KeyValueMetadata
+		} else if state.OutputDatacoreSwarmS3.KeyValueMetadata.IsNull() || state.OutputDatacoreSwarmS3.KeyValueMetadata.IsUnknown() {
+			state.OutputDatacoreSwarmS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputDatacoreSwarmS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputDatacoreSwarmS3.KeyValueMetadata.IsNull() || state.OutputDatacoreSwarmS3.KeyValueMetadata.IsUnknown() {
+			state.OutputDatacoreSwarmS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputDatacoreSwarmS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputDatacoreSwarmS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputDatacoreSwarmS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputDatacoreSwarmS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputDatacoreSwarmS3.EnableStatistics.IsNull() && !api.OutputDatacoreSwarmS3.EnableStatistics.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EnableStatistics = api.OutputDatacoreSwarmS3.EnableStatistics
+		} else if state.OutputDatacoreSwarmS3.EnableStatistics.IsNull() || state.OutputDatacoreSwarmS3.EnableStatistics.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.EnableWritePageIndex.IsNull() && !api.OutputDatacoreSwarmS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EnableWritePageIndex = api.OutputDatacoreSwarmS3.EnableWritePageIndex
+		} else if state.OutputDatacoreSwarmS3.EnableWritePageIndex.IsNull() || state.OutputDatacoreSwarmS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.EnablePageChecksum.IsNull() && !api.OutputDatacoreSwarmS3.EnablePageChecksum.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EnablePageChecksum = api.OutputDatacoreSwarmS3.EnablePageChecksum
+		} else if state.OutputDatacoreSwarmS3.EnablePageChecksum.IsNull() || state.OutputDatacoreSwarmS3.EnablePageChecksum.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputDatacoreSwarmS3.EmptyDirCleanupSec.IsNull() && !api.OutputDatacoreSwarmS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EmptyDirCleanupSec = api.OutputDatacoreSwarmS3.EmptyDirCleanupSec
+		} else if state.OutputDatacoreSwarmS3.EmptyDirCleanupSec.IsNull() || state.OutputDatacoreSwarmS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputDatacoreSwarmS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.DirectoryBatchSize.IsNull() && !api.OutputDatacoreSwarmS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DirectoryBatchSize = api.OutputDatacoreSwarmS3.DirectoryBatchSize
+		} else if state.OutputDatacoreSwarmS3.DirectoryBatchSize.IsNull() || state.OutputDatacoreSwarmS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputDatacoreSwarmS3.DeadletterPath.IsNull() && !api.OutputDatacoreSwarmS3.DeadletterPath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DeadletterPath = api.OutputDatacoreSwarmS3.DeadletterPath
+		} else if state.OutputDatacoreSwarmS3.DeadletterPath.IsNull() || state.OutputDatacoreSwarmS3.DeadletterPath.IsUnknown() {
+			state.OutputDatacoreSwarmS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputDatacoreSwarmS3.MaxRetryNum.IsNull() && !api.OutputDatacoreSwarmS3.MaxRetryNum.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxRetryNum = api.OutputDatacoreSwarmS3.MaxRetryNum
+		} else if state.OutputDatacoreSwarmS3.MaxRetryNum.IsNull() || state.OutputDatacoreSwarmS3.MaxRetryNum.IsUnknown() {
+			state.OutputDatacoreSwarmS3.MaxRetryNum = types.Float64Null()
+		}
+	}
+	if api.OutputXskyXeosS3 != nil {
+		if state.OutputXskyXeosS3 == nil {
+			state.OutputXskyXeosS3 = &OutputXskyXeosS3Model{}
+		}
+		if !api.OutputXskyXeosS3.ID.IsNull() && !api.OutputXskyXeosS3.ID.IsUnknown() {
+			state.OutputXskyXeosS3.ID = api.OutputXskyXeosS3.ID
+		} else if state.OutputXskyXeosS3.ID.IsNull() || state.OutputXskyXeosS3.ID.IsUnknown() {
+			state.OutputXskyXeosS3.ID = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Type.IsNull() && !api.OutputXskyXeosS3.Type.IsUnknown() {
+			state.OutputXskyXeosS3.Type = api.OutputXskyXeosS3.Type
+		} else if state.OutputXskyXeosS3.Type.IsNull() || state.OutputXskyXeosS3.Type.IsUnknown() {
+			state.OutputXskyXeosS3.Type = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Pipeline.IsNull() && !api.OutputXskyXeosS3.Pipeline.IsUnknown() {
+			state.OutputXskyXeosS3.Pipeline = api.OutputXskyXeosS3.Pipeline
+		} else if state.OutputXskyXeosS3.Pipeline.IsNull() || state.OutputXskyXeosS3.Pipeline.IsUnknown() {
+			state.OutputXskyXeosS3.Pipeline = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.SystemFields.IsNull() && !api.OutputXskyXeosS3.SystemFields.IsUnknown() {
+			state.OutputXskyXeosS3.SystemFields = api.OutputXskyXeosS3.SystemFields
+		} else if state.OutputXskyXeosS3.SystemFields.IsNull() || state.OutputXskyXeosS3.SystemFields.IsUnknown() {
+			state.OutputXskyXeosS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputXskyXeosS3.SystemFields.ElementType(context.Background()); elementType == nil {
+			state.OutputXskyXeosS3.SystemFields = types.ListNull(types.StringType)
+		}
+		if !api.OutputXskyXeosS3.Environment.IsNull() && !api.OutputXskyXeosS3.Environment.IsUnknown() {
+			state.OutputXskyXeosS3.Environment = api.OutputXskyXeosS3.Environment
+		} else if state.OutputXskyXeosS3.Environment.IsNull() || state.OutputXskyXeosS3.Environment.IsUnknown() {
+			state.OutputXskyXeosS3.Environment = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Streamtags.IsNull() && !api.OutputXskyXeosS3.Streamtags.IsUnknown() {
+			state.OutputXskyXeosS3.Streamtags = api.OutputXskyXeosS3.Streamtags
+		} else if state.OutputXskyXeosS3.Streamtags.IsNull() || state.OutputXskyXeosS3.Streamtags.IsUnknown() {
+			state.OutputXskyXeosS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if elementType := state.OutputXskyXeosS3.Streamtags.ElementType(context.Background()); elementType == nil {
+			state.OutputXskyXeosS3.Streamtags = types.ListNull(types.StringType)
+		}
+		if !api.OutputXskyXeosS3.SchemaMonitorSettings.IsNull() && !api.OutputXskyXeosS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputXskyXeosS3.SchemaMonitorSettings = api.OutputXskyXeosS3.SchemaMonitorSettings
+		} else if state.OutputXskyXeosS3.SchemaMonitorSettings.IsNull() || state.OutputXskyXeosS3.SchemaMonitorSettings.IsUnknown() {
+			state.OutputXskyXeosS3.SchemaMonitorSettings = types.ObjectNull(OutputXskyXeosS3SchemaMonitorSettingsAttrTypes())
+		}
+		if len(state.OutputXskyXeosS3.SchemaMonitorSettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputXskyXeosS3.SchemaMonitorSettings = types.ObjectNull(OutputXskyXeosS3SchemaMonitorSettingsAttrTypes())
+		}
+		if !api.OutputXskyXeosS3.AwsAuthenticationMethod.IsNull() && !api.OutputXskyXeosS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputXskyXeosS3.AwsAuthenticationMethod = api.OutputXskyXeosS3.AwsAuthenticationMethod
+		} else if state.OutputXskyXeosS3.AwsAuthenticationMethod.IsNull() || state.OutputXskyXeosS3.AwsAuthenticationMethod.IsUnknown() {
+			state.OutputXskyXeosS3.AwsAuthenticationMethod = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ReuseConnections.IsNull() && !api.OutputXskyXeosS3.ReuseConnections.IsUnknown() {
+			state.OutputXskyXeosS3.ReuseConnections = api.OutputXskyXeosS3.ReuseConnections
+		} else if state.OutputXskyXeosS3.ReuseConnections.IsNull() || state.OutputXskyXeosS3.ReuseConnections.IsUnknown() {
+			state.OutputXskyXeosS3.ReuseConnections = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.RejectUnauthorized.IsNull() && !api.OutputXskyXeosS3.RejectUnauthorized.IsUnknown() {
+			state.OutputXskyXeosS3.RejectUnauthorized = api.OutputXskyXeosS3.RejectUnauthorized
+		} else if state.OutputXskyXeosS3.RejectUnauthorized.IsNull() || state.OutputXskyXeosS3.RejectUnauthorized.IsUnknown() {
+			state.OutputXskyXeosS3.RejectUnauthorized = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.Bucket.IsNull() && !api.OutputXskyXeosS3.Bucket.IsUnknown() {
+			state.OutputXskyXeosS3.Bucket = api.OutputXskyXeosS3.Bucket
+		} else if state.OutputXskyXeosS3.Bucket.IsNull() || state.OutputXskyXeosS3.Bucket.IsUnknown() {
+			state.OutputXskyXeosS3.Bucket = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Region.IsNull() && !api.OutputXskyXeosS3.Region.IsUnknown() {
+			state.OutputXskyXeosS3.Region = api.OutputXskyXeosS3.Region
+		} else if state.OutputXskyXeosS3.Region.IsNull() || state.OutputXskyXeosS3.Region.IsUnknown() {
+			state.OutputXskyXeosS3.Region = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.DestPath.IsNull() && !api.OutputXskyXeosS3.DestPath.IsUnknown() {
+			state.OutputXskyXeosS3.DestPath = api.OutputXskyXeosS3.DestPath
+		} else if state.OutputXskyXeosS3.DestPath.IsNull() || state.OutputXskyXeosS3.DestPath.IsUnknown() {
+			state.OutputXskyXeosS3.DestPath = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.MaxConcurrentFileParts.IsNull() && !api.OutputXskyXeosS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputXskyXeosS3.MaxConcurrentFileParts = api.OutputXskyXeosS3.MaxConcurrentFileParts
+		} else if state.OutputXskyXeosS3.MaxConcurrentFileParts.IsNull() || state.OutputXskyXeosS3.MaxConcurrentFileParts.IsUnknown() {
+			state.OutputXskyXeosS3.MaxConcurrentFileParts = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.VerifyPermissions.IsNull() && !api.OutputXskyXeosS3.VerifyPermissions.IsUnknown() {
+			state.OutputXskyXeosS3.VerifyPermissions = api.OutputXskyXeosS3.VerifyPermissions
+		} else if state.OutputXskyXeosS3.VerifyPermissions.IsNull() || state.OutputXskyXeosS3.VerifyPermissions.IsUnknown() {
+			state.OutputXskyXeosS3.VerifyPermissions = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.MaxClosingFilesToBackpressure.IsNull() && !api.OutputXskyXeosS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputXskyXeosS3.MaxClosingFilesToBackpressure = api.OutputXskyXeosS3.MaxClosingFilesToBackpressure
+		} else if state.OutputXskyXeosS3.MaxClosingFilesToBackpressure.IsNull() || state.OutputXskyXeosS3.MaxClosingFilesToBackpressure.IsUnknown() {
+			state.OutputXskyXeosS3.MaxClosingFilesToBackpressure = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.StagePath.IsNull() && !api.OutputXskyXeosS3.StagePath.IsUnknown() {
+			state.OutputXskyXeosS3.StagePath = api.OutputXskyXeosS3.StagePath
+		} else if state.OutputXskyXeosS3.StagePath.IsNull() || state.OutputXskyXeosS3.StagePath.IsUnknown() {
+			state.OutputXskyXeosS3.StagePath = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.AddIDToStagePath.IsNull() && !api.OutputXskyXeosS3.AddIDToStagePath.IsUnknown() {
+			state.OutputXskyXeosS3.AddIDToStagePath = api.OutputXskyXeosS3.AddIDToStagePath
+		} else if state.OutputXskyXeosS3.AddIDToStagePath.IsNull() || state.OutputXskyXeosS3.AddIDToStagePath.IsUnknown() {
+			state.OutputXskyXeosS3.AddIDToStagePath = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.RemoveEmptyDirs.IsNull() && !api.OutputXskyXeosS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputXskyXeosS3.RemoveEmptyDirs = api.OutputXskyXeosS3.RemoveEmptyDirs
+		} else if state.OutputXskyXeosS3.RemoveEmptyDirs.IsNull() || state.OutputXskyXeosS3.RemoveEmptyDirs.IsUnknown() {
+			state.OutputXskyXeosS3.RemoveEmptyDirs = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.PartitionExpr.IsNull() && !api.OutputXskyXeosS3.PartitionExpr.IsUnknown() {
+			state.OutputXskyXeosS3.PartitionExpr = api.OutputXskyXeosS3.PartitionExpr
+		} else if state.OutputXskyXeosS3.PartitionExpr.IsNull() || state.OutputXskyXeosS3.PartitionExpr.IsUnknown() {
+			state.OutputXskyXeosS3.PartitionExpr = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Format.IsNull() && !api.OutputXskyXeosS3.Format.IsUnknown() {
+			state.OutputXskyXeosS3.Format = api.OutputXskyXeosS3.Format
+		} else if state.OutputXskyXeosS3.Format.IsNull() || state.OutputXskyXeosS3.Format.IsUnknown() {
+			state.OutputXskyXeosS3.Format = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.BaseFileName.IsNull() && !api.OutputXskyXeosS3.BaseFileName.IsUnknown() {
+			state.OutputXskyXeosS3.BaseFileName = api.OutputXskyXeosS3.BaseFileName
+		} else if state.OutputXskyXeosS3.BaseFileName.IsNull() || state.OutputXskyXeosS3.BaseFileName.IsUnknown() {
+			state.OutputXskyXeosS3.BaseFileName = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.FileNameSuffix.IsNull() && !api.OutputXskyXeosS3.FileNameSuffix.IsUnknown() {
+			state.OutputXskyXeosS3.FileNameSuffix = api.OutputXskyXeosS3.FileNameSuffix
+		} else if state.OutputXskyXeosS3.FileNameSuffix.IsNull() || state.OutputXskyXeosS3.FileNameSuffix.IsUnknown() {
+			state.OutputXskyXeosS3.FileNameSuffix = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.MaxFileSizeMB.IsNull() && !api.OutputXskyXeosS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputXskyXeosS3.MaxFileSizeMB = api.OutputXskyXeosS3.MaxFileSizeMB
+		} else if state.OutputXskyXeosS3.MaxFileSizeMB.IsNull() || state.OutputXskyXeosS3.MaxFileSizeMB.IsUnknown() {
+			state.OutputXskyXeosS3.MaxFileSizeMB = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.MaxFileOpenTimeSec.IsNull() && !api.OutputXskyXeosS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputXskyXeosS3.MaxFileOpenTimeSec = api.OutputXskyXeosS3.MaxFileOpenTimeSec
+		} else if state.OutputXskyXeosS3.MaxFileOpenTimeSec.IsNull() || state.OutputXskyXeosS3.MaxFileOpenTimeSec.IsUnknown() {
+			state.OutputXskyXeosS3.MaxFileOpenTimeSec = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.MaxFileIDleTimeSec.IsNull() && !api.OutputXskyXeosS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputXskyXeosS3.MaxFileIDleTimeSec = api.OutputXskyXeosS3.MaxFileIDleTimeSec
+		} else if state.OutputXskyXeosS3.MaxFileIDleTimeSec.IsNull() || state.OutputXskyXeosS3.MaxFileIDleTimeSec.IsUnknown() {
+			state.OutputXskyXeosS3.MaxFileIDleTimeSec = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.MaxOpenFiles.IsNull() && !api.OutputXskyXeosS3.MaxOpenFiles.IsUnknown() {
+			state.OutputXskyXeosS3.MaxOpenFiles = api.OutputXskyXeosS3.MaxOpenFiles
+		} else if state.OutputXskyXeosS3.MaxOpenFiles.IsNull() || state.OutputXskyXeosS3.MaxOpenFiles.IsUnknown() {
+			state.OutputXskyXeosS3.MaxOpenFiles = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.HeaderLine.IsNull() && !api.OutputXskyXeosS3.HeaderLine.IsUnknown() {
+			state.OutputXskyXeosS3.HeaderLine = api.OutputXskyXeosS3.HeaderLine
+		} else if state.OutputXskyXeosS3.HeaderLine.IsNull() || state.OutputXskyXeosS3.HeaderLine.IsUnknown() {
+			state.OutputXskyXeosS3.HeaderLine = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.WriteHighWaterMark.IsNull() && !api.OutputXskyXeosS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputXskyXeosS3.WriteHighWaterMark = api.OutputXskyXeosS3.WriteHighWaterMark
+		} else if state.OutputXskyXeosS3.WriteHighWaterMark.IsNull() || state.OutputXskyXeosS3.WriteHighWaterMark.IsUnknown() {
+			state.OutputXskyXeosS3.WriteHighWaterMark = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.OnBackpressure.IsNull() && !api.OutputXskyXeosS3.OnBackpressure.IsUnknown() {
+			state.OutputXskyXeosS3.OnBackpressure = api.OutputXskyXeosS3.OnBackpressure
+		} else if state.OutputXskyXeosS3.OnBackpressure.IsNull() || state.OutputXskyXeosS3.OnBackpressure.IsUnknown() {
+			state.OutputXskyXeosS3.OnBackpressure = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.DeadletterEnabled.IsNull() && !api.OutputXskyXeosS3.DeadletterEnabled.IsUnknown() {
+			state.OutputXskyXeosS3.DeadletterEnabled = api.OutputXskyXeosS3.DeadletterEnabled
+		} else if state.OutputXskyXeosS3.DeadletterEnabled.IsNull() || state.OutputXskyXeosS3.DeadletterEnabled.IsUnknown() {
+			state.OutputXskyXeosS3.DeadletterEnabled = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.OnDiskFullBackpressure.IsNull() && !api.OutputXskyXeosS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputXskyXeosS3.OnDiskFullBackpressure = api.OutputXskyXeosS3.OnDiskFullBackpressure
+		} else if state.OutputXskyXeosS3.OnDiskFullBackpressure.IsNull() || state.OutputXskyXeosS3.OnDiskFullBackpressure.IsUnknown() {
+			state.OutputXskyXeosS3.OnDiskFullBackpressure = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ForceCloseOnShutdown.IsNull() && !api.OutputXskyXeosS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputXskyXeosS3.ForceCloseOnShutdown = api.OutputXskyXeosS3.ForceCloseOnShutdown
+		} else if state.OutputXskyXeosS3.ForceCloseOnShutdown.IsNull() || state.OutputXskyXeosS3.ForceCloseOnShutdown.IsUnknown() {
+			state.OutputXskyXeosS3.ForceCloseOnShutdown = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.RetrySettings.IsNull() && !api.OutputXskyXeosS3.RetrySettings.IsUnknown() {
+			state.OutputXskyXeosS3.RetrySettings = api.OutputXskyXeosS3.RetrySettings
+		} else if state.OutputXskyXeosS3.RetrySettings.IsNull() || state.OutputXskyXeosS3.RetrySettings.IsUnknown() {
+			state.OutputXskyXeosS3.RetrySettings = types.ObjectNull(OutputXskyXeosS3RetrySettingsAttrTypes())
+		}
+		if len(state.OutputXskyXeosS3.RetrySettings.AttributeTypes(context.Background())) == 0 {
+			state.OutputXskyXeosS3.RetrySettings = types.ObjectNull(OutputXskyXeosS3RetrySettingsAttrTypes())
+		}
+		if !api.OutputXskyXeosS3.Orphans.IsNull() && !api.OutputXskyXeosS3.Orphans.IsUnknown() {
+			state.OutputXskyXeosS3.Orphans = api.OutputXskyXeosS3.Orphans
+		} else if state.OutputXskyXeosS3.Orphans.IsNull() || state.OutputXskyXeosS3.Orphans.IsUnknown() {
+			state.OutputXskyXeosS3.Orphans = types.ObjectNull(OutputXskyXeosS3OrphansAttrTypes())
+		}
+		if len(state.OutputXskyXeosS3.Orphans.AttributeTypes(context.Background())) == 0 {
+			state.OutputXskyXeosS3.Orphans = types.ObjectNull(OutputXskyXeosS3OrphansAttrTypes())
+		}
+		if !api.OutputXskyXeosS3.Endpoint.IsNull() && !api.OutputXskyXeosS3.Endpoint.IsUnknown() {
+			state.OutputXskyXeosS3.Endpoint = api.OutputXskyXeosS3.Endpoint
+		} else if state.OutputXskyXeosS3.Endpoint.IsNull() || state.OutputXskyXeosS3.Endpoint.IsUnknown() {
+			state.OutputXskyXeosS3.Endpoint = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ObjectACL.IsNull() && !api.OutputXskyXeosS3.ObjectACL.IsUnknown() {
+			state.OutputXskyXeosS3.ObjectACL = api.OutputXskyXeosS3.ObjectACL
+		} else if state.OutputXskyXeosS3.ObjectACL.IsNull() || state.OutputXskyXeosS3.ObjectACL.IsUnknown() {
+			state.OutputXskyXeosS3.ObjectACL = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ServerSideEncryption.IsNull() && !api.OutputXskyXeosS3.ServerSideEncryption.IsUnknown() {
+			state.OutputXskyXeosS3.ServerSideEncryption = api.OutputXskyXeosS3.ServerSideEncryption
+		} else if state.OutputXskyXeosS3.ServerSideEncryption.IsNull() || state.OutputXskyXeosS3.ServerSideEncryption.IsUnknown() {
+			state.OutputXskyXeosS3.ServerSideEncryption = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.KmsKeyID.IsNull() && !api.OutputXskyXeosS3.KmsKeyID.IsUnknown() {
+			state.OutputXskyXeosS3.KmsKeyID = api.OutputXskyXeosS3.KmsKeyID
+		} else if state.OutputXskyXeosS3.KmsKeyID.IsNull() || state.OutputXskyXeosS3.KmsKeyID.IsUnknown() {
+			state.OutputXskyXeosS3.KmsKeyID = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Description.IsNull() && !api.OutputXskyXeosS3.Description.IsUnknown() {
+			state.OutputXskyXeosS3.Description = api.OutputXskyXeosS3.Description
+		} else if state.OutputXskyXeosS3.Description.IsNull() || state.OutputXskyXeosS3.Description.IsUnknown() {
+			state.OutputXskyXeosS3.Description = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.AwsSecret.IsNull() && !api.OutputXskyXeosS3.AwsSecret.IsUnknown() {
+			state.OutputXskyXeosS3.AwsSecret = api.OutputXskyXeosS3.AwsSecret
+		} else if state.OutputXskyXeosS3.AwsSecret.IsNull() || state.OutputXskyXeosS3.AwsSecret.IsUnknown() {
+			state.OutputXskyXeosS3.AwsSecret = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.Compress.IsNull() && !api.OutputXskyXeosS3.Compress.IsUnknown() {
+			state.OutputXskyXeosS3.Compress = api.OutputXskyXeosS3.Compress
+		} else if state.OutputXskyXeosS3.Compress.IsNull() || state.OutputXskyXeosS3.Compress.IsUnknown() {
+			state.OutputXskyXeosS3.Compress = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.CompressionLevel.IsNull() && !api.OutputXskyXeosS3.CompressionLevel.IsUnknown() {
+			state.OutputXskyXeosS3.CompressionLevel = api.OutputXskyXeosS3.CompressionLevel
+		} else if state.OutputXskyXeosS3.CompressionLevel.IsNull() || state.OutputXskyXeosS3.CompressionLevel.IsUnknown() {
+			state.OutputXskyXeosS3.CompressionLevel = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.AutomaticSchema.IsNull() && !api.OutputXskyXeosS3.AutomaticSchema.IsUnknown() {
+			state.OutputXskyXeosS3.AutomaticSchema = api.OutputXskyXeosS3.AutomaticSchema
+		} else if state.OutputXskyXeosS3.AutomaticSchema.IsNull() || state.OutputXskyXeosS3.AutomaticSchema.IsUnknown() {
+			state.OutputXskyXeosS3.AutomaticSchema = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.ParquetSchema.IsNull() && !api.OutputXskyXeosS3.ParquetSchema.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetSchema = api.OutputXskyXeosS3.ParquetSchema
+		} else if state.OutputXskyXeosS3.ParquetSchema.IsNull() || state.OutputXskyXeosS3.ParquetSchema.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetSchema = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ParquetVersion.IsNull() && !api.OutputXskyXeosS3.ParquetVersion.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetVersion = api.OutputXskyXeosS3.ParquetVersion
+		} else if state.OutputXskyXeosS3.ParquetVersion.IsNull() || state.OutputXskyXeosS3.ParquetVersion.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetVersion = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ParquetDataPageVersion.IsNull() && !api.OutputXskyXeosS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetDataPageVersion = api.OutputXskyXeosS3.ParquetDataPageVersion
+		} else if state.OutputXskyXeosS3.ParquetDataPageVersion.IsNull() || state.OutputXskyXeosS3.ParquetDataPageVersion.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetDataPageVersion = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ParquetRowGroupLength.IsNull() && !api.OutputXskyXeosS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetRowGroupLength = api.OutputXskyXeosS3.ParquetRowGroupLength
+		} else if state.OutputXskyXeosS3.ParquetRowGroupLength.IsNull() || state.OutputXskyXeosS3.ParquetRowGroupLength.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetRowGroupLength = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.ParquetPageSize.IsNull() && !api.OutputXskyXeosS3.ParquetPageSize.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetPageSize = api.OutputXskyXeosS3.ParquetPageSize
+		} else if state.OutputXskyXeosS3.ParquetPageSize.IsNull() || state.OutputXskyXeosS3.ParquetPageSize.IsUnknown() {
+			state.OutputXskyXeosS3.ParquetPageSize = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.ShouldLogInvalidRows.IsNull() && !api.OutputXskyXeosS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputXskyXeosS3.ShouldLogInvalidRows = api.OutputXskyXeosS3.ShouldLogInvalidRows
+		} else if state.OutputXskyXeosS3.ShouldLogInvalidRows.IsNull() || state.OutputXskyXeosS3.ShouldLogInvalidRows.IsUnknown() {
+			state.OutputXskyXeosS3.ShouldLogInvalidRows = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.KeyValueMetadata.IsNull() && !api.OutputXskyXeosS3.KeyValueMetadata.IsUnknown() {
+			state.OutputXskyXeosS3.KeyValueMetadata = api.OutputXskyXeosS3.KeyValueMetadata
+		} else if state.OutputXskyXeosS3.KeyValueMetadata.IsNull() || state.OutputXskyXeosS3.KeyValueMetadata.IsUnknown() {
+			state.OutputXskyXeosS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputXskyXeosS3KeyValueMetadataAttrTypes()})
+		}
+		if state.OutputXskyXeosS3.KeyValueMetadata.IsNull() || state.OutputXskyXeosS3.KeyValueMetadata.IsUnknown() {
+			state.OutputXskyXeosS3.KeyValueMetadata = types.ListNull(types.ObjectType{AttrTypes: OutputXskyXeosS3KeyValueMetadataAttrTypes()})
+		} else if len(state.OutputXskyXeosS3.KeyValueMetadata.Elements()) == 0 {
+			state.OutputXskyXeosS3.KeyValueMetadata = types.ListValueMust(types.ObjectType{AttrTypes: OutputXskyXeosS3KeyValueMetadataAttrTypes()}, nil)
+		}
+		if !api.OutputXskyXeosS3.EnableStatistics.IsNull() && !api.OutputXskyXeosS3.EnableStatistics.IsUnknown() {
+			state.OutputXskyXeosS3.EnableStatistics = api.OutputXskyXeosS3.EnableStatistics
+		} else if state.OutputXskyXeosS3.EnableStatistics.IsNull() || state.OutputXskyXeosS3.EnableStatistics.IsUnknown() {
+			state.OutputXskyXeosS3.EnableStatistics = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.EnableWritePageIndex.IsNull() && !api.OutputXskyXeosS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputXskyXeosS3.EnableWritePageIndex = api.OutputXskyXeosS3.EnableWritePageIndex
+		} else if state.OutputXskyXeosS3.EnableWritePageIndex.IsNull() || state.OutputXskyXeosS3.EnableWritePageIndex.IsUnknown() {
+			state.OutputXskyXeosS3.EnableWritePageIndex = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.EnablePageChecksum.IsNull() && !api.OutputXskyXeosS3.EnablePageChecksum.IsUnknown() {
+			state.OutputXskyXeosS3.EnablePageChecksum = api.OutputXskyXeosS3.EnablePageChecksum
+		} else if state.OutputXskyXeosS3.EnablePageChecksum.IsNull() || state.OutputXskyXeosS3.EnablePageChecksum.IsUnknown() {
+			state.OutputXskyXeosS3.EnablePageChecksum = types.BoolNull()
+		}
+		if !api.OutputXskyXeosS3.EmptyDirCleanupSec.IsNull() && !api.OutputXskyXeosS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputXskyXeosS3.EmptyDirCleanupSec = api.OutputXskyXeosS3.EmptyDirCleanupSec
+		} else if state.OutputXskyXeosS3.EmptyDirCleanupSec.IsNull() || state.OutputXskyXeosS3.EmptyDirCleanupSec.IsUnknown() {
+			state.OutputXskyXeosS3.EmptyDirCleanupSec = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.DirectoryBatchSize.IsNull() && !api.OutputXskyXeosS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputXskyXeosS3.DirectoryBatchSize = api.OutputXskyXeosS3.DirectoryBatchSize
+		} else if state.OutputXskyXeosS3.DirectoryBatchSize.IsNull() || state.OutputXskyXeosS3.DirectoryBatchSize.IsUnknown() {
+			state.OutputXskyXeosS3.DirectoryBatchSize = types.Float64Null()
+		}
+		if !api.OutputXskyXeosS3.DeadletterPath.IsNull() && !api.OutputXskyXeosS3.DeadletterPath.IsUnknown() {
+			state.OutputXskyXeosS3.DeadletterPath = api.OutputXskyXeosS3.DeadletterPath
+		} else if state.OutputXskyXeosS3.DeadletterPath.IsNull() || state.OutputXskyXeosS3.DeadletterPath.IsUnknown() {
+			state.OutputXskyXeosS3.DeadletterPath = types.StringNull()
+		}
+		if !api.OutputXskyXeosS3.MaxRetryNum.IsNull() && !api.OutputXskyXeosS3.MaxRetryNum.IsUnknown() {
+			state.OutputXskyXeosS3.MaxRetryNum = api.OutputXskyXeosS3.MaxRetryNum
+		} else if state.OutputXskyXeosS3.MaxRetryNum.IsNull() || state.OutputXskyXeosS3.MaxRetryNum.IsUnknown() {
+			state.OutputXskyXeosS3.MaxRetryNum = types.Float64Null()
 		}
 	}
 	if api.OutputRouter != nil && state.OutputRouter != nil &&

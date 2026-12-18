@@ -10,6 +10,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework-jsontypes/jsontypes"
 	"github.com/hashicorp/terraform-plugin-framework-validators/float64validator"
 	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -568,7 +569,17 @@ func (r *SearchSavedQueryResource) Schema(_ context.Context, _ resource.SchemaRe
 													Required:    false,
 													Optional:    true,
 													Computed:    false,
-													Description: `Value type the field formatter reads.`,
+													Description: `Single value type the field formatter reads. Configure either type or observed_types.`,
+												},
+												"observed_types": schema.ListAttribute{
+													Required:    false,
+													Optional:    true,
+													Computed:    false,
+													Description: `Value types observed when rows disagree. Configure either type or observed_types.`,
+													Validators: []validator.List{
+														listvalidator.SizeAtLeast(1),
+													},
+													ElementType: types.StringType,
 												},
 											},
 										},
@@ -950,7 +961,7 @@ func (r *SearchSavedQueryResource) Schema(_ context.Context, _ resource.SchemaRe
 				Required:    false,
 				Optional:    true,
 				Computed:    true,
-				Description: `Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use .`,
+				Description: `Creator identifier. Member-owned scheduled runs execute as this user; app-owned runs use the appOwner field.`,
 			},
 		},
 	}

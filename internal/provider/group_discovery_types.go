@@ -17,111 +17,123 @@ var _ = context.Background
 var _ = jsontypes.NormalizedType{}
 
 type GroupDiscoveryModel struct {
-	Cloud                   types.Object `tfsdk:"cloud" json:"cloud,omitempty"`
-	CollectorsHaEnabled     types.Bool   `tfsdk:"collectors_ha_enabled" json:"collectorsHaEnabled,omitempty"`
-	ConfigVersion           types.String `tfsdk:"config_version" json:"configVersion,omitempty"`
-	DeployingWorkerCount    types.Int64  `tfsdk:"deploying_worker_count" json:"deployingWorkerCount,omitempty"`
-	Description             types.String `tfsdk:"description" json:"description,omitempty"`
-	EphemeralCount          types.Int64  `tfsdk:"ephemeral_count" json:"ephemeralCount,omitempty"`
-	EstimatedIngestRate     types.Int64  `tfsdk:"estimated_ingest_rate" json:"estimatedIngestRate,omitempty"`
-	Git                     types.Object `tfsdk:"git" json:"git,omitempty"`
-	ID                      types.String `tfsdk:"id" json:"id,omitempty"`
-	IncompatibleWorkerCount types.Int64  `tfsdk:"incompatible_worker_count" json:"incompatibleWorkerCount,omitempty"`
-	Inherits                types.String `tfsdk:"inherits" json:"inherits,omitempty"`
-	IsFleet                 types.Bool   `tfsdk:"is_fleet" json:"isFleet,omitempty"`
-	IsSearch                types.Bool   `tfsdk:"is_search" json:"isSearch,omitempty"`
-	LookupDeployments       types.List   `tfsdk:"lookup_deployments" json:"lookupDeployments,omitempty"`
-	MaxWorkerAge            types.String `tfsdk:"max_worker_age" json:"maxWorkerAge,omitempty"`
-	Name                    types.String `tfsdk:"name" json:"name,omitempty"`
-	OnPrem                  types.Bool   `tfsdk:"on_prem" json:"onPrem,omitempty"`
-	Provisioned             types.Bool   `tfsdk:"provisioned" json:"provisioned,omitempty"`
-	Streamtags              types.List   `tfsdk:"streamtags" json:"streamtags,omitempty"`
-	Tags                    types.String `tfsdk:"tags" json:"tags,omitempty"`
-	Type                    types.String `tfsdk:"type" json:"type,omitempty"`
-	UpgradeVersion          types.String `tfsdk:"upgrade_version" json:"upgradeVersion,omitempty"`
-	WorkerCount             types.Int64  `tfsdk:"worker_count" json:"workerCount,omitempty"`
-	WorkerRemoteAccess      types.Bool   `tfsdk:"worker_remote_access" json:"workerRemoteAccess,omitempty"`
+	Cloud                         types.Object `tfsdk:"cloud" json:"cloud,omitempty"`
+	CollectorsHaEnabled           types.Bool   `tfsdk:"collectors_ha_enabled" json:"collectorsHaEnabled,omitempty"`
+	ConfigVersion                 types.String `tfsdk:"config_version" json:"configVersion,omitempty"`
+	DeployingWorkerCount          types.Int64  `tfsdk:"deploying_worker_count" json:"deployingWorkerCount,omitempty"`
+	Description                   types.String `tfsdk:"description" json:"description,omitempty"`
+	EphemeralCount                types.Int64  `tfsdk:"ephemeral_count" json:"ephemeralCount,omitempty"`
+	EstimatedIngestRate           types.Int64  `tfsdk:"estimated_ingest_rate" json:"estimatedIngestRate,omitempty"`
+	Git                           types.Object `tfsdk:"git" json:"git,omitempty"`
+	ID                            types.String `tfsdk:"id" json:"id,omitempty"`
+	IncompatibleWorkerCount       types.Int64  `tfsdk:"incompatible_worker_count" json:"incompatibleWorkerCount,omitempty"`
+	Inherits                      types.String `tfsdk:"inherits" json:"inherits,omitempty"`
+	IsFleet                       types.Bool   `tfsdk:"is_fleet" json:"isFleet,omitempty"`
+	IsSearch                      types.Bool   `tfsdk:"is_search" json:"isSearch,omitempty"`
+	LookupDeployments             types.List   `tfsdk:"lookup_deployments" json:"lookupDeployments,omitempty"`
+	MaxWorkerAge                  types.String `tfsdk:"max_worker_age" json:"maxWorkerAge,omitempty"`
+	MetricsSpreadEnabled          types.Bool   `tfsdk:"metrics_spread_enabled" json:"metricsSpreadEnabled,omitempty"`
+	Name                          types.String `tfsdk:"name" json:"name,omitempty"`
+	OnPrem                        types.Bool   `tfsdk:"on_prem" json:"onPrem,omitempty"`
+	Provisioned                   types.Bool   `tfsdk:"provisioned" json:"provisioned,omitempty"`
+	ProvisionedWorkerProcessCount types.Int64  `tfsdk:"provisioned_worker_process_count" json:"provisionedWorkerProcessCount,omitempty"`
+	Size                          types.Object `tfsdk:"size" json:"size,omitempty"`
+	Streamtags                    types.List   `tfsdk:"streamtags" json:"streamtags,omitempty"`
+	Tags                          types.String `tfsdk:"tags" json:"tags,omitempty"`
+	Type                          types.String `tfsdk:"type" json:"type,omitempty"`
+	UpgradeVersion                types.String `tfsdk:"upgrade_version" json:"upgradeVersion,omitempty"`
+	WorkerCount                   types.Int64  `tfsdk:"worker_count" json:"workerCount,omitempty"`
+	WorkerRemoteAccess            types.Bool   `tfsdk:"worker_remote_access" json:"workerRemoteAccess,omitempty"`
 }
 
 type GroupDiscoveryResourceModel struct {
-	Cloud                   types.Object   `tfsdk:"cloud" json:"cloud,omitempty"`
-	CollectorsHaEnabled     types.Bool     `tfsdk:"collectors_ha_enabled" json:"collectorsHaEnabled,omitempty"`
-	ConfigVersion           types.String   `tfsdk:"config_version" json:"configVersion,omitempty"`
-	DeployingWorkerCount    types.Int64    `tfsdk:"deploying_worker_count" json:"deployingWorkerCount,omitempty"`
-	Description             types.String   `tfsdk:"description" json:"description,omitempty"`
-	EphemeralCount          types.Int64    `tfsdk:"ephemeral_count" json:"ephemeralCount,omitempty"`
-	EstimatedIngestRate     types.Int64    `tfsdk:"estimated_ingest_rate" json:"estimatedIngestRate,omitempty"`
-	Git                     types.Object   `tfsdk:"git" json:"git,omitempty"`
-	ID                      types.String   `tfsdk:"id" json:"id,omitempty"`
-	IncompatibleWorkerCount types.Int64    `tfsdk:"incompatible_worker_count" json:"incompatibleWorkerCount,omitempty"`
-	Inherits                types.String   `tfsdk:"inherits" json:"inherits,omitempty"`
-	IsFleet                 types.Bool     `tfsdk:"is_fleet" json:"isFleet,omitempty"`
-	IsSearch                types.Bool     `tfsdk:"is_search" json:"isSearch,omitempty"`
-	LookupDeployments       types.List     `tfsdk:"lookup_deployments" json:"lookupDeployments,omitempty"`
-	MaxWorkerAge            types.String   `tfsdk:"max_worker_age" json:"maxWorkerAge,omitempty"`
-	Name                    types.String   `tfsdk:"name" json:"name,omitempty"`
-	OnPrem                  types.Bool     `tfsdk:"on_prem" json:"onPrem,omitempty"`
-	Provisioned             types.Bool     `tfsdk:"provisioned" json:"provisioned,omitempty"`
-	Streamtags              []types.String `tfsdk:"streamtags" json:"streamtags,omitempty"`
-	Tags                    types.String   `tfsdk:"tags" json:"tags,omitempty"`
-	Type                    types.String   `tfsdk:"type" json:"type,omitempty"`
-	UpgradeVersion          types.String   `tfsdk:"upgrade_version" json:"upgradeVersion,omitempty"`
-	WorkerCount             types.Int64    `tfsdk:"worker_count" json:"workerCount,omitempty"`
-	WorkerRemoteAccess      types.Bool     `tfsdk:"worker_remote_access" json:"workerRemoteAccess,omitempty"`
+	Cloud                         types.Object   `tfsdk:"cloud" json:"cloud,omitempty"`
+	CollectorsHaEnabled           types.Bool     `tfsdk:"collectors_ha_enabled" json:"collectorsHaEnabled,omitempty"`
+	ConfigVersion                 types.String   `tfsdk:"config_version" json:"configVersion,omitempty"`
+	DeployingWorkerCount          types.Int64    `tfsdk:"deploying_worker_count" json:"deployingWorkerCount,omitempty"`
+	Description                   types.String   `tfsdk:"description" json:"description,omitempty"`
+	EphemeralCount                types.Int64    `tfsdk:"ephemeral_count" json:"ephemeralCount,omitempty"`
+	EstimatedIngestRate           types.Int64    `tfsdk:"estimated_ingest_rate" json:"estimatedIngestRate,omitempty"`
+	Git                           types.Object   `tfsdk:"git" json:"git,omitempty"`
+	ID                            types.String   `tfsdk:"id" json:"id,omitempty"`
+	IncompatibleWorkerCount       types.Int64    `tfsdk:"incompatible_worker_count" json:"incompatibleWorkerCount,omitempty"`
+	Inherits                      types.String   `tfsdk:"inherits" json:"inherits,omitempty"`
+	IsFleet                       types.Bool     `tfsdk:"is_fleet" json:"isFleet,omitempty"`
+	IsSearch                      types.Bool     `tfsdk:"is_search" json:"isSearch,omitempty"`
+	LookupDeployments             types.List     `tfsdk:"lookup_deployments" json:"lookupDeployments,omitempty"`
+	MaxWorkerAge                  types.String   `tfsdk:"max_worker_age" json:"maxWorkerAge,omitempty"`
+	MetricsSpreadEnabled          types.Bool     `tfsdk:"metrics_spread_enabled" json:"metricsSpreadEnabled,omitempty"`
+	Name                          types.String   `tfsdk:"name" json:"name,omitempty"`
+	OnPrem                        types.Bool     `tfsdk:"on_prem" json:"onPrem,omitempty"`
+	Provisioned                   types.Bool     `tfsdk:"provisioned" json:"provisioned,omitempty"`
+	ProvisionedWorkerProcessCount types.Int64    `tfsdk:"provisioned_worker_process_count" json:"provisionedWorkerProcessCount,omitempty"`
+	Size                          types.Object   `tfsdk:"size" json:"size,omitempty"`
+	Streamtags                    []types.String `tfsdk:"streamtags" json:"streamtags,omitempty"`
+	Tags                          types.String   `tfsdk:"tags" json:"tags,omitempty"`
+	Type                          types.String   `tfsdk:"type" json:"type,omitempty"`
+	UpgradeVersion                types.String   `tfsdk:"upgrade_version" json:"upgradeVersion,omitempty"`
+	WorkerCount                   types.Int64    `tfsdk:"worker_count" json:"workerCount,omitempty"`
+	WorkerRemoteAccess            types.Bool     `tfsdk:"worker_remote_access" json:"workerRemoteAccess,omitempty"`
 }
 
 type GroupDiscoveryDataSourceModel struct {
-	Cloud                   types.Object   `tfsdk:"cloud" json:"cloud,omitempty"`
-	CollectorsHaEnabled     types.Bool     `tfsdk:"collectors_ha_enabled" json:"collectorsHaEnabled,omitempty"`
-	ConfigVersion           types.String   `tfsdk:"config_version" json:"configVersion,omitempty"`
-	DeployingWorkerCount    types.Int64    `tfsdk:"deploying_worker_count" json:"deployingWorkerCount,omitempty"`
-	Description             types.String   `tfsdk:"description" json:"description,omitempty"`
-	EphemeralCount          types.Int64    `tfsdk:"ephemeral_count" json:"ephemeralCount,omitempty"`
-	EstimatedIngestRate     types.Int64    `tfsdk:"estimated_ingest_rate" json:"estimatedIngestRate,omitempty"`
-	Git                     types.Object   `tfsdk:"git" json:"git,omitempty"`
-	ID                      types.String   `tfsdk:"id" json:"id,omitempty"`
-	IncompatibleWorkerCount types.Int64    `tfsdk:"incompatible_worker_count" json:"incompatibleWorkerCount,omitempty"`
-	Inherits                types.String   `tfsdk:"inherits" json:"inherits,omitempty"`
-	IsFleet                 types.Bool     `tfsdk:"is_fleet" json:"isFleet,omitempty"`
-	IsSearch                types.Bool     `tfsdk:"is_search" json:"isSearch,omitempty"`
-	LookupDeployments       types.List     `tfsdk:"lookup_deployments" json:"lookupDeployments,omitempty"`
-	MaxWorkerAge            types.String   `tfsdk:"max_worker_age" json:"maxWorkerAge,omitempty"`
-	Name                    types.String   `tfsdk:"name" json:"name,omitempty"`
-	OnPrem                  types.Bool     `tfsdk:"on_prem" json:"onPrem,omitempty"`
-	Provisioned             types.Bool     `tfsdk:"provisioned" json:"provisioned,omitempty"`
-	Streamtags              []types.String `tfsdk:"streamtags" json:"streamtags,omitempty"`
-	Tags                    types.String   `tfsdk:"tags" json:"tags,omitempty"`
-	Type                    types.String   `tfsdk:"type" json:"type,omitempty"`
-	UpgradeVersion          types.String   `tfsdk:"upgrade_version" json:"upgradeVersion,omitempty"`
-	WorkerCount             types.Int64    `tfsdk:"worker_count" json:"workerCount,omitempty"`
-	WorkerRemoteAccess      types.Bool     `tfsdk:"worker_remote_access" json:"workerRemoteAccess,omitempty"`
+	Cloud                         types.Object   `tfsdk:"cloud" json:"cloud,omitempty"`
+	CollectorsHaEnabled           types.Bool     `tfsdk:"collectors_ha_enabled" json:"collectorsHaEnabled,omitempty"`
+	ConfigVersion                 types.String   `tfsdk:"config_version" json:"configVersion,omitempty"`
+	DeployingWorkerCount          types.Int64    `tfsdk:"deploying_worker_count" json:"deployingWorkerCount,omitempty"`
+	Description                   types.String   `tfsdk:"description" json:"description,omitempty"`
+	EphemeralCount                types.Int64    `tfsdk:"ephemeral_count" json:"ephemeralCount,omitempty"`
+	EstimatedIngestRate           types.Int64    `tfsdk:"estimated_ingest_rate" json:"estimatedIngestRate,omitempty"`
+	Git                           types.Object   `tfsdk:"git" json:"git,omitempty"`
+	ID                            types.String   `tfsdk:"id" json:"id,omitempty"`
+	IncompatibleWorkerCount       types.Int64    `tfsdk:"incompatible_worker_count" json:"incompatibleWorkerCount,omitempty"`
+	Inherits                      types.String   `tfsdk:"inherits" json:"inherits,omitempty"`
+	IsFleet                       types.Bool     `tfsdk:"is_fleet" json:"isFleet,omitempty"`
+	IsSearch                      types.Bool     `tfsdk:"is_search" json:"isSearch,omitempty"`
+	LookupDeployments             types.List     `tfsdk:"lookup_deployments" json:"lookupDeployments,omitempty"`
+	MaxWorkerAge                  types.String   `tfsdk:"max_worker_age" json:"maxWorkerAge,omitempty"`
+	MetricsSpreadEnabled          types.Bool     `tfsdk:"metrics_spread_enabled" json:"metricsSpreadEnabled,omitempty"`
+	Name                          types.String   `tfsdk:"name" json:"name,omitempty"`
+	OnPrem                        types.Bool     `tfsdk:"on_prem" json:"onPrem,omitempty"`
+	Provisioned                   types.Bool     `tfsdk:"provisioned" json:"provisioned,omitempty"`
+	ProvisionedWorkerProcessCount types.Int64    `tfsdk:"provisioned_worker_process_count" json:"provisionedWorkerProcessCount,omitempty"`
+	Size                          types.Object   `tfsdk:"size" json:"size,omitempty"`
+	Streamtags                    []types.String `tfsdk:"streamtags" json:"streamtags,omitempty"`
+	Tags                          types.String   `tfsdk:"tags" json:"tags,omitempty"`
+	Type                          types.String   `tfsdk:"type" json:"type,omitempty"`
+	UpgradeVersion                types.String   `tfsdk:"upgrade_version" json:"upgradeVersion,omitempty"`
+	WorkerCount                   types.Int64    `tfsdk:"worker_count" json:"workerCount,omitempty"`
+	WorkerRemoteAccess            types.Bool     `tfsdk:"worker_remote_access" json:"workerRemoteAccess,omitempty"`
 }
 
 type GroupDiscoveryAPIModel struct {
-	Cloud                   any      `json:"cloud,omitempty"`
-	CollectorsHaEnabled     *bool    `json:"collectorsHaEnabled,omitempty"`
-	ConfigVersion           *string  `json:"configVersion,omitempty"`
-	DeployingWorkerCount    *int64   `json:"deployingWorkerCount,omitempty"`
-	Description             *string  `json:"description,omitempty"`
-	EphemeralCount          *int64   `json:"ephemeralCount,omitempty"`
-	EstimatedIngestRate     *int64   `json:"estimatedIngestRate,omitempty"`
-	Git                     any      `json:"git,omitempty"`
-	ID                      *string  `json:"id,omitempty"`
-	IncompatibleWorkerCount *int64   `json:"incompatibleWorkerCount,omitempty"`
-	Inherits                *string  `json:"inherits,omitempty"`
-	IsFleet                 *bool    `json:"isFleet,omitempty"`
-	IsSearch                *bool    `json:"isSearch,omitempty"`
-	LookupDeployments       any      `json:"lookupDeployments,omitempty"`
-	MaxWorkerAge            *string  `json:"maxWorkerAge,omitempty"`
-	Name                    *string  `json:"name,omitempty"`
-	OnPrem                  *bool    `json:"onPrem,omitempty"`
-	Provisioned             *bool    `json:"provisioned,omitempty"`
-	Streamtags              []string `json:"streamtags,omitempty"`
-	Tags                    *string  `json:"tags,omitempty"`
-	Type                    *string  `json:"type,omitempty"`
-	UpgradeVersion          *string  `json:"upgradeVersion,omitempty"`
-	WorkerCount             *int64   `json:"workerCount,omitempty"`
-	WorkerRemoteAccess      *bool    `json:"workerRemoteAccess,omitempty"`
+	Cloud                         any      `json:"cloud,omitempty"`
+	CollectorsHaEnabled           *bool    `json:"collectorsHaEnabled,omitempty"`
+	ConfigVersion                 *string  `json:"configVersion,omitempty"`
+	DeployingWorkerCount          *int64   `json:"deployingWorkerCount,omitempty"`
+	Description                   *string  `json:"description,omitempty"`
+	EphemeralCount                *int64   `json:"ephemeralCount,omitempty"`
+	EstimatedIngestRate           *int64   `json:"estimatedIngestRate,omitempty"`
+	Git                           any      `json:"git,omitempty"`
+	ID                            *string  `json:"id,omitempty"`
+	IncompatibleWorkerCount       *int64   `json:"incompatibleWorkerCount,omitempty"`
+	Inherits                      *string  `json:"inherits,omitempty"`
+	IsFleet                       *bool    `json:"isFleet,omitempty"`
+	IsSearch                      *bool    `json:"isSearch,omitempty"`
+	LookupDeployments             any      `json:"lookupDeployments,omitempty"`
+	MaxWorkerAge                  *string  `json:"maxWorkerAge,omitempty"`
+	MetricsSpreadEnabled          *bool    `json:"metricsSpreadEnabled,omitempty"`
+	Name                          *string  `json:"name,omitempty"`
+	OnPrem                        *bool    `json:"onPrem,omitempty"`
+	Provisioned                   *bool    `json:"provisioned,omitempty"`
+	ProvisionedWorkerProcessCount *int64   `json:"provisionedWorkerProcessCount,omitempty"`
+	Size                          any      `json:"size,omitempty"`
+	Streamtags                    []string `json:"streamtags,omitempty"`
+	Tags                          *string  `json:"tags,omitempty"`
+	Type                          *string  `json:"type,omitempty"`
+	UpgradeVersion                *string  `json:"upgradeVersion,omitempty"`
+	WorkerCount                   *int64   `json:"workerCount,omitempty"`
+	WorkerRemoteAccess            *bool    `json:"workerRemoteAccess,omitempty"`
 }
 
 type GroupDiscoveryCloudModel struct {
@@ -230,6 +242,20 @@ func GroupDiscoveryLookupDeploymentsLookupsAttrTypes() map[string]attr.Type {
 		"deployed_version": types.StringType,
 		"file":             types.StringType,
 		"version":          types.StringType,
+	}
+}
+
+type GroupDiscoverySizeModel struct {
+	WorkerProcessCount types.Int64 `tfsdk:"worker_process_count" json:"workerProcessCount,omitempty"`
+}
+
+type GroupDiscoverySizeAPIModel struct {
+	WorkerProcessCount *int64 `json:"workerProcessCount,omitempty"`
+}
+
+func GroupDiscoverySizeAttrTypes() map[string]attr.Type {
+	return map[string]attr.Type{
+		"worker_process_count": types.Int64Type,
 	}
 }
 
@@ -557,6 +583,13 @@ func (m GroupDiscoveryModel) MarshalJSON() ([]byte, error) {
 		}
 		output["maxWorkerAge"] = value
 	}
+	if !m.MetricsSpreadEnabled.IsNull() && !m.MetricsSpreadEnabled.IsUnknown() {
+		value, err := GroupDiscoveryTerraformValueToJSON(m.MetricsSpreadEnabled)
+		if err != nil {
+			return nil, fmt.Errorf("convert metrics_spread_enabled to API value: %v", err)
+		}
+		output["metricsSpreadEnabled"] = value
+	}
 	if !m.Name.IsNull() && !m.Name.IsUnknown() {
 		value, err := GroupDiscoveryTerraformValueToJSON(m.Name)
 		if err != nil {
@@ -577,6 +610,20 @@ func (m GroupDiscoveryModel) MarshalJSON() ([]byte, error) {
 			return nil, fmt.Errorf("convert provisioned to API value: %v", err)
 		}
 		output["provisioned"] = value
+	}
+	if !m.ProvisionedWorkerProcessCount.IsNull() && !m.ProvisionedWorkerProcessCount.IsUnknown() {
+		value, err := GroupDiscoveryTerraformValueToJSON(m.ProvisionedWorkerProcessCount)
+		if err != nil {
+			return nil, fmt.Errorf("convert provisioned_worker_process_count to API value: %v", err)
+		}
+		output["provisionedWorkerProcessCount"] = value
+	}
+	if !m.Size.IsNull() && !m.Size.IsUnknown() {
+		value, err := GroupDiscoveryTerraformValueToJSON(m.Size)
+		if err != nil {
+			return nil, fmt.Errorf("convert size to API value: %v", err)
+		}
+		output["size"] = value
 	}
 	if !m.Streamtags.IsNull() && !m.Streamtags.IsUnknown() {
 		value, err := GroupDiscoveryTerraformValueToJSON(m.Streamtags)
@@ -715,6 +762,11 @@ func (m *GroupDiscoveryModel) UnmarshalJSON(data []byte) error {
 	} else {
 		m.MaxWorkerAge = types.StringNull()
 	}
+	if input.MetricsSpreadEnabled != nil {
+		m.MetricsSpreadEnabled = types.BoolValue(*input.MetricsSpreadEnabled)
+	} else {
+		m.MetricsSpreadEnabled = types.BoolNull()
+	}
 	if input.Name != nil {
 		m.Name = types.StringValue(*input.Name)
 	} else {
@@ -729,6 +781,20 @@ func (m *GroupDiscoveryModel) UnmarshalJSON(data []byte) error {
 		m.Provisioned = types.BoolValue(*input.Provisioned)
 	} else {
 		m.Provisioned = types.BoolNull()
+	}
+	if input.ProvisionedWorkerProcessCount != nil {
+		m.ProvisionedWorkerProcessCount = types.Int64Value(*input.ProvisionedWorkerProcessCount)
+	} else {
+		m.ProvisionedWorkerProcessCount = types.Int64Null()
+	}
+	if input.Size != nil {
+		value, err := GroupDiscoveryAPIValueToTerraformValue(input.Size, types.ObjectType{AttrTypes: GroupDiscoverySizeAttrTypes()})
+		if err != nil {
+			return fmt.Errorf("convert size from API value: %v", err)
+		}
+		m.Size = value.(types.Object)
+	} else {
+		m.Size = types.ObjectNull(GroupDiscoverySizeAttrTypes())
 	}
 	if input.Streamtags != nil {
 		value, diags := types.ListValueFrom(context.Background(), types.StringType, input.Streamtags)

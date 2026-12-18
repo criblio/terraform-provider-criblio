@@ -5,6 +5,7 @@ package converter
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/url"
 	"reflect"
@@ -191,6 +192,11 @@ func convertGeneratedModelFromRawItem(e registry.Entry, modelType reflect.Type, 
 	if err := json.Unmarshal(itemJSON, &values); err != nil {
 		return nil, fmt.Errorf("%s: decode response item: %w", e.TypeName, err)
 	}
+	if e.TypeName == "criblio_search_source" {
+		if err := checkSearchSourceExportAuth(itemJSON); err != nil {
+			return nil, err
+		}
+	}
 
 	modelVal := reflect.New(modelType)
 	if generatedType, ok := GeneratedModelTypes()[e.ModelTypeName]; ok {
@@ -213,6 +219,40 @@ func convertGeneratedModelFromRawItem(e registry.Entry, modelType reflect.Type, 
 		}
 	}
 	return modelVal.Interface(), nil
+}
+
+// The provider replaces authMethodsExt whenever auth_tokens is configured.
+// Reject lossy exports before either model conversion path can drop rows.
+func checkSearchSourceExportAuth(raw json.RawMessage) error {
+	const unsupported = "OpenTelemetry authentication cannot be represented by auth_tokens; skipping this source to preserve its settings"
+	var source struct {
+		Type     string `json:"type"`
+		AuthType string `json:"authType"`
+		Methods  []struct {
+			AuthType string            `json:"authType"`
+			Metadata []json.RawMessage `json:"metadata"`
+		} `json:"authMethodsExt"`
+	}
+	if err := json.Unmarshal(raw, &source); err != nil {
+		return fmt.Errorf("decode Search source authentication: %w", err)
+	}
+	if source.Type != "open_telemetry" {
+		return nil
+	}
+	if source.Methods == nil {
+		switch source.AuthType {
+		case "", "none", "token":
+			return nil
+		default:
+			return errors.New(unsupported)
+		}
+	}
+	for _, method := range source.Methods {
+		if method.AuthType != "token" || len(method.Metadata) != 0 {
+			return errors.New(unsupported)
+		}
+	}
+	return nil
 }
 
 func callRESTGetByID(ctx context.Context, client *importclient.Client, e registry.Entry, requestParams map[string]string) (json.RawMessage, error) {

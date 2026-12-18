@@ -498,19 +498,22 @@ func SearchSavedQueryChartConfigVisualizationFieldsConfigAttrTypes() map[string]
 }
 
 type SearchSavedQueryChartConfigVisualizationFieldsConfigFieldsModel struct {
-	Name types.String `tfsdk:"name" json:"name,omitempty"`
-	Type types.String `tfsdk:"type" json:"type,omitempty"`
+	Name          types.String `tfsdk:"name" json:"name,omitempty"`
+	Type          types.String `tfsdk:"type" json:"type,omitempty"`
+	ObservedTypes types.List   `tfsdk:"observed_types" json:"observedTypes,omitempty"`
 }
 
 type SearchSavedQueryChartConfigVisualizationFieldsConfigFieldsAPIModel struct {
-	Name *string `json:"name,omitempty"`
-	Type *string `json:"type,omitempty"`
+	Name          *string  `json:"name,omitempty"`
+	Type          *string  `json:"type,omitempty"`
+	ObservedTypes []string `json:"observedTypes,omitempty"`
 }
 
 func SearchSavedQueryChartConfigVisualizationFieldsConfigFieldsAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"name": types.StringType,
-		"type": types.StringType,
+		"name":           types.StringType,
+		"type":           types.StringType,
+		"observed_types": types.ListType{ElemType: types.StringType},
 	}
 }
 
@@ -991,6 +994,9 @@ func (m SearchSavedQueryModel) MarshalJSON() ([]byte, error) {
 		if err != nil {
 			return nil, fmt.Errorf("convert chart_config to API value: %v", err)
 		}
+		if err := savedQueryChartFieldsToAPI(value); err != nil {
+			return nil, err
+		}
 		output["chartConfig"] = value
 	}
 	if !m.Description.IsNull() && !m.Description.IsUnknown() {
@@ -1078,6 +1084,7 @@ func (m *SearchSavedQueryModel) UnmarshalJSON(data []byte) error {
 	if err := json.Unmarshal(data, &input); err != nil {
 		return err
 	}
+	savedQueryChartFieldsFromAPI(input.ChartConfig)
 	if input.AppID != nil {
 		m.AppID = types.StringValue(*input.AppID)
 	} else {

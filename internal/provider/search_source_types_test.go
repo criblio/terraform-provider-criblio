@@ -19,6 +19,7 @@ func TestSearchSourceAuthTokensWireFormat(t *testing.T) {
 	for _, test := range []struct {
 		name, protocol, want string
 	}{
+		{"OpenTelemetry", "open_telemetry", `{"authMethodsExt":[{"authType":"token","description":"test token","enabled":true,"token":"search-source-token"}],"type":"open_telemetry"}`},
 		{"raw HTTP", "http_raw", `{"authTokens":[],"authTokensExt":[{"description":"test token","token":"search-source-token"}],"type":"http_raw"}`},
 		{"Cribl HTTP", "cribl_http", `{"authTokens":[{"description":"test token","enabled":true,"tokenSecret":"search-source-token"}],"type":"cribl_http"}`},
 		{"Splunk HEC", "splunk_hec", `{"authTokens":[{"description":"test token","enabled":true,"token":"search-source-token"}],"type":"splunk_hec"}`},
@@ -95,6 +96,8 @@ func TestSearchSourceRejectsNullTokenObject(t *testing.T) {
 
 func TestSearchSourceDecodeAuthTokens(t *testing.T) {
 	for _, test := range []struct{ name, body, token string }{
+		{"OpenTelemetry", `{"type":"open_telemetry","authType":"token","token":"legacy","authMethodsExt":[{"authType":"token","token":"otel-token"},{"authType":"basic","username":"user","password":"password"}]}`, "otel-token"},
+		{"legacy OpenTelemetry", `{"type":"open_telemetry","authType":"token","token":"legacy"}`, "legacy"},
 		{"legacy raw", `{"type":"http_raw","authTokens":["raw-token"]}`, "raw-token"},
 		{"extended raw", `{"type":"http_raw","authTokens":[],"authTokensExt":[{}, {"token":"raw-token"}]}`, "raw-token"},
 		{"mirrored raw", `{"type":"http_raw","authTokens":["raw-token"],"authTokensExt":[{"token":"raw-token"}]}`, "raw-token"},

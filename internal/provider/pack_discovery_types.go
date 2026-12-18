@@ -17,6 +17,7 @@ var _ = context.Background
 var _ = jsontypes.NormalizedType{}
 
 type PackDiscoveryModel struct {
+	AuthType            types.String  `tfsdk:"auth_type" json:"authType,omitempty"`
 	Author              types.String  `tfsdk:"author" json:"author,omitempty"`
 	Collectors          types.Float64 `tfsdk:"collectors" json:"collectors,omitempty"`
 	Dependencies        types.Map     `tfsdk:"dependencies" json:"dependencies,omitempty"`
@@ -28,6 +29,7 @@ type PackDiscoveryModel struct {
 	IsDisabled          types.Bool    `tfsdk:"is_disabled" json:"isDisabled,omitempty"`
 	MinLogStreamVersion types.String  `tfsdk:"min_log_stream_version" json:"minLogStreamVersion,omitempty"`
 	Outputs             types.Float64 `tfsdk:"outputs" json:"outputs,omitempty"`
+	Secret              types.String  `tfsdk:"secret" json:"secret,omitempty"`
 	Settings            types.Map     `tfsdk:"settings" json:"settings,omitempty"`
 	Source              types.String  `tfsdk:"source" json:"source,omitempty"`
 	Spec                types.String  `tfsdk:"spec" json:"spec,omitempty"`
@@ -36,6 +38,7 @@ type PackDiscoveryModel struct {
 }
 
 type PackDiscoveryResourceModel struct {
+	AuthType            types.String   `tfsdk:"auth_type" json:"authType,omitempty"`
 	Author              types.String   `tfsdk:"author" json:"author,omitempty"`
 	Collectors          types.Float64  `tfsdk:"collectors" json:"collectors,omitempty"`
 	Dependencies        types.Map      `tfsdk:"dependencies" json:"dependencies,omitempty"`
@@ -47,6 +50,7 @@ type PackDiscoveryResourceModel struct {
 	IsDisabled          types.Bool     `tfsdk:"is_disabled" json:"isDisabled,omitempty"`
 	MinLogStreamVersion types.String   `tfsdk:"min_log_stream_version" json:"minLogStreamVersion,omitempty"`
 	Outputs             types.Float64  `tfsdk:"outputs" json:"outputs,omitempty"`
+	Secret              types.String   `tfsdk:"secret" json:"secret,omitempty"`
 	Settings            types.Map      `tfsdk:"settings" json:"settings,omitempty"`
 	Source              types.String   `tfsdk:"source" json:"source,omitempty"`
 	Spec                types.String   `tfsdk:"spec" json:"spec,omitempty"`
@@ -55,6 +59,7 @@ type PackDiscoveryResourceModel struct {
 }
 
 type PackDiscoveryDataSourceModel struct {
+	AuthType            types.String   `tfsdk:"auth_type" json:"authType,omitempty"`
 	Author              types.String   `tfsdk:"author" json:"author,omitempty"`
 	Collectors          types.Float64  `tfsdk:"collectors" json:"collectors,omitempty"`
 	Dependencies        types.Map      `tfsdk:"dependencies" json:"dependencies,omitempty"`
@@ -66,6 +71,7 @@ type PackDiscoveryDataSourceModel struct {
 	IsDisabled          types.Bool     `tfsdk:"is_disabled" json:"isDisabled,omitempty"`
 	MinLogStreamVersion types.String   `tfsdk:"min_log_stream_version" json:"minLogStreamVersion,omitempty"`
 	Outputs             types.Float64  `tfsdk:"outputs" json:"outputs,omitempty"`
+	Secret              types.String   `tfsdk:"secret" json:"secret,omitempty"`
 	Settings            types.Map      `tfsdk:"settings" json:"settings,omitempty"`
 	Source              types.String   `tfsdk:"source" json:"source,omitempty"`
 	Spec                types.String   `tfsdk:"spec" json:"spec,omitempty"`
@@ -74,6 +80,7 @@ type PackDiscoveryDataSourceModel struct {
 }
 
 type PackDiscoveryAPIModel struct {
+	AuthType            *string           `json:"authType,omitempty"`
 	Author              *string           `json:"author,omitempty"`
 	Collectors          *float64          `json:"collectors,omitempty"`
 	Dependencies        map[string]string `json:"dependencies,omitempty"`
@@ -85,6 +92,7 @@ type PackDiscoveryAPIModel struct {
 	IsDisabled          *bool             `json:"isDisabled,omitempty"`
 	MinLogStreamVersion *string           `json:"minLogStreamVersion,omitempty"`
 	Outputs             *float64          `json:"outputs,omitempty"`
+	Secret              *string           `json:"secret,omitempty"`
 	Settings            map[string]string `json:"settings,omitempty"`
 	Source              *string           `json:"source,omitempty"`
 	Spec                *string           `json:"spec,omitempty"`
@@ -328,6 +336,13 @@ func PackDiscoveryTerraformNullValue(typ attr.Type) (attr.Value, error) {
 
 func (m PackDiscoveryModel) MarshalJSON() ([]byte, error) {
 	output := map[string]any{}
+	if !m.AuthType.IsNull() && !m.AuthType.IsUnknown() {
+		value, err := PackDiscoveryTerraformValueToJSON(m.AuthType)
+		if err != nil {
+			return nil, fmt.Errorf("convert auth_type to API value: %v", err)
+		}
+		output["authType"] = value
+	}
 	if !m.Author.IsNull() && !m.Author.IsUnknown() {
 		value, err := PackDiscoveryTerraformValueToJSON(m.Author)
 		if err != nil {
@@ -405,6 +420,13 @@ func (m PackDiscoveryModel) MarshalJSON() ([]byte, error) {
 		}
 		output["outputs"] = value
 	}
+	if !m.Secret.IsNull() && !m.Secret.IsUnknown() {
+		value, err := PackDiscoveryTerraformValueToJSON(m.Secret)
+		if err != nil {
+			return nil, fmt.Errorf("convert secret to API value: %v", err)
+		}
+		output["secret"] = value
+	}
 	if !m.Settings.IsNull() && !m.Settings.IsUnknown() {
 		value, err := PackDiscoveryTerraformValueToJSON(m.Settings)
 		if err != nil {
@@ -447,6 +469,11 @@ func (m *PackDiscoveryModel) UnmarshalJSON(data []byte) error {
 	var input PackDiscoveryAPIModel
 	if err := json.Unmarshal(data, &input); err != nil {
 		return err
+	}
+	if input.AuthType != nil {
+		m.AuthType = types.StringValue(*input.AuthType)
+	} else {
+		m.AuthType = types.StringNull()
 	}
 	if input.Author != nil {
 		m.Author = types.StringValue(*input.Author)
@@ -510,6 +537,11 @@ func (m *PackDiscoveryModel) UnmarshalJSON(data []byte) error {
 		m.Outputs = types.Float64Value(*input.Outputs)
 	} else {
 		m.Outputs = types.Float64Null()
+	}
+	if input.Secret != nil {
+		m.Secret = types.StringValue(*input.Secret)
+	} else {
+		m.Secret = types.StringNull()
 	}
 	if input.Settings != nil {
 		value, diags := types.MapValueFrom(context.Background(), types.StringType, input.Settings)

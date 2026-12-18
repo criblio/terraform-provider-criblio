@@ -77,6 +77,7 @@ Read-Only:
 
 Read-Only:
 
+- `ai_model_training_default_on` (Boolean) If <code>true</code>, the <code>training_data_collection</code> AI feature defaults to on for this deployment until an admin saves a choice. This is the case for free self-managed deployments and free Cribl.Cloud Organizations, but not for FedRAMP deployments or deployments whose paid license has expired.
 - `email` (String) Legacy contact email on system info: JWT license email when present, otherwise the registration email. Prefer <code>registeredEmail</code> for the address from product registration.
 - `is_registered` (Boolean) If <code>true</code>, the license is registered.
 - `is_splunk_app` (Boolean) If <code>true</code>, Cribl is running as a Splunk app.
@@ -89,36 +90,37 @@ Read-Only:
 
 Read-Only:
 
+- `external_secret_stores` (Integer) Maximum number of externally backed secret stores.
+- `kms` (Integer) Maximum number of Key Management Service (KMS) providers.
+- `notifications` (Integer) Maximum number of Notifications.
+- `rbac` (Integer) Maximum number of role-based access control (RBAC) users.
+- `remote_auth` (Integer) Maximum number of remote authentication connections.
+- `remote_git` (Integer) Maximum number of remote Git connections.
+- `system_email` (Integer) System email limit.
 - `app_platform` (Integer) App Platform limit.
+- `collector_jobs_ha` (Integer) Collector Jobs high-availability limit. Enterprise only.
 - `edge_groups` (Integer) Maximum number of Edge Fleets.
 - `edge_procs` (Integer) Maximum number of Edge Processes.
-- `external_secret_stores` (Integer) Maximum number of externally backed secret stores.
 - `heavy_duty` (Integer) When disabled, resource optimizations, like not spawning certain services or limiting RAM, are applied.
-- `kms` (Integer) Maximum number of Key Management Service (KMS) providers.
+- `leader_resiliency` (Integer) Leader resiliency limit.
+- `outpost` (Integer) Cribl Outpost limit.
+- `outpost_groups` (Integer) Maximum number of Cribl Outpost Groups.
+- `persistent_queue` (Integer) Persistent queue limit.
+- `s3_bundle` (Integer) S3 bundle limit.
+- `worker_groups` (Integer) Maximum number of Worker Groups.
+- `worker_group_boot_throttle` (Integer) Whether the Leader may throttle Worker Group and Fleet APIs that boot a group process when resources are insufficient.
+- `worker_procs` (Integer) Maximum number of Worker Processes.
 - `lakehouse` (Integer) Lakehouse limit.
 - `lake_access_groups` (Integer) Maximum number of Cribl Lake access groups.
 - `lake_ddss` (Integer) Cribl Lake Dynamic Data Self Storage (DDSS) limit.
 - `lake_metrics` (Integer) Cribl Lake metrics limit.
 - `lake_storage_locations` (Integer) Maximum number of Cribl Lake Storage Locations.
-- `leader_resiliency` (Integer) Leader resiliency limit.
 - `max_executors_per_search` (Integer) Maximum number of executors per search.
-- `notifications` (Integer) Maximum number of Notifications.
-- `outpost` (Integer) Cribl Outpost limit.
-- `outpost_groups` (Integer) Maximum number of Cribl Outpost Groups.
-- `persistent_queue` (Integer) Persistent queue limit.
 - `projects` (Integer) Maximum number of Data Projects (Data Subscriptions).
-- `rbac` (Integer) Maximum number of role-based access control (RBAC) users.
 - `record_erasure` (Integer) Record erasure limit.
-- `remote_auth` (Integer) Maximum number of remote authentication connections.
-- `remote_git` (Integer) Maximum number of remote Git connections.
-- `s3_bundle` (Integer) S3 bundle limit.
 - `sds` (Integer) Sensitive data scanning (SDS) limit.
 - `search_acceleration` (Integer) Dataset acceleration limit. NOTE: Dataset acceleration is deprecated.
 - `search_groups` (Integer) Maximum number of Cribl Search Groups.
-- `system_email` (Integer) System email limit.
-- `worker_groups` (Integer) Maximum number of Worker Groups.
-- `worker_group_boot_throttle` (Integer) Whether the Leader may throttle Worker Group and Fleet APIs that boot a group process when resources are insufficient.
-- `worker_procs` (Integer) Maximum number of Worker Processes.
 
 <a id="nestedatt--items--limits"></a>
 ### Nested Schema for `items.limits`

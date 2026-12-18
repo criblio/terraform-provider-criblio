@@ -22967,6 +22967,7 @@ type InputHttpModel struct {
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	AuthTokensExt         types.List    `tfsdk:"auth_tokens_ext" json:"authTokensExt,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputHttpModelAttrTypes() map[string]attr.Type {
@@ -23005,6 +23006,7 @@ func InputHttpModelAttrTypes() map[string]attr.Type {
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputHttpMetadataAttrTypes()}},
 		"auth_tokens_ext":          types.ListType{ElemType: types.ObjectType{AttrTypes: InputHttpAuthTokensExtAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -23247,6 +23249,13 @@ func (m InputHttpModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "http"
@@ -23560,6 +23569,15 @@ func (m *InputHttpModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -24941,6 +24959,7 @@ type InputSplunkHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputSplunkHecModelAttrTypes() map[string]attr.Type {
@@ -24985,6 +25004,7 @@ func InputSplunkHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -25269,6 +25289,13 @@ func (m InputSplunkHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "splunk_hec"
@@ -25636,6 +25663,15 @@ func (m *InputSplunkHecModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -26920,6 +26956,7 @@ type InputElasticModel struct {
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	ProxyMode             types.Object  `tfsdk:"proxy_mode" json:"proxyMode,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 	Username              types.String  `tfsdk:"username" json:"username,omitempty"`
 	Password              types.String  `tfsdk:"password" json:"password,omitempty"`
 	CredentialsSecret     types.String  `tfsdk:"credentials_secret" json:"credentialsSecret,omitempty"`
@@ -26962,6 +26999,7 @@ func InputElasticModelAttrTypes() map[string]attr.Type {
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputElasticMetadataAttrTypes()}},
 		"proxy_mode":               types.ObjectType{AttrTypes: InputElasticProxyModeAttrTypes()},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 		"username":                 types.StringType,
 		"password":                 types.StringType,
 		"credentials_secret":       types.StringType,
@@ -27202,6 +27240,13 @@ func (m InputElasticModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if !m.Username.IsNull() && !m.Username.IsUnknown() {
 		value, err := SourceTerraformValueToJSON(m.Username)
@@ -27541,6 +27586,15 @@ func (m *InputElasticModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	if item, ok := input["username"]; ok {
 		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
@@ -28327,6 +28381,7 @@ type InputGrafanaModel struct {
 	LokiAuth              types.Object  `tfsdk:"loki_auth" json:"lokiAuth,omitempty"`
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputGrafanaModelAttrTypes() map[string]attr.Type {
@@ -28363,6 +28418,7 @@ func InputGrafanaModelAttrTypes() map[string]attr.Type {
 		"loki_auth":                types.ObjectType{AttrTypes: InputGrafanaLokiAuthAttrTypes()},
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputGrafanaMetadataAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -28591,6 +28647,13 @@ func (m InputGrafanaModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "grafana"
@@ -28887,6 +28950,15 @@ func (m *InputGrafanaModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -28921,6 +28993,7 @@ type InputLokiModel struct {
 	AuthType              types.String  `tfsdk:"auth_type" json:"authType,omitempty"`
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 	Username              types.String  `tfsdk:"username" json:"username,omitempty"`
 	Password              types.String  `tfsdk:"password" json:"password,omitempty"`
 	Token                 types.String  `tfsdk:"token" json:"token,omitempty"`
@@ -28960,6 +29033,7 @@ func InputLokiModelAttrTypes() map[string]attr.Type {
 		"auth_type":                types.StringType,
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputLokiMetadataAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 		"username":                 types.StringType,
 		"password":                 types.StringType,
 		"token":                    types.StringType,
@@ -29179,6 +29253,13 @@ func (m InputLokiModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if !m.Username.IsNull() && !m.Username.IsUnknown() {
 		value, err := SourceTerraformValueToJSON(m.Username)
@@ -29492,6 +29573,15 @@ func (m *InputLokiModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	if item, ok := input["username"]; ok {
 		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
 		if err != nil {
@@ -29571,6 +29661,7 @@ type InputPrometheusRwModel struct {
 	AuthType              types.String  `tfsdk:"auth_type" json:"authType,omitempty"`
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 	Username              types.String  `tfsdk:"username" json:"username,omitempty"`
 	Password              types.String  `tfsdk:"password" json:"password,omitempty"`
 	Token                 types.String  `tfsdk:"token" json:"token,omitempty"`
@@ -29610,6 +29701,7 @@ func InputPrometheusRwModelAttrTypes() map[string]attr.Type {
 		"auth_type":                types.StringType,
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputPrometheusRwMetadataAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 		"username":                 types.StringType,
 		"password":                 types.StringType,
 		"token":                    types.StringType,
@@ -29829,6 +29921,13 @@ func (m InputPrometheusRwModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if !m.Username.IsNull() && !m.Username.IsUnknown() {
 		value, err := SourceTerraformValueToJSON(m.Username)
@@ -30141,6 +30240,15 @@ func (m *InputPrometheusRwModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	if item, ok := input["username"]; ok {
 		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
@@ -36340,6 +36448,7 @@ type InputFirehoseModel struct {
 	IpDenylistRegex       types.String  `tfsdk:"ip_denylist_regex" json:"ipDenylistRegex,omitempty"`
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputFirehoseModelAttrTypes() map[string]attr.Type {
@@ -36373,6 +36482,7 @@ func InputFirehoseModelAttrTypes() map[string]attr.Type {
 		"ip_denylist_regex":        types.StringType,
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputFirehoseMetadataAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -36580,6 +36690,13 @@ func (m InputFirehoseModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "firehose"
@@ -36848,6 +36965,15 @@ func (m *InputFirehoseModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -38094,6 +38220,7 @@ type InputCriblHttpModel struct {
 	IpDenylistRegex       types.String  `tfsdk:"ip_denylist_regex" json:"ipDenylistRegex,omitempty"`
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputCriblHttpModelAttrTypes() map[string]attr.Type {
@@ -38127,6 +38254,7 @@ func InputCriblHttpModelAttrTypes() map[string]attr.Type {
 		"ip_denylist_regex":        types.StringType,
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputCriblHttpMetadataAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -38334,6 +38462,13 @@ func (m InputCriblHttpModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "cribl_http"
@@ -38603,6 +38738,15 @@ func (m *InputCriblHttpModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -38641,6 +38785,7 @@ type InputCriblLakeHttpModel struct {
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	AuthTokensExt         types.List    `tfsdk:"auth_tokens_ext" json:"authTokensExt,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputCriblLakeHttpModelAttrTypes() map[string]attr.Type {
@@ -38679,6 +38824,7 @@ func InputCriblLakeHttpModelAttrTypes() map[string]attr.Type {
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputCriblLakeHttpMetadataAttrTypes()}},
 		"auth_tokens_ext":          types.ListType{ElemType: types.ObjectType{AttrTypes: InputCriblLakeHttpAuthTokensExtAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -38921,6 +39067,13 @@ func (m InputCriblLakeHttpModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "cribl_lake_http"
@@ -39234,6 +39387,15 @@ func (m *InputCriblLakeHttpModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -42833,6 +42995,7 @@ type InputDatadogAgentModel struct {
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	ProxyMode             types.Object  `tfsdk:"proxy_mode" json:"proxyMode,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputDatadogAgentModelAttrTypes() map[string]attr.Type {
@@ -42869,6 +43032,7 @@ func InputDatadogAgentModelAttrTypes() map[string]attr.Type {
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputDatadogAgentMetadataAttrTypes()}},
 		"proxy_mode":               types.ObjectType{AttrTypes: InputDatadogAgentProxyModeAttrTypes()},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -43097,6 +43261,13 @@ func (m InputDatadogAgentModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "datadog_agent"
@@ -43392,6 +43563,15 @@ func (m *InputDatadogAgentModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -43710,6 +43890,7 @@ type InputHttpRawModel struct {
 	AccessControlAllowCredentials types.Bool    `tfsdk:"access_control_allow_credentials" json:"accessControlAllowCredentials,omitempty"`
 	AccessControlMaxAge           types.Float64 `tfsdk:"access_control_max_age" json:"accessControlMaxAge,omitempty"`
 	Description                   types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField           types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputHttpRawModelAttrTypes() map[string]attr.Type {
@@ -43755,6 +43936,7 @@ func InputHttpRawModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_credentials": types.BoolType,
 		"access_control_max_age":           types.Float64Type,
 		"description":                      types.StringType,
+		"capture_headers_field":            types.StringType,
 	}
 }
 
@@ -44046,6 +44228,13 @@ func (m InputHttpRawModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "http_raw"
@@ -44422,6 +44611,15 @@ func (m *InputHttpRawModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -48235,6 +48433,7 @@ type InputOpenTelemetryModel struct {
 	TLS                           types.Object  `tfsdk:"tls" json:"tls,omitempty"`
 	MaxActiveReq                  types.Float64 `tfsdk:"max_active_req" json:"maxActiveReq,omitempty"`
 	MaxRequestsPerSocket          types.Int64   `tfsdk:"max_requests_per_socket" json:"maxRequestsPerSocket,omitempty"`
+	CaptureHeaders                types.Bool    `tfsdk:"capture_headers" json:"captureHeaders,omitempty"`
 	CaptureHeadersWarning         types.String  `tfsdk:"capture_headers_warning" json:"captureHeadersWarning,omitempty"`
 	RequestTimeout                types.Float64 `tfsdk:"request_timeout" json:"requestTimeout,omitempty"`
 	SocketTimeout                 types.Float64 `tfsdk:"socket_timeout" json:"socketTimeout,omitempty"`
@@ -48255,6 +48454,7 @@ type InputOpenTelemetryModel struct {
 	MaxConnectionAgeSec           types.Float64 `tfsdk:"max_connection_age_sec" json:"maxConnectionAgeSec,omitempty"`
 	MaxConnectionAgeGraceSec      types.Float64 `tfsdk:"max_connection_age_grace_sec" json:"maxConnectionAgeGraceSec,omitempty"`
 	Description                   types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField           types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 	Username                      types.String  `tfsdk:"username" json:"username,omitempty"`
 	Password                      types.String  `tfsdk:"password" json:"password,omitempty"`
 	Token                         types.String  `tfsdk:"token" json:"token,omitempty"`
@@ -48287,6 +48487,7 @@ func InputOpenTelemetryModelAttrTypes() map[string]attr.Type {
 		"tls":                              types.ObjectType{AttrTypes: InputOpenTelemetryTLSAttrTypes()},
 		"max_active_req":                   types.Float64Type,
 		"max_requests_per_socket":          types.Int64Type,
+		"capture_headers":                  types.BoolType,
 		"capture_headers_warning":          types.StringType,
 		"request_timeout":                  types.Float64Type,
 		"socket_timeout":                   types.Float64Type,
@@ -48307,6 +48508,7 @@ func InputOpenTelemetryModelAttrTypes() map[string]attr.Type {
 		"max_connection_age_sec":           types.Float64Type,
 		"max_connection_age_grace_sec":     types.Float64Type,
 		"description":                      types.StringType,
+		"capture_headers_field":            types.StringType,
 		"username":                         types.StringType,
 		"password":                         types.StringType,
 		"token":                            types.StringType,
@@ -48435,6 +48637,13 @@ func (m InputOpenTelemetryModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert max_requests_per_socket to API value: %v", err)
 		}
 		output["maxRequestsPerSocket"] = value
+	}
+	if !m.CaptureHeaders.IsNull() && !m.CaptureHeaders.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeaders)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers to API value: %v", err)
+		}
+		output["captureHeaders"] = value
 	}
 	if !m.CaptureHeadersWarning.IsNull() && !m.CaptureHeadersWarning.IsUnknown() {
 		value, err := SourceTerraformValueToJSON(m.CaptureHeadersWarning)
@@ -48575,6 +48784,13 @@ func (m InputOpenTelemetryModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if !m.Username.IsNull() && !m.Username.IsUnknown() {
 		value, err := SourceTerraformValueToJSON(m.Username)
@@ -48811,6 +49027,15 @@ func (m *InputOpenTelemetryModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.MaxRequestsPerSocket = types.Int64Null()
 	}
+	if item, ok := input["captureHeaders"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.BoolType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeaders from API value: %v", err)
+		}
+		m.CaptureHeaders = value.(types.Bool)
+	} else {
+		m.CaptureHeaders = types.BoolNull()
+	}
 	if item, ok := input["captureHeadersWarning"]; ok {
 		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
 		if err != nil {
@@ -48990,6 +49215,15 @@ func (m *InputOpenTelemetryModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	if item, ok := input["username"]; ok {
 		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
@@ -59160,6 +59394,7 @@ type InputWefModel struct {
 	Metadata               types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description            types.String  `tfsdk:"description" json:"description,omitempty"`
 	LogFingerprintMismatch types.Bool    `tfsdk:"log_fingerprint_mismatch" json:"logFingerprintMismatch,omitempty"`
+	CaptureHeadersField    types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputWefModelAttrTypes() map[string]attr.Type {
@@ -59197,6 +59432,7 @@ func InputWefModelAttrTypes() map[string]attr.Type {
 		"metadata":                  types.ListType{ElemType: types.ObjectType{AttrTypes: InputWefMetadataAttrTypes()}},
 		"description":               types.StringType,
 		"log_fingerprint_mismatch":  types.BoolType,
+		"capture_headers_field":     types.StringType,
 	}
 }
 
@@ -59432,6 +59668,13 @@ func (m InputWefModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert log_fingerprint_mismatch to API value: %v", err)
 		}
 		output["logFingerprintMismatch"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "wef"
@@ -59736,6 +59979,15 @@ func (m *InputWefModel) unmarshalPayload(input map[string]any) error {
 		m.LogFingerprintMismatch = value.(types.Bool)
 	} else {
 		m.LogFingerprintMismatch = types.BoolNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -62325,6 +62577,7 @@ type InputWizWebhookModel struct {
 	AllowedMethods        types.List    `tfsdk:"allowed_methods" json:"allowedMethods,omitempty"`
 	AuthTokensExt         types.List    `tfsdk:"auth_tokens_ext" json:"authTokensExt,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputWizWebhookModelAttrTypes() map[string]attr.Type {
@@ -62363,6 +62616,7 @@ func InputWizWebhookModelAttrTypes() map[string]attr.Type {
 		"allowed_methods":          types.ListType{ElemType: types.StringType},
 		"auth_tokens_ext":          types.ListType{ElemType: types.ObjectType{AttrTypes: InputWizWebhookAuthTokensExtAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -62605,6 +62859,13 @@ func (m InputWizWebhookModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "wiz_webhook"
@@ -62918,6 +63179,15 @@ func (m *InputWizWebhookModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -66675,6 +66945,7 @@ type InputZscalerHecModel struct {
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	HecAcks                   types.Bool    `tfsdk:"hec_acks" json:"hecAcks,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputZscalerHecModelAttrTypes() map[string]attr.Type {
@@ -66713,6 +66984,7 @@ func InputZscalerHecModelAttrTypes() map[string]attr.Type {
 		"emit_token_metrics":           types.BoolType,
 		"hec_acks":                     types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -66955,6 +67227,13 @@ func (m InputZscalerHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "zscaler_hec"
@@ -67269,6 +67548,15 @@ func (m *InputZscalerHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -67308,6 +67596,7 @@ type InputCloudflareHecModel struct {
 	BreakerRulesets           types.List    `tfsdk:"breaker_rulesets" json:"breakerRulesets,omitempty"`
 	StaleChannelFlushMs       types.Float64 `tfsdk:"stale_channel_flush_ms" json:"staleChannelFlushMs,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputCloudflareHecModelAttrTypes() map[string]attr.Type {
@@ -67347,6 +67636,7 @@ func InputCloudflareHecModelAttrTypes() map[string]attr.Type {
 		"breaker_rulesets":             types.ListType{ElemType: types.StringType},
 		"stale_channel_flush_ms":       types.Float64Type,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -67596,6 +67886,13 @@ func (m InputCloudflareHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "cloudflare_hec"
@@ -67919,6 +68216,15 @@ func (m *InputCloudflareHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -67956,6 +68262,7 @@ type InputSysdigHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputSysdigHecModelAttrTypes() map[string]attr.Type {
@@ -67993,6 +68300,7 @@ func InputSysdigHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -68228,6 +68536,13 @@ func (m InputSysdigHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "sysdig_hec"
@@ -68533,6 +68848,15 @@ func (m *InputSysdigHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -68570,6 +68894,7 @@ type InputUpwindHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputUpwindHecModelAttrTypes() map[string]attr.Type {
@@ -68607,6 +68932,7 @@ func InputUpwindHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -68842,6 +69168,13 @@ func (m InputUpwindHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "upwind_hec"
@@ -69147,6 +69480,15 @@ func (m *InputUpwindHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -69184,6 +69526,7 @@ type InputTrellixHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputTrellixHecModelAttrTypes() map[string]attr.Type {
@@ -69221,6 +69564,7 @@ func InputTrellixHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -69456,6 +69800,13 @@ func (m InputTrellixHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "trellix_hec"
@@ -69760,6 +70111,15 @@ func (m *InputTrellixHecModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -70318,6 +70678,7 @@ type InputSailpointHecModel struct {
 	HecAPI                types.String  `tfsdk:"hec_api" json:"hecAPI,omitempty"`
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputSailpointHecModelAttrTypes() map[string]attr.Type {
@@ -70351,6 +70712,7 @@ func InputSailpointHecModelAttrTypes() map[string]attr.Type {
 		"hec_api":                  types.StringType,
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputSailpointHecMetadataAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -70558,6 +70920,13 @@ func (m InputSailpointHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "sailpoint_hec"
@@ -70827,6 +71196,15 @@ func (m *InputSailpointHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -70864,6 +71242,7 @@ type InputExtrahopRevealx360Model struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputExtrahopRevealx360ModelAttrTypes() map[string]attr.Type {
@@ -70901,6 +71280,7 @@ func InputExtrahopRevealx360ModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -71136,6 +71516,13 @@ func (m InputExtrahopRevealx360Model) terraformPayload() (map[string]any, error)
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "extrahop_revealx_360"
@@ -71441,6 +71828,15 @@ func (m *InputExtrahopRevealx360Model) unmarshalPayload(input map[string]any) er
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -71478,6 +71874,7 @@ type InputAquaSecurityHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputAquaSecurityHecModelAttrTypes() map[string]attr.Type {
@@ -71515,6 +71912,7 @@ func InputAquaSecurityHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -71750,6 +72148,13 @@ func (m InputAquaSecurityHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "aqua_security_hec"
@@ -72054,6 +72459,15 @@ func (m *InputAquaSecurityHecModel) unmarshalPayload(input map[string]any) error
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -75503,6 +75917,7 @@ type InputAkamaiHecModel struct {
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	HecAcks               types.Bool    `tfsdk:"hec_acks" json:"hecAcks,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputAkamaiHecModelAttrTypes() map[string]attr.Type {
@@ -75537,6 +75952,7 @@ func InputAkamaiHecModelAttrTypes() map[string]attr.Type {
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputAkamaiHecMetadataAttrTypes()}},
 		"hec_acks":                 types.BoolType,
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -75751,6 +76167,13 @@ func (m InputAkamaiHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "akamai_hec"
@@ -76029,6 +76452,15 @@ func (m *InputAkamaiHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -76066,6 +76498,7 @@ type InputPingIDentityPingoneModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputPingIDentityPingoneModelAttrTypes() map[string]attr.Type {
@@ -76103,6 +76536,7 @@ func InputPingIDentityPingoneModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -76338,6 +76772,13 @@ func (m InputPingIDentityPingoneModel) terraformPayload() (map[string]any, error
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "ping_identity_pingone"
@@ -76643,6 +77084,15 @@ func (m *InputPingIDentityPingoneModel) unmarshalPayload(input map[string]any) e
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -76680,6 +77130,7 @@ type InputGigamonHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputGigamonHecModelAttrTypes() map[string]attr.Type {
@@ -76717,6 +77168,7 @@ func InputGigamonHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -76952,6 +77404,13 @@ func (m InputGigamonHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "gigamon_hec"
@@ -77257,6 +77716,15 @@ func (m *InputGigamonHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -77294,6 +77762,7 @@ type InputVectraAiHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputVectraAiHecModelAttrTypes() map[string]attr.Type {
@@ -77331,6 +77800,7 @@ func InputVectraAiHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -77566,6 +78036,13 @@ func (m InputVectraAiHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "vectra_ai_hec"
@@ -77871,6 +78348,15 @@ func (m *InputVectraAiHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -77909,6 +78395,7 @@ type InputF5BigIpModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputF5BigIpModelAttrTypes() map[string]attr.Type {
@@ -77947,6 +78434,7 @@ func InputF5BigIpModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -78189,6 +78677,13 @@ func (m InputF5BigIpModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "f5_big_ip"
@@ -78503,6 +78998,15 @@ func (m *InputF5BigIpModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -78539,6 +79043,7 @@ type InputBeyondtrustHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputBeyondtrustHecModelAttrTypes() map[string]attr.Type {
@@ -78575,6 +79080,7 @@ func InputBeyondtrustHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -78803,6 +79309,13 @@ func (m InputBeyondtrustHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "beyondtrust_hec"
@@ -79099,6 +79612,15 @@ func (m *InputBeyondtrustHecModel) unmarshalPayload(input map[string]any) error 
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -79136,6 +79658,7 @@ type InputHashicorpHcpVaultDedicatedModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputHashicorpHcpVaultDedicatedModelAttrTypes() map[string]attr.Type {
@@ -79173,6 +79696,7 @@ func InputHashicorpHcpVaultDedicatedModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -79408,6 +79932,13 @@ func (m InputHashicorpHcpVaultDedicatedModel) terraformPayload() (map[string]any
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "hashicorp_hcp_vault_dedicated"
@@ -79713,6 +80244,15 @@ func (m *InputHashicorpHcpVaultDedicatedModel) unmarshalPayload(input map[string
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -79750,6 +80290,7 @@ type InputMimecastHecModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputMimecastHecModelAttrTypes() map[string]attr.Type {
@@ -79787,6 +80328,7 @@ func InputMimecastHecModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -80022,6 +80564,13 @@ func (m InputMimecastHecModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "mimecast_hec"
@@ -80327,6 +80876,15 @@ func (m *InputMimecastHecModel) unmarshalPayload(input map[string]any) error {
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -80364,6 +80922,7 @@ type InputTrendMicroVisionOneModel struct {
 	AccessControlAllowHeaders types.List    `tfsdk:"access_control_allow_headers" json:"accessControlAllowHeaders,omitempty"`
 	EmitTokenMetrics          types.Bool    `tfsdk:"emit_token_metrics" json:"emitTokenMetrics,omitempty"`
 	Description               types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField       types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputTrendMicroVisionOneModelAttrTypes() map[string]attr.Type {
@@ -80401,6 +80960,7 @@ func InputTrendMicroVisionOneModelAttrTypes() map[string]attr.Type {
 		"access_control_allow_headers": types.ListType{ElemType: types.StringType},
 		"emit_token_metrics":           types.BoolType,
 		"description":                  types.StringType,
+		"capture_headers_field":        types.StringType,
 	}
 }
 
@@ -80636,6 +81196,13 @@ func (m InputTrendMicroVisionOneModel) terraformPayload() (map[string]any, error
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "trend_micro_vision_one"
@@ -80941,6 +81508,15 @@ func (m *InputTrendMicroVisionOneModel) unmarshalPayload(input map[string]any) e
 	} else {
 		m.Description = types.StringNull()
 	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
+	}
 	return nil
 }
 
@@ -80980,6 +81556,7 @@ type InputZoomWebhookModel struct {
 	AuthType              types.String  `tfsdk:"auth_type" json:"authType,omitempty"`
 	TextSecret            types.String  `tfsdk:"text_secret" json:"textSecret,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputZoomWebhookModelAttrTypes() map[string]attr.Type {
@@ -81019,6 +81596,7 @@ func InputZoomWebhookModelAttrTypes() map[string]attr.Type {
 		"auth_type":                types.StringType,
 		"text_secret":              types.StringType,
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -81268,6 +81846,13 @@ func (m InputZoomWebhookModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "zoom_webhook"
@@ -81590,6 +82175,15 @@ func (m *InputZoomWebhookModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }
@@ -82059,6 +82653,7 @@ type InputLitellmModel struct {
 	Metadata              types.List    `tfsdk:"metadata" json:"metadata,omitempty"`
 	AuthTokensExt         types.List    `tfsdk:"auth_tokens_ext" json:"authTokensExt,omitempty"`
 	Description           types.String  `tfsdk:"description" json:"description,omitempty"`
+	CaptureHeadersField   types.String  `tfsdk:"capture_headers_field" json:"captureHeadersField,omitempty"`
 }
 
 func InputLitellmModelAttrTypes() map[string]attr.Type {
@@ -82093,6 +82688,7 @@ func InputLitellmModelAttrTypes() map[string]attr.Type {
 		"metadata":                 types.ListType{ElemType: types.ObjectType{AttrTypes: InputLitellmMetadataAttrTypes()}},
 		"auth_tokens_ext":          types.ListType{ElemType: types.ObjectType{AttrTypes: InputLitellmAuthTokensExtAttrTypes()}},
 		"description":              types.StringType,
+		"capture_headers_field":    types.StringType,
 	}
 }
 
@@ -82307,6 +82903,13 @@ func (m InputLitellmModel) terraformPayload() (map[string]any, error) {
 			return nil, fmt.Errorf("convert description to API value: %v", err)
 		}
 		output["description"] = value
+	}
+	if !m.CaptureHeadersField.IsNull() && !m.CaptureHeadersField.IsUnknown() {
+		value, err := SourceTerraformValueToJSON(m.CaptureHeadersField)
+		if err != nil {
+			return nil, fmt.Errorf("convert capture_headers_field to API value: %v", err)
+		}
+		output["captureHeadersField"] = value
 	}
 	if _, ok := output["type"]; !ok {
 		output["type"] = "litellm"
@@ -82584,6 +83187,15 @@ func (m *InputLitellmModel) unmarshalPayload(input map[string]any) error {
 		m.Description = value.(types.String)
 	} else {
 		m.Description = types.StringNull()
+	}
+	if item, ok := input["captureHeadersField"]; ok {
+		value, err := SourceAPIValueToTerraformValue(item, types.StringType)
+		if err != nil {
+			return fmt.Errorf("convert captureHeadersField from API value: %v", err)
+		}
+		m.CaptureHeadersField = value.(types.String)
+	} else {
+		m.CaptureHeadersField = types.StringNull()
 	}
 	return nil
 }

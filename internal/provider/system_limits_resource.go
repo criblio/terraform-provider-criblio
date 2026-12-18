@@ -372,6 +372,13 @@ func (r *SystemLimitsResource) Schema(_ context.Context, _ resource.SchemaReques
 					int64validator.AtLeast(1),
 				},
 			},
+			"output_allowed_paths": schema.ListAttribute{
+				Required:    false,
+				Optional:    true,
+				Computed:    false,
+				Description: `Additional directories where the Filesystem Destination (and its subclasses that write to local disk) may write, beyond the default output directories under CRIBL_HOME/state. Use this allowlist to permit a custom destPath, stagePath, or deadletterPath on a shared mount or another location outside CRIBL_HOME/state. Each entry is a directory path; environment variables such as <code>$CRIBL_HOME</code> are expanded, and relative entries resolve against CRIBL_HOME. Local write paths outside these directories and outside CRIBL_HOME/state are reported as warnings in the Leader and Worker logs.`,
+				ElementType: types.StringType,
+			},
 			"random_reconnect_interval": schema.StringAttribute{
 				Required:    false,
 				Optional:    true,
@@ -644,6 +651,9 @@ func isSystemLimitsImportState(state *SystemLimitsModel) bool {
 	if !state.NetFlowTemplateFlushInterval.IsNull() && !state.NetFlowTemplateFlushInterval.IsUnknown() {
 		return false
 	}
+	if !state.OutputAllowedPaths.IsNull() && !state.OutputAllowedPaths.IsUnknown() {
+		return false
+	}
 	if !state.RandomReconnectInterval.IsNull() && !state.RandomReconnectInterval.IsUnknown() {
 		return false
 	}
@@ -898,6 +908,14 @@ func applySystemLimitsAPIToState(api *SystemLimitsModel, state *SystemLimitsMode
 		if !api.NetFlowTemplateFlushInterval.IsNull() && !api.NetFlowTemplateFlushInterval.IsUnknown() {
 			state.NetFlowTemplateFlushInterval = api.NetFlowTemplateFlushInterval
 		}
+	}
+	if !preserveInputs || (fillMissingInputs && (state.OutputAllowedPaths.IsNull() || state.OutputAllowedPaths.IsUnknown())) {
+		if !api.OutputAllowedPaths.IsNull() && !api.OutputAllowedPaths.IsUnknown() {
+			state.OutputAllowedPaths = api.OutputAllowedPaths
+		}
+	}
+	if elementType := state.OutputAllowedPaths.ElementType(context.Background()); elementType == nil {
+		state.OutputAllowedPaths = types.ListNull(types.StringType)
 	}
 	if !preserveInputs || (fillMissingInputs && (state.RandomReconnectInterval.IsNull() || state.RandomReconnectInterval.IsUnknown())) {
 		if !api.RandomReconnectInterval.IsNull() && !api.RandomReconnectInterval.IsUnknown() {

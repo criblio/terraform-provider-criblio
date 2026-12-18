@@ -17,6 +17,8 @@ func TestSearchSourceBackendFullReplacement(t *testing.T) {
 		name, protocol, field, token string
 		blocked                      bool
 	}{
+		{"OpenTelemetry bearer", "open_telemetry", "authMethodsExt", `{"authType":"token","token":"#42:iv:ciphertext#","enabled":true}`, false},
+		{"OpenTelemetry masked basic", "open_telemetry", "authMethodsExt", `{"authType":"basic","username":"user","password":"********"}`, true},
 		{"encrypted inline", "http_raw", "authTokensExt", `{"token":"#42:iv:ciphertext#","metadata":[{"name":"env","value":"prod"}]}`, false},
 		{"raw reference", "http_raw", "authTokensExt", `{"authType":"secret","tokenSecret":"folder/secret","token":"********"}`, false},
 		{"HEC reference", "splunk_hec", "authTokens", `{"authType":"secret","tokenSecret":"folder/secret","token":"********","enabled":false,"allowedIndexesAtToken":["main"]}`, false},

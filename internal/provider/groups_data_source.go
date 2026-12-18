@@ -64,7 +64,7 @@ func (d *GroupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 						},
 						"config_version": schema.StringAttribute{
 							Computed:    true,
-							Description: `Commit hash of the deployed configuration version for the Worker Group, Outpost Group, or Edge Fleet. Automatically populated and returned in responses.<br/><br/> **Warning**: Do not change the value of <code>configVersion</code> in the body of PATCH requests. The PATCH request body must include the value as it appears in the <code>GET /products/{product}/groups/{id}</code> response.`,
+							Description: `Commit hash of the deployed configuration version for the Worker Group, Outpost Group, or Edge Fleet. Automatically populated and returned in responses.<br/><br/> **Warning**: <code>configVersion</code> is read-only and managed by Cribl. Only <code>POST /products/{product}/groups/{id}/deploy</code> sets it. Leave <code>configVersion</code> out of a PATCH request body, or send the value that <code>GET /products/{product}/groups/{id}</code> returns; Cribl keeps the deployed value either way.`,
 						},
 						"deploying_worker_count": schema.Int64Attribute{
 							Computed:    true,
@@ -192,6 +192,10 @@ func (d *GroupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 							Computed:    true,
 							Description: `Maximum duration a Worker or Node can remain disconnected before the Leader removes it. The value is a numeral with units, such as <code>8h</code>, <code>5d</code>, <code>1w</code>.`,
 						},
+						"metrics_spread_enabled": schema.BoolAttribute{
+							Computed:    true,
+							Description: `When <code>false</code>, disables deterministic staggering of closed 60s metric bucket sends on Stream Worker Nodes in this group. Defaults to <code>true</code>.`,
+						},
 						"name": schema.StringAttribute{
 							Computed:    true,
 							Description: `Name of the Worker Group, Outpost Group, or Edge Fleet.`,
@@ -203,6 +207,20 @@ func (d *GroupsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 						"provisioned": schema.BoolAttribute{
 							Computed:    true,
 							Description: `If <code>true</code>, the Cribl.Cloud Worker Group has active Workers provisioned. Applies only to Cribl.Cloud Worker Groups.`,
+						},
+						"provisioned_worker_process_count": schema.Int64Attribute{
+							Computed:    true,
+							Description: `Number of Worker Processes currently provisioned for a Cribl.Cloud Worker Group sized via <code>size</code>. Owned by Cribl.Cloud: the value is ignored in request bodies and is preserved across updates. Applies only to Cribl.Cloud Worker Groups.`,
+						},
+						"size": schema.SingleNestedAttribute{
+							Computed:    true,
+							Description: `Fixed-size sizing tier for a Cribl.Cloud Worker Group, by Worker Process count, as an alternative to <code>estimatedIngestRate</code>. Set by Cribl.Cloud: the value is ignored in request bodies and is preserved across updates. Applies only to Cribl.Cloud Worker Groups provisioned on AWS.`,
+							Attributes: map[string]schema.Attribute{
+								"worker_process_count": schema.Int64Attribute{
+									Computed:    true,
+									Description: `Number of Worker Processes requested for this Worker Group's sizing tier. Currently only the single-node tier is supported.`,
+								},
+							},
 						},
 						"streamtags": schema.ListAttribute{
 							Computed:    true,
@@ -266,7 +284,7 @@ func (d *GroupsDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 	if items != nil {
 		values = make([]attr.Value, 0, len(*items))
 		for _, item := range *items {
-			values = append(values, types.ObjectValueMust(GroupsItemAttrTypes(), map[string]attr.Value{"cloud": item.Cloud, "collectors_ha_enabled": item.CollectorsHaEnabled, "config_version": item.ConfigVersion, "deploying_worker_count": item.DeployingWorkerCount, "description": item.Description, "ephemeral_count": item.EphemeralCount, "estimated_ingest_rate": item.EstimatedIngestRate, "git": item.Git, "id": item.ID, "incompatible_worker_count": item.IncompatibleWorkerCount, "inherits": item.Inherits, "is_fleet": item.IsFleet, "is_search": item.IsSearch, "lookup_deployments": item.LookupDeployments, "max_worker_age": item.MaxWorkerAge, "name": item.Name, "on_prem": item.OnPrem, "provisioned": item.Provisioned, "streamtags": item.Streamtags, "tags": item.Tags, "type": item.Type, "upgrade_version": item.UpgradeVersion, "worker_count": item.WorkerCount, "worker_remote_access": item.WorkerRemoteAccess}))
+			values = append(values, types.ObjectValueMust(GroupsItemAttrTypes(), map[string]attr.Value{"cloud": item.Cloud, "collectors_ha_enabled": item.CollectorsHaEnabled, "config_version": item.ConfigVersion, "deploying_worker_count": item.DeployingWorkerCount, "description": item.Description, "ephemeral_count": item.EphemeralCount, "estimated_ingest_rate": item.EstimatedIngestRate, "git": item.Git, "id": item.ID, "incompatible_worker_count": item.IncompatibleWorkerCount, "inherits": item.Inherits, "is_fleet": item.IsFleet, "is_search": item.IsSearch, "lookup_deployments": item.LookupDeployments, "max_worker_age": item.MaxWorkerAge, "metrics_spread_enabled": item.MetricsSpreadEnabled, "name": item.Name, "on_prem": item.OnPrem, "provisioned": item.Provisioned, "provisioned_worker_process_count": item.ProvisionedWorkerProcessCount, "size": item.Size, "streamtags": item.Streamtags, "tags": item.Tags, "type": item.Type, "upgrade_version": item.UpgradeVersion, "worker_count": item.WorkerCount, "worker_remote_access": item.WorkerRemoteAccess}))
 		}
 	}
 	model.Items = types.ListValueMust(types.ObjectType{AttrTypes: GroupsItemAttrTypes()}, values)
@@ -275,29 +293,32 @@ func (d *GroupsDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 
 func GroupsItemAttrTypes() map[string]attr.Type {
 	return map[string]attr.Type{
-		"cloud":                     types.ObjectType{AttrTypes: GroupDiscoveryCloudAttrTypes()},
-		"collectors_ha_enabled":     types.BoolType,
-		"config_version":            types.StringType,
-		"deploying_worker_count":    types.Int64Type,
-		"description":               types.StringType,
-		"ephemeral_count":           types.Int64Type,
-		"estimated_ingest_rate":     types.Int64Type,
-		"git":                       types.ObjectType{AttrTypes: GroupDiscoveryGitAttrTypes()},
-		"id":                        types.StringType,
-		"incompatible_worker_count": types.Int64Type,
-		"inherits":                  types.StringType,
-		"is_fleet":                  types.BoolType,
-		"is_search":                 types.BoolType,
-		"lookup_deployments":        types.ListType{ElemType: types.ObjectType{AttrTypes: GroupDiscoveryLookupDeploymentsAttrTypes()}},
-		"max_worker_age":            types.StringType,
-		"name":                      types.StringType,
-		"on_prem":                   types.BoolType,
-		"provisioned":               types.BoolType,
-		"streamtags":                types.ListType{ElemType: types.StringType},
-		"tags":                      types.StringType,
-		"type":                      types.StringType,
-		"upgrade_version":           types.StringType,
-		"worker_count":              types.Int64Type,
-		"worker_remote_access":      types.BoolType,
+		"cloud":                            types.ObjectType{AttrTypes: GroupDiscoveryCloudAttrTypes()},
+		"collectors_ha_enabled":            types.BoolType,
+		"config_version":                   types.StringType,
+		"deploying_worker_count":           types.Int64Type,
+		"description":                      types.StringType,
+		"ephemeral_count":                  types.Int64Type,
+		"estimated_ingest_rate":            types.Int64Type,
+		"git":                              types.ObjectType{AttrTypes: GroupDiscoveryGitAttrTypes()},
+		"id":                               types.StringType,
+		"incompatible_worker_count":        types.Int64Type,
+		"inherits":                         types.StringType,
+		"is_fleet":                         types.BoolType,
+		"is_search":                        types.BoolType,
+		"lookup_deployments":               types.ListType{ElemType: types.ObjectType{AttrTypes: GroupDiscoveryLookupDeploymentsAttrTypes()}},
+		"max_worker_age":                   types.StringType,
+		"metrics_spread_enabled":           types.BoolType,
+		"name":                             types.StringType,
+		"on_prem":                          types.BoolType,
+		"provisioned":                      types.BoolType,
+		"provisioned_worker_process_count": types.Int64Type,
+		"size":                             types.ObjectType{AttrTypes: GroupDiscoverySizeAttrTypes()},
+		"streamtags":                       types.ListType{ElemType: types.StringType},
+		"tags":                             types.StringType,
+		"type":                             types.StringType,
+		"upgrade_version":                  types.StringType,
+		"worker_count":                     types.Int64Type,
+		"worker_remote_access":             types.BoolType,
 	}
 }

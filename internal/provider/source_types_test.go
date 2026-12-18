@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/stretchr/testify/require"
 )
 
 func TestSourceMarshalJSONInfersS3Type(t *testing.T) {
@@ -51,5 +52,19 @@ func TestApplySourceAPIToStatePreservesImportedGroupID(t *testing.T) {
 	}
 	if got := state.InputKafka.GroupID.ValueString(); got != "diag" {
 		t.Fatalf("input_kafka.group_id = %q, want diag", got)
+	}
+}
+
+func TestOpenTelemetryCaptureHeadersRoundTrip(t *testing.T) {
+	for _, raw := range []string{"false", "true"} {
+		input := []byte(`{"id":"otel","type":"open_telemetry","captureHeaders":` + raw + `}`)
+		for _, model := range []any{&SourceModel{}, &PackSourceModel{}} {
+			require.NoError(t, json.Unmarshal(input, model))
+			encoded, err := json.Marshal(model)
+			require.NoError(t, err)
+			var body map[string]json.RawMessage
+			require.NoError(t, json.Unmarshal(encoded, &body))
+			require.Equal(t, raw, string(body["captureHeaders"]))
+		}
 	}
 }

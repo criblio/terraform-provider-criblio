@@ -3659,6 +3659,20 @@ actions:
   - target: "$.paths./m/{groupId}/search/saved/{id}.delete"
     update:
       x-terraform-delete: SearchSavedQuery
+  # The wire field accepts a scalar or an array. Keep both Terraform
+  # representations typed inside the list of chart fields.
+  - target: "$.components.schemas.ChartConfig.properties.visualization.properties.fieldsConfig.properties.fields.items.properties.type"
+    update:
+      $ref: "#/components/schemas/FieldTypeTypeChartElementConfigVisualizationFieldsConfigFieldsItemsPart0Options"
+      description: Single value type the field formatter reads. Configure either type or observed_types.
+  - target: "$.components.schemas.ChartConfig.properties.visualization.properties.fieldsConfig.properties.fields.items.properties"
+    update:
+      observedTypes:
+        type: array
+        minItems: 1
+        items:
+          $ref: "#/components/schemas/FieldTypeTypeChartElementConfigVisualizationFieldsConfigFieldsItemsPart0Options"
+        description: Value types observed when rows disagree. Configure either type or observed_types.
   - target: "$.components.schemas.SavedQuery.properties.id"
     update:
       x-terraform-force-new: true
@@ -3904,6 +3918,7 @@ actions:
   - target: "$.components.schemas.LocalSearchSource.properties.tls"
     update:
       x-terraform-optional-computed: true
+      x-terraform-use-state-for-unknown: true
   - target: "$.components.schemas.LocalSearchSource.properties.status"
     update:
       x-terraform-ignore: true
@@ -4843,6 +4858,8 @@ actions:
         x-terraform-sensitive: true
   - target: "$.components.schemas.InputOpenTelemetry.properties"
     update:
+      captureHeaders:
+        type: boolean
       password:
         x-terraform-sensitive: true
       token:
