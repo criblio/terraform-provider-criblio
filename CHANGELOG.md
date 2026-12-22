@@ -57,6 +57,7 @@ commit history, and tag-to-tag diffs.
 - Changing go max procs.
 
 ### Fixed
+- Fixed `criblio_search_dashboard` plans failing with `Semantic Equality Check Error` (`invalid character ... looking for beginning of value` or `EOF`) when an element `config` value is a plain string, such as `"type": "counter.single"` (#270). Values read from the API, through import or refresh, are now stored as valid JSON. A state upgrade (schema version 1) repairs state written by earlier versions, so affected dashboards plan again without `terraform state rm` and re-import.
 - OpenTelemetry Stream and Pack sources now round-trip boolean `capture_headers`. Saved-query chart fields preserve mixed observed types in `observed_types` and single types in `type`.
 - The import CLI reports and skips OpenTelemetry Search sources whose authentication cannot be reproduced in HCL, preventing a later apply from removing authentication methods.
 - Fixed recurring updates to Search sources when Cribl.Cloud supplies default listener TLS settings.

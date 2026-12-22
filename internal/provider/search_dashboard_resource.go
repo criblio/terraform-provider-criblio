@@ -30,7 +30,7 @@ type SearchDashboardResource struct {
 }
 
 func NewSearchDashboardResource() resource.Resource {
-	return &SearchDashboardResource{}
+	return newSearchDashboardManagedResource()
 }
 
 func (r *SearchDashboardResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {

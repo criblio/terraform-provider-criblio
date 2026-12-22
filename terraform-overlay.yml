@@ -2052,6 +2052,8 @@ actions:
     update:
       x-terraform-resource: true
       x-terraform-resource-name: SearchDashboard
+      # Keeps element config values valid JSON and repairs older state (issue #270).
+      x-terraform-resource-factory-hook: newSearchDashboardManagedResource
   - target: "$.paths./m/{groupId}/search/dashboards.post.requestBody.content.application/json.schema"
     update:
       $ref: "#/components/schemas/SearchDashboard"
